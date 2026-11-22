@@ -8,6 +8,7 @@
               de l'examen devient 1.8.0), sinon crée la version si elle manque, attache le build (attend qu'il soit
               traité), écrit les nouveautés fr-FR.
 - age / age-messagerie : lit / coche « Messaging and Chat » du classement par âge.
+- captures-etat / captures : liste / remplace les captures iPhone en, de, es.
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
 """
@@ -98,6 +99,51 @@ if action in ("age", "age-messagerie"):
                 dire(f"coché : {', '.join(champs)}")
             else:
                 dire("déjà coché")
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0)
+
+
+# Captures iPhone par langue (stores/captures-ios/<en|de|es>/ios-NN.png, 1320 x 2868) :
+# « captures-etat » liste les jeux de captures de la version ; « captures » remplace
+# le jeu APP_IPHONE_67 des fiches en-GB, en-US, de-DE, es-ES (pas fr-FR).
+if action in ("captures", "captures-etat"):
+    import hashlib, glob
+    DOSSIERS = {"en-GB": "en", "en-US": "en", "de-DE": "de", "es-ES": "es"}
+    RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stores", "captures-ios")
+    v, _ = version_ios()
+    if not v:
+        sys.exit(f"version {version} introuvable")
+    dire(f"version {version} : {v['attributes']['appStoreState']}")
+    for l in api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")["data"]:
+        loc = l["attributes"]["locale"]
+        jeux = api("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?limit=50")["data"]
+        for j in jeux:
+            n = len(api("GET", f"/v1/appScreenshotSets/{j['id']}/appScreenshots?limit=50")["data"])
+            dire(f"{loc} : {j['attributes']['screenshotDisplayType']} = {n} captures")
+        dossier = DOSSIERS.get(loc)
+        if action != "captures" or not dossier:
+            continue
+        fichiers = sorted(glob.glob(os.path.join(RACINE, dossier, "ios-*.png")))
+        if not fichiers:
+            sys.exit(f"{loc} : aucune capture dans {dossier}")
+        jeu = next((j for j in jeux if j["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
+        if not jeu:
+            jeu = api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
+                      "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": l["id"]}}}}})["data"]
+        for c in api("GET", f"/v1/appScreenshotSets/{jeu['id']}/appScreenshots?limit=50")["data"]:
+            api("DELETE", f"/v1/appScreenshots/{c['id']}")
+        for f in fichiers:
+            donnees = open(f, "rb").read()
+            c = api("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": os.path.basename(f), "fileSize": len(donnees)},
+                    "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": jeu["id"]}}}}})["data"]
+            for op in c["attributes"]["uploadOperations"]:
+                morceau = donnees[op["offset"]:op["offset"] + op["length"]]
+                req = urllib.request.Request(op["url"], data=morceau, method=op["method"],
+                                             headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+                urllib.request.urlopen(req, timeout=120).read()
+            api("PATCH", f"/v1/appScreenshots/{c['id']}", {"data": {"type": "appScreenshots", "id": c["id"],
+                "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(donnees).hexdigest()}}})
+        dire(f"{loc} : {len(fichiers)} captures posées ({dossier})")
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
 
