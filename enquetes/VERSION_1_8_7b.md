@@ -14,13 +14,14 @@ plantes proposées) ; connexion avec le compte de test.
   arbres, enregistre, puis vue 3D : glisse, « Recentrer », tourne. Attendu : fluide, l'outil de capture répond, aucun écran figé.
 - C1 Retour dans l'appli : mets l'appli en arrière-plan 1 minute (écran d'accueil du téléphone), puis reviens : aucune pastille « Pas de
   connexion » ne s'affiche (le réseau est là).
+- N1 Pastille des messages (icône avion en haut à droite de la Communauté) : si elle s'affiche (messages non lus), elle est collée au coin bas droit de l'avion, chiffre centré. Sinon : non testable (un compte de test ne reçoit pas de message).
 - D1 À la fin de l'accueil, « Pas encore planté » / la date de plantation d'une plante n'est pas datée d'aujourd'hui par erreur ; note ce qui s'affiche.
 
 ## Ta ligne
 | Persona | Compte | Lieu | À faire |
 |---|---|---|---|
-| kevin | Plus | Toulouse | G3 ; G2 ; C1 |
-| lukas | gratuit | Berlin | allemand : G2 ; C1 ; D1 |
+| kevin | Plus | Toulouse | G3 ; G2 ; C1 ; N1 |
+| lukas | gratuit | Berlin | allemand : G2 ; C1 ; D1 ; N1 |
 | sophie | Plus | Nantes | G2 ; C1 ; D1 |
 
 ## Rapport (`resultats/rapport.md`, en français)
