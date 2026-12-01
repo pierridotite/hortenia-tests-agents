@@ -1,5 +1,5 @@
 {
-  "_note": "Apps étudiées par le workflow concurrents.yml (captures de tous les écrans, sans compte ni achat). « hortenia » sert de référence, testé dans les mêmes conditions.",
+  "_note": "Apps étudiées par le workflow concurrents.yml (captures de tous les écrans, sans compte ni achat). « hortenia » sert de référence, testé dans les mêmes conditions. Les apps « lifestyle » (champ consignes) ne relèvent que l'accueil et les écrans d'abonnement (CONSIGNES_ONBOARDING.md).",
   "apps": [
     {"id": "picturethis", "nom": "PictureThis", "paquet": "cn.danatech.xingseus", "genre": "plantes, diagnostic photo (Glority, 84 M)"},
     {"id": "growit", "nom": "GrowIt", "paquet": "com.growit.ai", "genre": "potager, diagnostic photo (Glority)"},
@@ -13,6 +13,18 @@
     {"id": "biogarden", "nom": "BioGarden365", "paquet": "com.biogarden365.biogardenapp", "genre": "potager bio, docteur des plantes"},
     {"id": "seedtime", "nom": "Seedtime", "paquet": "us.seedtime.app", "genre": "potager, calendrier de semis"},
     {"id": "drjonquille", "nom": "Dr. Jonquille & Mr. Ail", "paquet": "fr.djma.app", "genre": "potager français, graines"},
-    {"id": "hortenia", "nom": "Hortenia", "paquet": "com.hortenia.app", "genre": "référence : notre app, dernier build Android"}
+    {"id": "hortenia", "nom": "Hortenia", "paquet": "com.hortenia.app", "genre": "référence : notre app, dernier build Android"},
+    {"id": "duolingo", "nom": "Duolingo", "paquet": "com.duolingo", "genre": "lifestyle : langues, référence onboarding et paywall", "consignes": "CONSIGNES_ONBOARDING.md"},
+    {"id": "calm", "nom": "Calm", "paquet": "com.calm.android", "genre": "lifestyle : méditation et sommeil", "consignes": "CONSIGNES_ONBOARDING.md"},
+    {"id": "headspace", "nom": "Headspace", "paquet": "com.getsomeheadspace.android", "genre": "lifestyle : méditation", "consignes": "CONSIGNES_ONBOARDING.md"},
+    {"id": "flo", "nom": "Flo", "paquet": "org.iggymedia.periodtracker", "genre": "lifestyle : santé féminine, onboarding long personnalisé", "consignes": "CONSIGNES_ONBOARDING.md"},
+    {"id": "yazio", "nom": "Yazio", "paquet": "com.yazio.android", "genre": "lifestyle : nutrition, plan personnalisé", "consignes": "CONSIGNES_ONBOARDING.md"},
+    {"id": "fabulous", "nom": "Fabulous", "paquet": "co.thefabulous.app", "genre": "lifestyle : routines, onboarding narratif", "consignes": "CONSIGNES_ONBOARDING.md"},
+    {"id": "finch", "nom": "Finch", "paquet": "com.finch.finch", "genre": "lifestyle : bien-être, animal à soigner", "consignes": "CONSIGNES_ONBOARDING.md"},
+    {"id": "blinkist", "nom": "Blinkist", "paquet": "com.blinkslabs.blinkist.android", "genre": "lifestyle : lecture, frise d'essai célèbre", "consignes": "CONSIGNES_ONBOARDING.md"},
+    {"id": "calai", "nom": "Cal AI", "paquet": "com.viraldevelopment.calai", "genre": "lifestyle : nutrition, onboarding très converti", "consignes": "CONSIGNES_ONBOARDING.md"},
+    {"id": "opal", "nom": "Opal", "paquet": "com.withopal.opal", "genre": "lifestyle : temps d'écran, onboarding chiffré", "consignes": "CONSIGNES_ONBOARDING.md"},
+    {"id": "petitbambou", "nom": "Petit BamBou", "paquet": "com.petitbambou", "genre": "lifestyle : méditation française", "consignes": "CONSIGNES_ONBOARDING.md"},
+    {"id": "yuka", "nom": "Yuka", "paquet": "io.yuka.android", "genre": "lifestyle : scan alimentaire français, premium à prix libre", "consignes": "CONSIGNES_ONBOARDING.md"}
   ]
 }
