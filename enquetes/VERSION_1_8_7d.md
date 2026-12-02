@@ -40,8 +40,8 @@ de secours des consignes et note-le dans le rapport, mais fais quand même tous 
 |---|---|---|---|
 | kevin | gratuit | Toulouse, jardin tracé | PL1 (tracé) ; PV1 ; R1 ; OF1 ; LG1 ; CO1 |
 | raymond | gratuit | Caen, sans tracé (« Placer seulement le repère ») | PL1 (sans contour, très gros texte) ; S1 ; SA1 ; LG1 ; CO1 |
-| sophie | gratuit | Nantes | RE1 d'abord ; puis PV1 ; R1 ; SA1 ; LG1 |
-| lukas | gratuit | Berlin | allemand : S1 ; R1 ; OF1 ; RE2 ; LG1 |
+| sophie | gratuit | Nantes | RE1 d'abord (pas d'accueil) ; puis crée un jardin depuis l'onglet Jardin : R1 ; PV1 ; LG1 |
+| lukas | gratuit | Berlin | allemand : S1 ; R1 ; SA1 ; OF1 ; RE2 ; LG1 |
 
 ## Rapport (`resultats/rapport.md`, en français)
 Résumé en 3 lignes, puis `| code | verdict | capture(s) | ce que tu as vu |`, puis autres bugs.
