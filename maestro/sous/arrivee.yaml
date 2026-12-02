@@ -82,18 +82,20 @@ env:
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
     timeout: 20000
+# 1.8.7 (123/160) : « Ajouter Ail, Cresson alénois et Échalote grise » (plantes nommées) ;
+# « Ajouter : Ail » (le + d'une plante) et « Ajouter 3 plantes » ne correspondent pas.
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison)([,.] .*)?"
+    visible: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
     timeout: 20000
-- tapOn: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison)([,.] .*)?"
+- tapOn: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
 # Toucher parfois perdu sur iPhone (18/11, B) : le bouton reste, on retouche
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:
     when:
-      visible: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison)([,.] .*)?"
+      visible: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
     commands:
-      - tapOn: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison)([,.] .*)?"
+      - tapOn: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
       - waitForAnimationToEnd:
           timeout: 5000
 # B : les plantes ajoutées, « Voir ma saison », la préparation, puis « Votre saison à … »
