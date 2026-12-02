@@ -57,7 +57,7 @@ env:
     timeout: 20000
 # Tracé : 4 coins au milieu de la carte, la surface doit rester celle d'un
 # jardin (T1 de la 1.8.1 : la carte s'ouvrait à l'échelle de la ville)
-- tapOn: "(.*[,.] )?(Tracer la zone, pour la surface)([,.] .*)?"
+- tapOn: "(.*[,.] )?(Tracer la zone, pour la surface|Tracer mon jardin)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Tracez votre zone)([,.] .*)?"
     timeout: 15000
