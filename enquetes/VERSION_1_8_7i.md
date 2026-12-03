@@ -10,7 +10,8 @@ consignes et note-le dans le rapport. Accueil avec le lieu de ta ligne. Pour cha
 
 ## Codes
 - DS1 Fin de l'accueil : l'offre de 7 jours (« Tout Plus pendant 7 jours. Rien à payer aujourd'hui. »), croix en fondu après ~1,5 s.
-  Touche la croix : l'écran des 14 jours s'affiche AUSSITÔT, une seule formule (l'Annuel), « 14 jours offerts au lieu de 7 »,
+  ATTENDS que les prix soient affichés et 5 s de plus avant de toucher la croix (une croix touchée avant la réponse du store mène au
+  jardin) ; note si les prix étaient là. Touche la croix : l'écran des 14 jours s'affiche AUSSITÔT, une seule formule (l'Annuel), « 14 jours offerts au lieu de 7 »,
   « Essayer 14 jours gratuitement » (ne le touche pas), croix immédiate. Touche sa croix : le jardin s'ouvre directement, sans autre offre ni feuille.
   Note l'ordre exact des écrans.
 - CS1 Croix de fin d'accueil : elle apparaît UNE fois, sans clignoter, environ 1,5 s après l'affichage de l'offre (au plus 4,5 s après
