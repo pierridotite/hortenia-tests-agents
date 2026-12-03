@@ -19,6 +19,8 @@ consignes et note-le dans le rapport. Accueil au plus court avec le lieu de ta l
   au-dessus du pied, visible sans défiler ; pas de grand vide ; tuiles grandes. Capture sans défiler.
 - OF6 (kevin, carmen) Sur l'écran d'offre, touche « Mensuel » puis « Annuel » (ne touche pas le bouton d'essai) : le pied et les tuiles
   ne bougent pas ; « Annulable à tout moment. » reste sur sa propre ligne sous le bouton. Capture après chaque choix.
+- OF7 (tous) Note quelle formule est cochée à la TOUTE PREMIÈRE ouverture de l'offre (Annuel ou Mensuel). Puis coche « Mensuel »,
+  ferme par la croix, rouvre l'offre (Profil > Hortenia Plus, ou autre accès) et note quelle formule est cochée à la réouverture.
 - OF4 Ferme puis rouvre l'offre depuis Profil > Hortenia Plus si elle y mène au même écran : même rendu, pas de vide. Sinon : non applicable.
 
 ## Ta ligne
