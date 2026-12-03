@@ -13,6 +13,8 @@ consignes et note-le dans le rapport. Accueil avec le lieu de ta ligne. Pour cha
   Touche la croix : l'écran des 14 jours s'affiche AUSSITÔT, une seule formule (l'Annuel), « 14 jours offerts au lieu de 7 »,
   « Essayer 14 jours gratuitement » (ne le touche pas), croix immédiate. Touche sa croix : le jardin s'ouvre directement, sans autre offre ni feuille.
   Note l'ordre exact des écrans.
+- CS1 Croix de fin d'accueil : elle apparaît UNE fois, sans clignoter, environ 1,5 s après l'affichage de l'offre (au plus 4,5 s après
+  l'ouverture de l'écran). Note le délai approximatif. Avis attendus : ceux de la mission 128 (selon ta réponse à l'accueil).
 - DS2 Ferme complètement l'appli et relance-la tout de suite (heure normale) : AUCUNE offre ne s'ouvre.
 - RT1 (Android) Premier retour : ferme l'appli, coupe l'heure automatique (`adb shell settings put global auto_time 0`) et avance
   l'horloge de 4 h (`adb shell su 0 date …` ou les réglages). Relance : environ 1,5 s après l'arrivée sur le jardin, l'offre de 7 jours
@@ -24,9 +26,9 @@ consignes et note-le dans le rapport. Accueil avec le lieu de ta ligne. Pour cha
 ## Ta ligne
 | Persona | Lieu | À faire |
 |---|---|---|
-| kevin | Toulouse | DS1 ; DS2 ; RG1 |
+| kevin | Toulouse | DS1 ; CS1 ; DS2 ; RG1 |
 | raymond | Caen | très gros texte, iPhone SE : DS1 (écran des 14 jours lisible, bouton et croix visibles sans défiler) ; DS2 |
-| sophie | Nantes | DS1 (et le bouton retour d'Android sur l'écran des 14 jours : il ferme) ; DS2 ; RT1 |
+| sophie | Nantes | CS1 ; DS1 (et le bouton retour d'Android sur l'écran des 14 jours : il ferme) ; DS2 ; RT1 |
 | lukas | Berlin | allemand : DS1 ; RT1 |
 
 ## Rapport (`resultats/rapport.md`, en français)
