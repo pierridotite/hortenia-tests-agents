@@ -124,8 +124,19 @@ env:
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Fermer)([,.] .*)?"
     timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
 - takeScreenshot: jardin-5-paywall-onboarding
 - tapOn: "(.*[,.] )?(Fermer)([,.] .*)?"
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Fermer)([,.] .*)?"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(.*[,.] )?(Fermer)([,.] .*)?"
+          optional: true
 - runFlow:
     when:
       visible: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus tard)([,.] .*)?"
