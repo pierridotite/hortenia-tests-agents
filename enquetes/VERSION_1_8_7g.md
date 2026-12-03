@@ -1,0 +1,39 @@
+# Contrôle 1.8.7 (build 127/164) : le nouvel écran d'offre Plus partout dans l'appli
+
+Même téléphone, mêmes outils et mêmes règles que CONSIGNES_CLAUDE.md (Android) ou CONSIGNES_CLAUDE_IOS.md (iPhone).
+Environ 50 gestes, 45 minutes au plus. Aucun achat : la fenêtre du store s'ouvre, tu la fermes.
+**Ne publie JAMAIS rien dans la Communauté.** **Aucun diagnostic lancé, aucune question posée à HortenIA** : tu ouvres seulement les
+écrans pour voir l'offre, sans photo ni question.
+
+## Démarrage
+`python3 outils/site_tests.py compte email` (gratuit), UNE SEULE FOIS. Si cet outil t'est refusé, utilise le compte de secours des
+consignes et note-le dans le rapport. Accueil avec le lieu de ta ligne ; à la fin de l'accueil, note l'écran d'offre (OF3) puis ferme-le.
+
+## Le nouvel écran (référence)
+En-tête fixe avec la croix et « Restaurer » ; rangée de tuiles photo qui défile ; frise de l'essai sur une ligne ; « Annuel » et
+« Mensuel » au pied avec le bouton et le résumé du prix, visibles sans défiler ; tableau Gratuit / Plus plus bas ; pas de grand vide.
+Pour chaque entrée ci-dessous : ATTENDS 10 s, capture sans défiler, note si c'est bien ce nouvel écran (ou l'ancien), les textes
+coupés, la formule cochée, puis ferme par la croix et vérifie que tu reviens là où tu étais.
+
+## Codes
+- OF3 Fin de l'accueil (rappel de 7f) : pas de vide, tuiles grandes sur grand écran, formules au pied.
+- E1 Vue 3D du jardin (verrouillée en gratuit) : toucher « 3D » ou son cadenas ouvre l'offre.
+- E2 Diagnostic : l'entrée réservée à Plus (si elle existe sans lancer de diagnostic) ouvre l'offre. Sinon : non testable.
+- E3 HortenIA : ouvrir HortenIA depuis l'accueil, sans poser de question ; si l'offre s'affiche, c'est E3. Sinon : non testable.
+- E4 Météo : une fonction réservée à Plus (alertes gel, carte des alertes) ouvre l'offre.
+- E5 Calculer : une calculatrice réservée à Plus ouvre l'offre.
+- E6 Profil > Hortenia Plus > « Essayer Hortenia Plus… » : l'offre.
+- E7 (lukas) Offre au retour : après la croix de l'accueil, ferme l'appli, coupe l'heure automatique et avance l'horloge de 4 h, relance :
+  l'écran des 14 jours, ou à défaut la feuille d'offre, une seule fois ; note lequel et s'il a le nouveau dessin. Remets l'heure.
+
+## Ta ligne
+| Persona | Lieu | À faire |
+|---|---|---|
+| kevin | Toulouse | OF3 ; E1 ; E4 ; E6 |
+| carmen | Valence (Espagne) | espagnol : OF3 ; E2 ; E3 ; E5 |
+| raymond | Caen | OF3 (très gros texte) ; E1 ; E6 |
+| sophie | Nantes | OF3 ; E1 ; E3 ; E4 ; E5 |
+| lukas | Berlin | allemand : OF3 ; E7 ; E6 ; E2 |
+
+## Rapport (`resultats/rapport.md`, en français)
+Résumé en 3 lignes, puis `| code | verdict | capture(s) | ce que tu as vu |`, puis autres bugs.
