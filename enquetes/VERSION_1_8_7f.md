@@ -26,7 +26,7 @@ consignes et note-le dans le rapport. Accueil au plus court avec le lieu de ta l
 | raymond | Caen | OF3 (iPhone SE, très gros texte) |
 | lukas | Berlin | allemand : OF3 (Pixel 3a, x1,15) ; OF4 |
 | sophie | Nantes | OF3 (Pixel 8, grand écran) |
-| carmen | Madrid | espagnol : OF3 ; OF5 (iPhone 17 Pro Max) |
+| carmen | Valence (Espagne) | espagnol : OF3 ; OF5 (iPhone 17 Pro Max) |
 
 ## Rapport (`resultats/rapport.md`, en français)
 Résumé en 3 lignes, puis `| code | verdict | capture(s) | ce que tu as vu |`, puis autres bugs.
