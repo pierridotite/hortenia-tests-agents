@@ -17,7 +17,9 @@ consignes et note-le dans le rapport. Accueil avec le lieu de ta ligne. Pour cha
   l'ouverture de l'écran). Note le délai approximatif. Avis attendus : ceux de la mission 128 (selon ta réponse à l'accueil).
 - DS2 Ferme complètement l'appli et relance-la tout de suite (heure normale) : AUCUNE offre ne s'ouvre.
 - RT1 (Android) Premier retour : ferme l'appli, coupe l'heure automatique (`adb shell settings put global auto_time 0`) et avance
-  l'horloge de 4 h (`adb shell su 0 date …` ou les réglages). Relance : environ 1,5 s après l'arrivée sur le jardin, l'offre de 7 jours
+  l'horloge de 4 h (`adb shell su 0 date …` ou les réglages). Relance À FROID (ferme l'appli depuis les applis récentes, pas seulement l'arrière-plan). Si une question (publicités « Messung von
+  Werbung » / mesure des publicités, ou suivi) s'affiche, réponds-y, puis ferme encore l'appli depuis les applis récentes et rouvre-la :
+  c'est voulu, l'offre attend l'ouverture suivante. Alors, environ 1,5 s après l'arrivée sur le jardin, l'offre de 7 jours
   en PLEIN ÉCRAN s'ouvre (pas l'écran des 14 jours, pas une feuille à mi-écran). Capture. Ferme par la croix : rien d'autre ne s'ouvre (ni écran des 14 jours, ni feuille).
   Relance encore une fois (même heure avancée) : aucune offre. Remets l'heure automatique à la fin. Si l'horloge ne se change pas :
   non testable.
