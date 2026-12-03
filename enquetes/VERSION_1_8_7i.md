@@ -11,12 +11,12 @@ consignes et note-le dans le rapport. Accueil avec le lieu de ta ligne. Pour cha
 ## Codes
 - DS1 Fin de l'accueil : l'offre de 7 jours (« Tout Plus pendant 7 jours. Rien à payer aujourd'hui. »), croix en fondu après ~1,5 s.
   Touche la croix : l'écran des 14 jours s'affiche AUSSITÔT, une seule formule (l'Annuel), « 14 jours offerts au lieu de 7 »,
-  « Essayer 14 jours gratuitement » (ne le touche pas), croix immédiate. Touche sa croix : tu arrives au jardin. Rien d'autre ne s'ouvre.
+  « Essayer 14 jours gratuitement » (ne le touche pas), croix immédiate. Touche sa croix : le jardin s'ouvre directement, sans autre offre ni feuille.
   Note l'ordre exact des écrans.
 - DS2 Ferme complètement l'appli et relance-la tout de suite (heure normale) : AUCUNE offre ne s'ouvre.
 - RT1 (Android) Premier retour : ferme l'appli, coupe l'heure automatique (`adb shell settings put global auto_time 0`) et avance
   l'horloge de 4 h (`adb shell su 0 date …` ou les réglages). Relance : environ 1,5 s après l'arrivée sur le jardin, l'offre de 7 jours
-  en PLEIN ÉCRAN s'ouvre (pas l'écran des 14 jours, pas une feuille à mi-écran). Capture. Ferme par la croix : rien d'autre ne s'ouvre.
+  en PLEIN ÉCRAN s'ouvre (pas l'écran des 14 jours, pas une feuille à mi-écran). Capture. Ferme par la croix : rien d'autre ne s'ouvre (ni écran des 14 jours, ni feuille).
   Relance encore une fois (même heure avancée) : aucune offre. Remets l'heure automatique à la fin. Si l'horloge ne se change pas :
   non testable.
 - RG1 Rappel 128 : sur l'offre de fin d'accueil, avis et « Annulable à tout moment. » visibles ; pas de grand vide.
