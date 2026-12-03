@@ -18,8 +18,9 @@ coupés, la formule cochée, puis ferme par la croix et vérifie que tu reviens 
 ## Codes
 - OF3 Fin de l'accueil (rappel de 7f) : pas de vide, tuiles grandes sur grand écran, formules au pied.
 - E1 Vue 3D du jardin (verrouillée en gratuit) : toucher « 3D » ou son cadenas ouvre l'offre.
-- E2 Diagnostic : l'entrée réservée à Plus (si elle existe sans lancer de diagnostic) ouvre l'offre. Sinon : non testable.
-- E3 HortenIA : ouvrir HortenIA depuis l'accueil, sans poser de question ; si l'offre s'affiche, c'est E3. Sinon : non testable.
+- E3 HortenIA : ouvre HortenIA, ne pose AUCUNE question. Attends que la ligne au-dessus du champ de saisie, avec la marque HortenIA,
+  affiche « N questions gratuites restantes ce mois-ci » (ou « Questions gratuites du mois épuisées · Passer à Hortenia Plus »). Touche
+  cette ligne : l'offre s'ouvre.
 - E4 Météo : une fonction réservée à Plus (alertes gel, carte des alertes) ouvre l'offre.
 - E5 Calculer : une calculatrice réservée à Plus ouvre l'offre.
 - E6 Profil > Hortenia Plus > « Essayer Hortenia Plus… » : l'offre.
@@ -30,10 +31,10 @@ coupés, la formule cochée, puis ferme par la croix et vérifie que tu reviens 
 | Persona | Lieu | À faire |
 |---|---|---|
 | kevin | Toulouse | OF3 ; E1 ; E4 ; E6 |
-| carmen | Valence (Espagne) | espagnol : OF3 ; E2 ; E3 ; E5 |
+| carmen | Valence (Espagne) | espagnol : OF3 ; E3 ; E5 ; E6 |
 | raymond | Caen | OF3 (très gros texte) ; E1 ; E6 |
 | sophie | Nantes | OF3 ; E1 ; E3 ; E4 ; E5 |
-| lukas | Berlin | allemand : OF3 ; E7 ; E6 ; E2 |
+| lukas | Berlin | allemand : OF3 ; E7 ; E6 ; E3 |
 
 ## Rapport (`resultats/rapport.md`, en français)
 Résumé en 3 lignes, puis `| code | verdict | capture(s) | ce que tu as vu |`, puis autres bugs.
