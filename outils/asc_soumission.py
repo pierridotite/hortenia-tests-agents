@@ -9,6 +9,7 @@
               traité), écrit les nouveautés fr-FR.
 - age / age-messagerie : lit / coche « Messaging and Chat » du classement par âge.
 - captures-etat / captures : liste / remplace les captures iPhone en, de, es.
+- testflight : lit l'état TestFlight du build et des derniers builds ; ne change rien.
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
 """
@@ -99,6 +100,46 @@ if action in ("age", "age-messagerie"):
                 dire(f"coché : {', '.join(champs)}")
             else:
                 dire("déjà coché")
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0)
+
+
+# « testflight » (lecture seule) : où en est le build VERSION (BUILD) dans
+# TestFlight, et comment les derniers builds ont été distribués. Le journal est
+# public : groupes sans leur nom ni leurs testeurs (type, distribution
+# automatique, nombre de testeurs, builds qu'ils reçoivent).
+if action == "testflight":
+    b = le_build()
+    if not b:
+        sys.exit(f"build {version} ({build}) absent")
+    a = b["attributes"]
+    dire(f"build {version} ({build}) : {a.get('processingState')}, envoyé le {a.get('uploadedDate')}, "
+         f"chiffrement non exempté={a.get('usesNonExemptEncryption')}, expiré={a.get('expired')}, public={a.get('buildAudienceType')}")
+    d = api("GET", f"/v1/builds/{b['id']}/buildBetaDetail")["data"]["attributes"]
+    dire(f"TestFlight : interne={d.get('internalBuildState')}, externe={d.get('externalBuildState')}, prévenir les testeurs={d.get('autoNotifyEnabled')}")
+    groupes = []
+    for n, g in enumerate(api("GET", f"/v1/apps/{APP}/betaGroups?limit=50")["data"], 1):
+        ga = g["attributes"]
+        testeurs = len(api("GET", f"/v1/betaGroups/{g['id']}/relationships/betaTesters?limit=200")["data"])
+        builds = {x["id"] for x in api("GET", f"/v1/betaGroups/{g['id']}/relationships/builds?limit=200")["data"]}
+        nom = f"groupe {n} ({'interne' if ga.get('isInternalGroup') else 'externe'})"
+        groupes.append((nom, builds))
+        dire(f"{nom} : distribution automatique={ga.get('hasAccessToAllBuilds')}, lien public={ga.get('publicLinkEnabled')}, "
+             f"{testeurs} testeur(s), {len(builds)} build(s), build {build} dedans={b['id'] in builds}")
+    r = api("GET", f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=6&include=preReleaseVersion,buildBetaDetail")
+    inclus = {(x["type"], x["id"]): x["attributes"] for x in r.get("included", [])}
+    for x in r["data"]:
+        rel = x["relationships"]
+        pv = inclus.get(("preReleaseVersions", (rel["preReleaseVersion"]["data"] or {}).get("id")), {})
+        bd = inclus.get(("buildBetaDetails", (rel["buildBetaDetail"]["data"] or {}).get("id")), {})
+        dans = [nom for nom, ids in groupes if x["id"] in ids] or ["aucun groupe"]
+        dire(f"récent : {pv.get('version')} ({x['attributes']['version']}) {x['attributes']['processingState']}, "
+             f"interne={bd.get('internalBuildState')}, externe={bd.get('externalBuildState')}, dans : {', '.join(dans)}")
+    try:
+        ind = len(api("GET", f"/v1/builds/{b['id']}/relationships/individualTesters?limit=200")["data"])
+        dire(f"testeurs ajoutés un par un au build {build} : {ind}")
+    except SystemExit as e:
+        dire(f"testeurs ajoutés un par un : illisible ({str(e)[:120]})")
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
 
