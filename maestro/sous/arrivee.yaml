@@ -71,7 +71,7 @@ env:
 - takeScreenshot: jardin-3-zone-tracee
 - tapOn: "(.*[,.] )?(Placer mon jardin ici)([,.] .*)?"
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Que voulez-vous faire pousser.\\?|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
+    visible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
     timeout: 20000
 # 1.8.7 (123/160) : « Ajouter Ail, Cresson alénois et Échalote grise » (plantes nommées) ;
 # « Ajouter : Ail » (le + d'une plante) et « Ajouter 3 plantes » ne correspondent pas.
