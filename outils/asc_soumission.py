@@ -301,7 +301,12 @@ if action in ("fiche-etat", "fiche-voir", "fiche"):
     for s in abos_l:
         for loc, cible in ((voulu.get("abonnements") or {}).get(s["productId"]) or {}).items():
             l = next((x for x in s["locs"] if x["attributes"]["locale"] == loc), None)
-            if l:
+            if l and l["attributes"].get("state") in ("APPROVED", "ACTIVE"):
+                # Apple refuse (409) de modifier par l'API une langue d'abonnement déjà approuvée :
+                # signalé sans échec, à changer dans App Store Connect (envoyé avec la version suivante).
+                if any((l["attributes"].get(k) or "") != (cible.get(k) or "") for k in ("name", "description") if k in cible):
+                    dire(f"abonnement {s['productId']} {loc} : approuvé, non modifiable par l'API ; « {l['attributes'].get('name')} » reste")
+            elif l:
                 appliquer(f"abonnement {s['productId']} {loc}", l["id"], "subscriptionLocalizations", "/v1/subscriptionLocalizations", l["attributes"], cible, ("name", "description"), lambda d: True)
     dire(f"{changes} champs {'écrits' if ecrire else 'à changer'} ; {len(erreurs)} erreurs")
     for e in erreurs:
