@@ -3,6 +3,13 @@
 # piste production avec ce versionCode, nouveautés fr-FR et part des
 # utilisateurs (100 % = déploiement complet). Clé : PLAY_SERVICE_ACCOUNT_JSON.
 # À lancer seulement avec le oui de Pierre pour la sortie.
+#
+# Fiche (13/12, sortie de la 2.0.0 au nom Vernelia) : « fiche » donne un
+# fichier de stores/fiches/ ({"fr-FR": {"title", "shortDescription",
+# "fullDescription"}, ...}) écrit dans la même modification que la piste
+# production, pour que tout parte en examen ensemble. « voir » lit les fiches
+# en ligne (ligne FICHE64 : JSON compressé), dit ce qui changerait et
+# n'envoie rien.
 name: Android - production
 
 on:
@@ -18,6 +25,15 @@ on:
       notes:
         description: "Nouveautés : texte fr-FR, ou JSON {\"fr-FR\": \"…\", \"en-US\": \"…\"} ; 500 caractères au plus par langue"
         required: true
+      fiche:
+        description: "Fiches Play à écrire en même temps : nom d'un fichier .json de stores/fiches/ (vide : fiches inchangées)"
+        required: false
+        default: ""
+      voir:
+        description: "Lire et comparer seulement (fiches en ligne, changements prévus), rien n'est envoyé"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,6 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
+
       - name: Outils
         run: python3 -m pip install -q --break-system-packages google-auth requests
 
@@ -36,9 +54,11 @@ jobs:
           VERSION_CODE: ${{ inputs.version_code }}
           PART: ${{ inputs.part }}
           NOTES: ${{ inputs.notes }}
+          FICHE: ${{ inputs.fiche }}
+          VOIR: ${{ inputs.voir }}
         shell: python
         run: |
-          import json, os, sys
+          import base64, gzip, json, os, sys
           import requests
           from google.oauth2 import service_account
           from google.auth.transport.requests import Request
@@ -48,6 +68,8 @@ jobs:
           h = {"Authorization": f"Bearer {cred.token}"}
           base = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.hortenia.app"
           vc, part, brut = os.environ["VERSION_CODE"].strip(), float(os.environ["PART"]), os.environ["NOTES"].strip()
+          voir = os.environ.get("VOIR", "false") == "true"
+          fiche_nom = os.environ.get("FICHE", "").strip()
           # Notes : texte (fr-FR) ou JSON {"fr-FR": "...", "en-US": "...", ...}
           try:
               notes = json.loads(brut) if brut.startswith("{") else {"fr-FR": brut}
@@ -55,26 +77,67 @@ jobs:
               sys.exit("notes : JSON illisible")
           if not vc.isdigit() or not 0 < part <= 100:
               sys.exit("versionCode ou part invalide")
+          voulu = {}
+          if fiche_nom:
+              if os.path.basename(fiche_nom) != fiche_nom or not fiche_nom.endswith(".json"):
+                  sys.exit("fiche : seulement le nom d'un fichier .json de stores/fiches/")
+              voulu = json.load(open(os.path.join("stores", "fiches", fiche_nom), encoding="utf-8"))
           edit = requests.post(f"{base}/edits", headers=h, timeout=30).json()["id"]
-          bundles = requests.get(f"{base}/edits/{edit}/bundles", headers=h, timeout=30).json().get("bundles", [])
-          if int(vc) not in [b["versionCode"] for b in bundles]:
-              sys.exit(f"versionCode {vc} absent de Google Play : l'envoyer d'abord (android-build.yml, envoyer)")
-          fiches = [l["language"] for l in requests.get(f"{base}/edits/{edit}/listings", headers=h, timeout=30).json().get("listings", [])]
-          gardees = {k: v.strip()[:500] for k, v in notes.items() if k in fiches and v.strip()}
-          ignorees = sorted(set(notes) - set(gardees))
-          if ignorees:
-              print(f"langues sans fiche Play, notes ignorées : {', '.join(ignorees)}")
-          if not gardees:
-              sys.exit("aucune note pour une langue qui a une fiche Play")
-          print("notes écrites : " + ", ".join(sorted(gardees)))
-          release = {"versionCodes": [vc], "releaseNotes": [{"language": k, "text": v} for k, v in gardees.items()]}
-          release.update({"status": "completed"} if part == 100 else {"status": "inProgress", "userFraction": part / 100})
-          r = requests.put(f"{base}/edits/{edit}/tracks/production", headers=h, json={"track": "production", "releases": [release]}, timeout=30)
-          if not r.ok:
-              sys.exit(f"piste production refusée : HTTP {r.status_code}")
-          c = requests.post(f"{base}/edits/{edit}:commit", headers=h, timeout=60)
-          if not c.ok:
-              sys.exit(f"validation refusée : HTTP {c.status_code}")
-          print(f"versionCode {vc} en production pour {part:g} % des utilisateurs")
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-              f.write(f"versionCode {vc} en production Google Play ({part:g} %)\n")
+          try:
+              en_ligne = {l["language"]: l for l in requests.get(f"{base}/edits/{edit}/listings", headers=h, timeout=30).json().get("listings", [])}
+              print("fiches Play : " + ", ".join(f"{k} « {v.get('title')} »" for k, v in sorted(en_ligne.items())))
+              print("FICHE64 " + base64.b64encode(gzip.compress(json.dumps(en_ligne, ensure_ascii=False).encode())).decode())
+              LIMITES = {"title": 30, "shortDescription": 80, "fullDescription": 4000}
+              a_ecrire, erreurs = {}, []
+              for lang, cible in voulu.items():
+                  actuelle = en_ligne.get(lang)
+                  if not actuelle:
+                      print(f"{lang} : pas de fiche Play dans cette langue, ignorée"); continue
+                  diff = {k: v for k, v in cible.items() if k in LIMITES and (actuelle.get(k) or "") != (v or "")}
+                  for k, v in diff.items():
+                      if len(v) > LIMITES[k]:
+                          erreurs.append(f"{lang} {k} : {len(v)} caractères, limite {LIMITES[k]}")
+                      avant = (actuelle.get(k) or "").replace("\n", " ")
+                      print(f"{lang} {k} ({len(actuelle.get(k) or '')} → {len(v)}) : « {avant[:70]} » → « {v.replace(chr(10), ' ')[:70]} »")
+                  if diff:
+                      a_ecrire[lang] = {**diff, "language": lang}
+              if erreurs:
+                  sys.exit("\n".join(erreurs))
+              bundles = requests.get(f"{base}/edits/{edit}/bundles", headers=h, timeout=30).json().get("bundles", [])
+              present = int(vc) in [b["versionCode"] for b in bundles]
+              print(f"versionCode {vc} dans Google Play : {'oui' if present else 'non'} ; {len(a_ecrire)} fiches à changer")
+              if voir:
+                  print("voir : rien n'est envoyé")
+                  sys.exit(0)
+              if not present:
+                  sys.exit(f"versionCode {vc} absent de Google Play : l'envoyer d'abord (android-build.yml, envoyer)")
+              for lang, corps in a_ecrire.items():
+                  # PATCH : seuls les champs qui changent (la vidéo et le reste ne bougent pas)
+                  r = requests.patch(f"{base}/edits/{edit}/listings/{lang}", headers=h, json=corps, timeout=30)
+                  if not r.ok:
+                      sys.exit(f"fiche {lang} refusée : HTTP {r.status_code} {r.text[:300]}")
+                  print(f"fiche {lang} écrite")
+              fiches = list(en_ligne)
+              gardees = {k: v.strip()[:500] for k, v in notes.items() if k in fiches and v.strip()}
+              ignorees = sorted(set(notes) - set(gardees))
+              if ignorees:
+                  print(f"langues sans fiche Play, notes ignorées : {', '.join(ignorees)}")
+              if not gardees:
+                  sys.exit("aucune note pour une langue qui a une fiche Play")
+              print("notes écrites : " + ", ".join(sorted(gardees)))
+              release = {"versionCodes": [vc], "releaseNotes": [{"language": k, "text": v} for k, v in gardees.items()]}
+              release.update({"status": "completed"} if part == 100 else {"status": "inProgress", "userFraction": part / 100})
+              r = requests.put(f"{base}/edits/{edit}/tracks/production", headers=h, json={"track": "production", "releases": [release]}, timeout=30)
+              if not r.ok:
+                  sys.exit(f"piste production refusée : HTTP {r.status_code}")
+              # Jamais l'annulation d'un examen en cours (piège du 9/11)
+              c = requests.post(f"{base}/edits/{edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW", headers=h, timeout=60)
+              if not c.ok:
+                  sys.exit(f"validation refusée : HTTP {c.status_code} {c.text[:300]}")
+              edit = None
+              print(f"versionCode {vc} en production pour {part:g} % des utilisateurs")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                  f.write(f"versionCode {vc} en production Google Play ({part:g} %), {len(a_ecrire)} fiches écrites\n")
+          finally:
+              if edit:
+                  requests.delete(f"{base}/edits/{edit}", headers=h, timeout=30)
