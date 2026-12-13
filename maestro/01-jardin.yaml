@@ -10,6 +10,6 @@ name: 01 Création du jardin
       text: "(.*[,.] )?(Calculer)([,.] .*)?"
     direction: DOWN
     timeout: 15000
-- assertVisible: "(.*[,.] )?(Planifier)([,.] .*)?"
-- assertVisible: "(.*[,.] )?(Météo)([,.] .*)?"
+- assertVisible: "(.*[,.] )?(Planning)([,.] .*)?"
+- assertVisible: "(.*[,.] )?(Apprendre)([,.] .*)?"
 - takeScreenshot: jardin-6-accueil

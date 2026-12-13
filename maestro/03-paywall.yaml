@@ -1,4 +1,4 @@
-# Paywall ouvert depuis le Profil (Hortenia Plus > Mon abonnement > Essayer) : formule, prix et bouton d'essai visibles,
+# Paywall ouvert depuis le Profil (Vernelia Plus > Mon abonnement > Essayer) : formule, prix et bouton d'essai visibles,
 # puis fermé. Le bouton d'achat n'est JAMAIS touché.
 appId: com.hortenia.app
 name: 03 Paywall sans achat
@@ -10,13 +10,13 @@ name: 03 Paywall sans achat
     element:
       text: "(.*[,.] )?(Abonnement)([,.] .*)?"
     direction: DOWN
-- tapOn: "(.*[,.] )?(Hortenia Plus)([,.] .*)?"
+- tapOn: "(.*[,.] )?(Vernelia Plus|Hortenia Plus)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Version gratuite)([,.] .*)?"
     timeout: 15000
 - takeScreenshot: paywall-0-mon-abonnement
 # Ce bouton ouvre seulement le paywall (navigation), pas d'achat
-- tapOn: "(.*[,.] )?(Essayer Hortenia Plus.*)([,.] .*)?"
+- tapOn: "(.*[,.] )?(Essayer (Vernelia|Hortenia) Plus.*)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Fermer)([,.] .*)?"
     timeout: 20000
@@ -39,4 +39,4 @@ name: 03 Paywall sans achat
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Version gratuite|Abonnement)([,.] .*)?"
     timeout: 15000
-- assertNotVisible: "(.*[,.] )?(Bienvenue dans Hortenia Plus)([,.] .*)?"
+- assertNotVisible: "(.*[,.] )?(Bienvenue dans (Vernelia|Hortenia) Plus)([,.] .*)?"

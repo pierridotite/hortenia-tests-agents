@@ -1,6 +1,7 @@
 # Onboarding complet d'un nouveau téléphone, jusqu'à l'accueil du jardin
-# (compte invité) : objectif, Jardin, ville, tracé de 4 coins, plantes de
+# (compte invité) : niveau, Jardin, ville, tracé de 4 coins, plantes de
 # saison, « Votre jardin est prêt », paywall fermé sans rien acheter.
+# Accueil de la 2.0.0 (Vernelia) depuis le 13/12.
 appId: com.hortenia.app
 env:
   VILLE: Draveil
@@ -11,29 +12,19 @@ env:
     permissions:
       all: deny
 - runFlow: fenetres.yaml
+# 2.0.0 (Vernelia) : écran de Vera, « Commencer », puis le niveau (1/5) et les lieux (2/5)
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Créer mon jardin)([,.] .*)?"
+    visible: "(.*[,.] )?(Commencer|Créer mon jardin)([,.] .*)?"
     timeout: 60000
 - runFlow: fenetres.yaml
-- tapOn: "(.*[,.] )?(Créer mon jardin)([,.] .*)?"
-# T43 lancé le 18/11 : sans version imposée, le téléphone tire A ou B au
-# sort. B pose sa question seule (une touche fait avancer), A la sienne.
-# Repère de B : une réponse, pas le titre (espaces insécables du titre).
+- takeScreenshot: jardin-0-accueil
+- tapOn: "(.*[,.] )?(Commencer|Créer mon jardin)([,.] .*)?"
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(J.oublie des gestes|Penser à tout au bon moment)([,.] .*)?"
+    visible: "(.*[,.] )?(Je débute)([,.] .*)?"
     timeout: 20000
-- runFlow:
-    when:
-      visible: "(.*[,.] )?(Penser à tout au bon moment)([,.] .*)?"
-    commands:
-      - takeScreenshot: jardin-0-parcours-B
-      - tapOn: "(.*[,.] )?(Penser à tout au bon moment)([,.] .*)?"
-- runFlow:
-    when:
-      visible: "(.*[,.] )?(J.oublie des gestes)([,.] .*)?"
-    commands:
-      - takeScreenshot: jardin-0-parcours-A
-      - tapOn: "(.*[,.] )?(J.oublie des gestes)([,.] .*)?"
+- takeScreenshot: jardin-0-niveau
+- tapOn: "(.*[,.] )?(Je débute)([,.] .*)?"
+- tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Jardin)([,.] .*)?"
     timeout: 15000
@@ -80,7 +71,7 @@ env:
 - takeScreenshot: jardin-3-zone-tracee
 - tapOn: "(.*[,.] )?(Placer mon jardin ici)([,.] .*)?"
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
+    visible: "(.*[,.] )?(Que voulez-vous faire pousser.\\?|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
     timeout: 20000
 # 1.8.7 (123/160) : « Ajouter Ail, Cresson alénois et Échalote grise » (plantes nommées) ;
 # « Ajouter : Ail » (le + d'une plante) et « Ajouter 3 plantes » ne correspondent pas.
@@ -110,10 +101,10 @@ env:
 - takeScreenshot: jardin-4-pret
 - scrollUntilVisible:
     element:
-      text: "(.*[,.] )?(Continuer)([,.] .*)?"
+      text: "(.*[,.] )?(Découvrir mon jardin|Continuer)([,.] .*)?"
     direction: DOWN
     timeout: 15000
-- tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+- tapOn: "(.*[,.] )?(Découvrir mon jardin|Continuer)([,.] .*)?"
 # Version B de T1 : demande de notifications ; version B de T4 : « Essayez tout de suite »
 - runFlow: fenetres.yaml
 - runFlow:
