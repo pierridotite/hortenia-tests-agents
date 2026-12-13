@@ -10,6 +10,9 @@
 - age / age-messagerie : lit / coche « Messaging and Chat » du classement par âge.
 - captures-etat / captures : liste / remplace les captures iPhone en, de, es.
 - testflight : lit l'état TestFlight du build et des derniers builds ; ne change rien.
+- fiche-etat / fiche-voir / fiche : lit, compare puis écrit nom, sous-titre,
+              description, mots clés, texte promotionnel et noms des abonnements
+              (fichier stores/fiches/<nom>.json donné dans « nouveautes »).
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
 """
@@ -187,6 +190,124 @@ if action in ("captures", "captures-etat"):
         dire(f"{loc} : {len(fichiers)} captures posées ({dossier})")
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
+
+
+# Fiche de l'app (sortie de la 2.0.0 au nom Vernelia, 13/12 : nom choisi par
+# Pierre, « Vernelia : Jardin et Plantes »). Trois actions :
+# - fiche-etat (lecture seule) : nom et sous-titre de chaque fiche (appInfos),
+#   description, mots clés, texte promotionnel et nouveautés de la version
+#   VERSION (sinon de la dernière en vente), noms des abonnements et de leur
+#   groupe. Le tout en JSON compressé (gzip puis base64) sur une ligne FICHE64,
+#   à relire hors du job.
+# - fiche-voir : compare stores/fiches/<fichier>.json (nom donné dans
+#   « nouveautes ») aux textes en ligne et dit ce qui changerait, avec les
+#   longueurs ; ne change rien.
+# - fiche : écrit ces changements. Nom, sous-titre, description et mots clés
+#   seulement sur une fiche et une version modifiables ; le texte promotionnel
+#   à tout moment.
+if action in ("fiche-etat", "fiche-voir", "fiche"):
+    import base64, gzip
+    EDITABLES = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")
+    LIMITES = {"name": 30, "subtitle": 30, "keywords": 100, "description": 4000, "promotionalText": 170,
+               "customAppName": 30}
+    infos = []
+    for i in api("GET", f"/v1/apps/{APP}/appInfos?limit=10")["data"]:
+        etat = i["attributes"].get("state") or i["attributes"].get("appStoreState")
+        locs = api("GET", f"/v1/appInfos/{i['id']}/appInfoLocalizations?limit=50")["data"]
+        infos.append({"id": i["id"], "etat": etat, "locs": locs})
+    v, toutes = version_ios()
+    if not v and action == "fiche-etat":
+        v = next((x for x in toutes if x["attributes"]["appStoreState"] == "READY_FOR_SALE"), None)
+    vlocs = api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")["data"] if v else []
+    groupes, abos_l = [], []
+    for g in api("GET", f"/v1/apps/{APP}/subscriptionGroups?limit=50")["data"]:
+        glocs = api("GET", f"/v1/subscriptionGroups/{g['id']}/subscriptionGroupLocalizations?limit=50")["data"]
+        groupes.append({"id": g["id"], "nom": g["attributes"].get("referenceName"), "locs": glocs})
+        for s in api("GET", f"/v1/subscriptionGroups/{g['id']}/subscriptions?limit=50")["data"]:
+            slocs = api("GET", f"/v1/subscriptions/{s['id']}/subscriptionLocalizations?limit=50")["data"]
+            abos_l.append({"id": s["id"], "productId": s["attributes"]["productId"], "etat": s["attributes"]["state"], "locs": slocs})
+
+    if action == "fiche-etat":
+        a = lambda l, champs: {k: l["attributes"].get(k) for k in champs}
+        sortie = {
+            "appInfos": [{"id": i["id"], "etat": i["etat"], "locales": {l["attributes"]["locale"]: a(l, ("name", "subtitle")) for l in i["locs"]}} for i in infos],
+            "version": {"version": v["attributes"]["versionString"] if v else None, "etat": v["attributes"]["appStoreState"] if v else None,
+                        "locales": {l["attributes"]["locale"]: a(l, ("description", "keywords", "promotionalText", "whatsNew", "marketingUrl", "supportUrl")) for l in vlocs}},
+            "groupes": [{"id": g["id"], "nom": g["nom"], "locales": {l["attributes"]["locale"]: a(l, ("name", "customAppName", "state")) for l in g["locs"]}} for g in groupes],
+            "abonnements": [{"id": s["id"], "productId": s["productId"], "etat": s["etat"], "locales": {l["attributes"]["locale"]: a(l, ("name", "description", "state")) for l in s["locs"]}} for s in abos_l],
+        }
+        for i in sortie["appInfos"]:
+            dire(f"fiche {i['etat']} : {len(i['locales'])} langues ; " + ", ".join(f"{k} « {(x['name'] or '')} »" for k, x in sorted(i["locales"].items())[:6]))
+        dire(f"version {sortie['version']['version']} ({sortie['version']['etat']}) : {len(vlocs)} langues : " + ", ".join(sorted(sortie["version"]["locales"])))
+        for s in sortie["abonnements"]:
+            dire(f"abonnement {s['productId']} ({s['etat']}) : " + ", ".join(f"{k} « {x['name']} »" for k, x in sorted(s["locales"].items())[:4]))
+        print("FICHE64 " + base64.b64encode(gzip.compress(json.dumps(sortie, ensure_ascii=False).encode())).decode())
+        open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+        sys.exit(0)
+
+    # fiche-voir et fiche : le fichier voulu, sous stores/fiches/ seulement
+    nom = os.path.basename(notes.strip())
+    if not nom.endswith(".json") or nom != notes.strip():
+        sys.exit("nouveautes : donner seulement le nom d'un fichier .json de stores/fiches/")
+    voulu = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stores", "fiches", nom)))
+    ecrire = action == "fiche"
+    erreurs, changes = [], 0
+
+    def appliquer(quoi, ident, type_api, chemin, actuel, cible, champs, modifiable):
+        global changes
+        diff = {}
+        for k in champs:
+            if k not in cible:
+                continue
+            nouveau = cible[k]
+            if (actuel.get(k) or "") == (nouveau or ""):
+                continue
+            if k in LIMITES and len(nouveau or "") > LIMITES[k]:
+                erreurs.append(f"{quoi} {k} : {len(nouveau)} caractères, limite {LIMITES[k]}")
+                continue
+            diff[k] = nouveau
+        if not diff:
+            return
+        for k, x in diff.items():
+            avant = (actuel.get(k) or "").replace("\n", " ")
+            dire(f"{quoi} {k} ({len(actuel.get(k) or '')} → {len(x or '')}) : « {avant[:70]} » → « {(x or '').replace(chr(10), ' ')[:70]} »")
+        if ecrire:
+            if not modifiable(diff):
+                erreurs.append(f"{quoi} : pas modifiable maintenant ({', '.join(diff)})")
+                return
+            api("PATCH", f"{chemin}/{ident}", {"data": {"type": type_api, "id": ident, "attributes": diff}})
+        changes += len(diff)
+
+    info = next((i for i in infos if i["etat"] in EDITABLES), None)
+    if voulu.get("appInfo") and not info:
+        erreurs.append("aucune fiche modifiable (préparer la version d'abord)")
+    for loc, cible in (voulu.get("appInfo") or {}).items():
+        l = next((x for x in (info["locs"] if info else []) if x["attributes"]["locale"] == loc), None)
+        if not l:
+            dire(f"fiche {loc} : langue absente du store, ignorée"); continue
+        appliquer(f"fiche {loc}", l["id"], "appInfoLocalizations", "/v1/appInfoLocalizations", l["attributes"], cible, ("name", "subtitle"), lambda d: True)
+    v_modifiable = bool(v) and v["attributes"]["appStoreState"] in EDITABLES
+    for loc, cible in (voulu.get("version") or {}).items():
+        l = next((x for x in vlocs if x["attributes"]["locale"] == loc), None)
+        if not l:
+            dire(f"version {loc} : langue absente de la version {version}, ignorée"); continue
+        appliquer(f"version {loc}", l["id"], "appStoreVersionLocalizations", "/v1/appStoreVersionLocalizations", l["attributes"], cible,
+                  ("description", "keywords", "promotionalText"), lambda d: v_modifiable or set(d) == {"promotionalText"})
+    for g in groupes:
+        for loc, cible in (voulu.get("groupes") or {}).items():
+            l = next((x for x in g["locs"] if x["attributes"]["locale"] == loc), None)
+            if l:
+                appliquer(f"groupe {g['nom']} {loc}", l["id"], "subscriptionGroupLocalizations", "/v1/subscriptionGroupLocalizations", l["attributes"], cible, ("name", "customAppName"), lambda d: True)
+    for s in abos_l:
+        for loc, cible in ((voulu.get("abonnements") or {}).get(s["productId"]) or {}).items():
+            l = next((x for x in s["locs"] if x["attributes"]["locale"] == loc), None)
+            if l:
+                appliquer(f"abonnement {s['productId']} {loc}", l["id"], "subscriptionLocalizations", "/v1/subscriptionLocalizations", l["attributes"], cible, ("name", "description"), lambda d: True)
+    dire(f"{changes} champs {'écrits' if ecrire else 'à changer'} ; {len(erreurs)} erreurs")
+    for e in erreurs:
+        dire("ERREUR " + e)
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(1 if erreurs else 0)
 
 
 v, toutes = version_ios()
