@@ -4,8 +4,9 @@ Même téléphone, mêmes outils et mêmes règles que CONSIGNES_CLAUDE.md. L'ap
 Environ 60 gestes, 50 minutes au plus. Aucun achat : si la fenêtre du store s'ouvre, tu la fermes.
 **Ne publie JAMAIS rien dans la Communauté** : aucun post, commentaire, réaction ni sondage. Tu ne touches jamais « Publier ».
 **Aucun diagnostic lancé, aucune question posée à l'assistant (Vera / HortenIA).**
-Le serveur de la 2.0.0 n'est pas encore en ligne : une étape, un succès ou une série qui ne remonte pas au serveur n'est PAS un défaut,
-tant que l'appli ne plante pas et ne bloque pas. Ce que l'on cherche : plantages, écrans blancs, textes coupés, boutons qui ne font rien.
+Le serveur de la 2.0.0 est EN LIGNE. Une étape, un succès, une série ou un niveau qui ne se garde pas après une relance, un message
+d'erreur réseau, ou le nom « Hortenia » au lieu de « Vernelia » dans un texte venu du serveur (notifications, titres de tâches, e-mails affichés)
+EST un défaut : note l'écran et le texte exact. Ce que l'on cherche aussi : plantages, écrans blancs, textes coupés, boutons qui ne font rien.
 
 ## Démarrage
 `python3 outils/site_tests.py compte email` (gratuit), UNE SEULE FOIS. Si cet outil t'est refusé, utilise le compte de secours des
