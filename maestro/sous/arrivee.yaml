@@ -96,15 +96,15 @@ env:
     commands:
       - tapOn: "(.*[,.] )?(Voir ma saison)([,.] .*)?"
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Votre jardin est prêt|Votre saison.*)([,.] .*)?"
+    visible: "(.*[,.] )?(Votre jardin est prêt.*|Votre saison.*|Découvrir mon jardin.*)([,.] .*)?"
     timeout: 40000
 - takeScreenshot: jardin-4-pret
 - scrollUntilVisible:
     element:
-      text: "(.*[,.] )?(Découvrir mon jardin|Continuer)([,.] .*)?"
+      text: "(.*[,.] )?(Découvrir mon jardin.*|Continuer)([,.] .*)?"
     direction: DOWN
     timeout: 15000
-- tapOn: "(.*[,.] )?(Découvrir mon jardin|Continuer)([,.] .*)?"
+- tapOn: "(.*[,.] )?(Découvrir mon jardin.*|Continuer)([,.] .*)?"
 # Version B de T1 : demande de notifications ; version B de T4 : « Essayez tout de suite »
 - runFlow: fenetres.yaml
 - runFlow:
