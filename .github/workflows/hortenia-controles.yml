@@ -1,0 +1,142 @@
+# Contrôles de l'app Hortenia (tests de l'API, du moteur de notifications,
+# de l'app et compilation Android/iOS) sur les machines gratuites de ce dépôt
+# public, à la place de controles.yml du dépôt privé : les minutes Actions du
+# compte (3 000 par mois, épuisées le 11/12/2026) ne servent plus à ça.
+# Voulu par Pierre le 16/12/2026.
+#
+# Même principe que android-build.yml : le code est lu avec APP_REPO_TOKEN
+# (lecture seule) et n'est jamais affiché ; tout ce que sortent npm et les
+# tests va dans resultats/, chiffré avec cle_publique.pem. Le journal public
+# ne montre que « OK » ou « ÉCHEC » par partie.
+#
+# Facultatif : si le secret APP_STATUT_TOKEN existe (jeton du dépôt privé avec
+# « Commit statuses : read and write »), le résultat s'affiche aussi sur le
+# commit et la PR du dépôt privé (« Controles (depot public) »).
+name: Hortenia - contrôles
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branche ou commit du dépôt Hortenia à contrôler
+        required: true
+        default: main
+      parties:
+        description: "Parties à contrôler : api moteur app (séparées par des espaces)"
+        required: false
+        default: api moteur app
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hortenia-controles-${{ inputs.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Code de l'app (dépôt privé)
+        uses: actions/checkout@v4
+        with:
+          repository: pierridotite/Hortenia
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.APP_REPO_TOKEN }}
+          path: app
+          persist-credentials: false
+          sparse-checkout: .github
+      - id: sha
+        run: |
+          SHA=$(git -C app rev-parse HEAD)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Commit contrôlé : \`${SHA:0:7}\` (${{ inputs.ref }})" >> "$GITHUB_STEP_SUMMARY"
+          rm -rf app
+      - name: Statut « en cours » sur le dépôt privé
+        env:
+          JETON: ${{ secrets.APP_STATUT_TOKEN }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: bash outils/hortenia_statut.sh pending "Controles en cours" || true
+
+  controle:
+    needs: commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        partie: [api, moteur, app]
+    steps:
+      - id: voulu
+        env:
+          PARTIES: ${{ inputs.parties }}
+          PARTIE: ${{ matrix.partie }}
+        run: |
+          case " $PARTIES " in *" $PARTIE "*) echo "oui=true" >> "$GITHUB_OUTPUT" ;; *) echo "oui=false" >> "$GITHUB_OUTPUT"; echo "$PARTIE : non demandé" ;; esac
+
+      - uses: actions/checkout@v4
+        if: steps.voulu.outputs.oui == 'true'
+
+      - name: Code de l'app (dépôt privé)
+        if: steps.voulu.outputs.oui == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: pierridotite/Hortenia
+          ref: ${{ needs.commit.outputs.sha }}
+          token: ${{ secrets.APP_REPO_TOKEN }}
+          path: app
+          persist-credentials: false
+          sparse-checkout: |
+            Backend/Database-server
+            Backend/Notification-server
+            Frontend
+
+      # Mêmes versions de Node que controles.yml du dépôt privé
+      - uses: actions/setup-node@v4
+        if: steps.voulu.outputs.oui == 'true'
+        with:
+          node-version: ${{ matrix.partie == 'api' && '22.22' || matrix.partie == 'moteur' && '20' || '22' }}
+
+      - name: Contrôle ${{ matrix.partie }}
+        if: steps.voulu.outputs.oui == 'true'
+        env:
+          PARTIE: ${{ matrix.partie }}
+        run: bash outils/hortenia_controle.sh "$PARTIE" "$GITHUB_WORKSPACE/app"
+
+      - name: Chiffrer les journaux
+        if: always() && steps.voulu.outputs.oui == 'true'
+        run: bash outils/chiffrer.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.voulu.outputs.oui == 'true'
+        with:
+          name: journaux-chiffres-controle-${{ matrix.partie }}
+          path: resultats.chiffres/
+          retention-days: 7
+
+      - name: Nettoyage
+        if: always()
+        run: rm -rf app resultats
+
+  statut:
+    needs: [commit, controle]
+    if: always() && needs.commit.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Résultat
+        env:
+          RESULTAT: ${{ needs.controle.result }}
+          JETON: ${{ secrets.APP_STATUT_TOKEN }}
+          SHA: ${{ needs.commit.outputs.sha }}
+        run: |
+          if [ "$RESULTAT" = success ]; then ETAT=success; TEXTE="Controles passes"; else ETAT=failure; TEXTE="Controles en echec"; fi
+          echo "$TEXTE" >> "$GITHUB_STEP_SUMMARY"
+          bash outils/hortenia_statut.sh "$ETAT" "$TEXTE" || true
+          [ "$ETAT" = success ]
