@@ -11,8 +11,9 @@
 - captures-etat / captures : liste / remplace les captures iPhone en, de, es.
 - testflight : lit l'état TestFlight du build et des derniers builds ; ne change rien.
 - fiche-etat / fiche-voir / fiche : lit, compare puis écrit nom, sous-titre,
-              description, mots clés, texte promotionnel et noms des abonnements
-              (fichier stores/fiches/<nom>.json donné dans « nouveautes »).
+              description, mots clés, texte promotionnel, copyright de la version
+              et noms des abonnements (fichier stores/fiches/<nom>.json donné
+              dans « nouveautes »).
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
 """
@@ -232,6 +233,7 @@ if action in ("fiche-etat", "fiche-voir", "fiche"):
         sortie = {
             "appInfos": [{"id": i["id"], "etat": i["etat"], "locales": {l["attributes"]["locale"]: a(l, ("name", "subtitle")) for l in i["locs"]}} for i in infos],
             "version": {"version": v["attributes"]["versionString"] if v else None, "etat": v["attributes"]["appStoreState"] if v else None,
+                        "copyright": v["attributes"].get("copyright") if v else None,
                         "locales": {l["attributes"]["locale"]: a(l, ("description", "keywords", "promotionalText", "whatsNew", "marketingUrl", "supportUrl")) for l in vlocs}},
             "groupes": [{"id": g["id"], "nom": g["nom"], "locales": {l["attributes"]["locale"]: a(l, ("name", "customAppName", "state")) for l in g["locs"]}} for g in groupes],
             "abonnements": [{"id": s["id"], "productId": s["productId"], "etat": s["etat"], "locales": {l["attributes"]["locale"]: a(l, ("name", "description", "state")) for l in s["locs"]}} for s in abos_l],
@@ -239,6 +241,7 @@ if action in ("fiche-etat", "fiche-voir", "fiche"):
         for i in sortie["appInfos"]:
             dire(f"fiche {i['etat']} : {len(i['locales'])} langues ; " + ", ".join(f"{k} « {(x['name'] or '')} »" for k, x in sorted(i["locales"].items())[:6]))
         dire(f"version {sortie['version']['version']} ({sortie['version']['etat']}) : {len(vlocs)} langues : " + ", ".join(sorted(sortie["version"]["locales"])))
+        dire(f"copyright de la version {sortie['version']['version']} : « {sortie['version']['copyright'] or ''} »")
         for s in sortie["abonnements"]:
             dire(f"abonnement {s['productId']} ({s['etat']}) : " + ", ".join(f"{k} « {x['name']} »" for k, x in sorted(s["locales"].items())[:4]))
         print("FICHE64 " + base64.b64encode(gzip.compress(json.dumps(sortie, ensure_ascii=False).encode())).decode())
@@ -293,6 +296,15 @@ if action in ("fiche-etat", "fiche-voir", "fiche"):
             dire(f"version {loc} : langue absente de la version {version}, ignorée"); continue
         appliquer(f"version {loc}", l["id"], "appStoreVersionLocalizations", "/v1/appStoreVersionLocalizations", l["attributes"], cible,
                   ("description", "keywords", "promotionalText"), lambda d: v_modifiable or set(d) == {"promotionalText"})
+    # Copyright (champ de la version, pas d'une langue) : « 2026 Vernelia »
+    # demandé par Pierre le 16/12. Seulement sur une version modifiable : une
+    # nouvelle version reprend celui de la précédente, d'où « fiche » après « preparer ».
+    if "copyright" in voulu:
+        if not v:
+            erreurs.append(f"copyright : version {version} absente (lancer preparer d'abord)")
+        else:
+            appliquer(f"version {version}", v["id"], "appStoreVersions", "/v1/appStoreVersions", v["attributes"],
+                      {"copyright": voulu["copyright"]}, ("copyright",), lambda d: v_modifiable)
     for g in groupes:
         for loc, cible in (voulu.get("groupes") or {}).items():
             l = next((x for x in g["locs"] if x["attributes"]["locale"] == loc), None)
