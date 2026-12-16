@@ -56,3 +56,31 @@ Essai du 17/11 sur la mission 1.8.1b : mêmes constats qu'en classique ; Android
 2,9 $ (classique : 108 tours, 1,4 $), iPhone 145 tours et 1,3 $ en 12 min (classique : 108 tours,
 1,4 $, 19 min). L'appli n'a ni testID ni libellés sur la plupart des boutons : l'outil retombe
 souvent sur les coordonnées. Valeur par défaut : classique.
+
+## Contrôle des articles du site (dépôt privé Hortenia-site)
+
+Le contrôle complet des articles du site et de leurs sources tourne sur les machines
+gratuites de ce dépôt : il prenait à lui seul 382 des 527 minutes Actions du dépôt privé
+du site du 1er au 16 décembre 2026.
+
+- Workflow « Site - contrôle des articles » (`site-controle-articles.yml`,
+  `outils/site_controle.sh`) : une fois par jour sur `main`, et à la main pour une branche
+  (entrée `ref`).
+- Secret `SITE_REPO_TOKEN` : jeton en lecture seule, limité au dépôt Hortenia-site
+  (« Contents : read-only »). Sans lui, le workflow s'arrête sans rien faire et sans échec.
+  Un jeton qui expire fait échouer la lecture du code : en créer un nouveau (mêmes droits)
+  et remplacer le secret.
+- Rien du dépôt privé n'est affiché : le journal public ne donne que des nombres (articles
+  examinés, bloqués, avertissements), le détail est dans l'artefact chiffré
+  `journaux-chiffres-site-controle`.
+- Lancer le contrôle d'une branche :
+  `gh api -X POST repos/pierridotite/hortenia-tests-agents/actions/workflows/site-controle-articles.yml/dispatches -f ref=main -f 'inputs[ref]=<branche>'`
+  L'entrée `ref` est un nom de branche, pas un commit ni une étiquette : git afficherait
+  alors le titre du commit dans le journal public. Le workflow ne lit que `refs/heads/<ref>`
+  et échoue sans rien montrer dans les autres cas.
+- Lire un journal chiffré, avec la clé privée du dépôt, dans le dossier de l'artefact :
+  `CLE=$(openssl pkeyutl -decrypt -inkey <clé privée> -pkeyopt rsa_padding_mode:oaep -in cle.bin)`
+  puis `openssl enc -d -aes-256-cbc -pbkdf2 -in resultats.tgz.enc -pass "pass:$CLE" | tar xz`.
+
+La publication programmée, l'intégration de la routine, le relevé Search Console et la
+sonde d'état restent dans le dépôt privé (environ 9 minutes par jour).
