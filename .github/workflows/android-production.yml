@@ -17,6 +17,8 @@
 # langue dans la MÊME modification que la piste production : une modification
 # à part partirait en examen et bloquerait la suivante (ERROR_IF_IN_REVIEW).
 # « voir » compte les images en ligne par langue et n'envoie rien.
+# « sans_piste » (16/12 soir, captures v3) : seules les images (et la fiche si
+# donnée) changent ; la piste production et les nouveautés ne sont pas touchées.
 name: Android - production
 
 on:
@@ -40,6 +42,11 @@ on:
         description: "Captures à poser en même temps : dossier de stores/captures-play/ (vide : images inchangées)"
         required: false
         default: ""
+      sans_piste:
+        description: "Ne pas toucher à la piste production ni aux nouveautés (seulement images et fiche)"
+        required: false
+        type: boolean
+        default: false
       voir:
         description: "Lire et comparer seulement (fiches en ligne, changements prévus), rien n'est envoyé"
         required: false
@@ -68,6 +75,7 @@ jobs:
           FICHE: ${{ inputs.fiche }}
           VOIR: ${{ inputs.voir }}
           CAPTURES: ${{ inputs.captures }}
+          SANS_PISTE: ${{ inputs.sans_piste }}
         shell: python
         run: |
           import base64, gzip, json, os, sys
@@ -147,7 +155,10 @@ jobs:
               if voir:
                   print("voir : rien n'est envoyé")
                   sys.exit(0)
-              if not present:
+              sans_piste = os.environ.get("SANS_PISTE", "false") == "true"
+              if sans_piste and not (a_ecrire or a_poser):
+                  sys.exit("sans_piste : rien à changer (ni fiche ni captures)")
+              if not present and not sans_piste:
                   sys.exit(f"versionCode {vc} absent de Google Play : l'envoyer d'abord (android-build.yml, envoyer)")
               for lang, corps in a_ecrire.items():
                   # PATCH : seuls les champs qui changent (la vidéo et le reste ne bougent pas)
@@ -168,26 +179,31 @@ jobs:
                               sys.exit(f"image {f} refusée : HTTP {r.status_code} {r.text[:300]}")
                   print(f"images {lang} posées : " + ", ".join(f"{t} {len(v)}" for t, v in prevu.items()))
               fiches = list(en_ligne)
-              gardees = {k: v.strip()[:500] for k, v in notes.items() if k in fiches and v.strip()}
+              gardees = {} if sans_piste else {k: v.strip()[:500] for k, v in notes.items() if k in fiches and v.strip()}
               ignorees = sorted(set(notes) - set(gardees))
               if ignorees:
                   print(f"langues sans fiche Play, notes ignorées : {', '.join(ignorees)}")
-              if not gardees:
-                  sys.exit("aucune note pour une langue qui a une fiche Play")
-              print("notes écrites : " + ", ".join(sorted(gardees)))
-              release = {"versionCodes": [vc], "releaseNotes": [{"language": k, "text": v} for k, v in gardees.items()]}
-              release.update({"status": "completed"} if part == 100 else {"status": "inProgress", "userFraction": part / 100})
-              r = requests.put(f"{base}/edits/{edit}/tracks/production", headers=h, json={"track": "production", "releases": [release]}, timeout=30)
-              if not r.ok:
-                  sys.exit(f"piste production refusée : HTTP {r.status_code}")
+              if sans_piste:
+                  print("sans_piste : piste production et nouveautés inchangées")
+              else:
+                  if not gardees:
+                      sys.exit("aucune note pour une langue qui a une fiche Play")
+                  print("notes écrites : " + ", ".join(sorted(gardees)))
+                  release = {"versionCodes": [vc], "releaseNotes": [{"language": k, "text": v} for k, v in gardees.items()]}
+                  release.update({"status": "completed"} if part == 100 else {"status": "inProgress", "userFraction": part / 100})
+                  r = requests.put(f"{base}/edits/{edit}/tracks/production", headers=h, json={"track": "production", "releases": [release]}, timeout=30)
+                  if not r.ok:
+                      sys.exit(f"piste production refusée : HTTP {r.status_code}")
               # Jamais l'annulation d'un examen en cours (piège du 9/11)
               c = requests.post(f"{base}/edits/{edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW", headers=h, timeout=60)
               if not c.ok:
                   sys.exit(f"validation refusée : HTTP {c.status_code} {c.text[:300]}")
               edit = None
-              print(f"versionCode {vc} en production pour {part:g} % des utilisateurs")
+              bilan = (f"{len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues, piste inchangée" if sans_piste
+                       else f"versionCode {vc} en production Google Play ({part:g} %), {len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues")
+              print(bilan)
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-                  f.write(f"versionCode {vc} en production Google Play ({part:g} %), {len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues\n")
+                  f.write(bilan + "\n")
           finally:
               if edit:
                   requests.delete(f"{base}/edits/{edit}", headers=h, timeout=30)
