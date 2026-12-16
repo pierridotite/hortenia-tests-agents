@@ -15,8 +15,6 @@
 name: Hortenia - contrôles
 
 on:
-  push:
-    branches: [claude/project-thread-dhvqii]
   workflow_dispatch:
     inputs:
       ref:
@@ -32,7 +30,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: hortenia-controles-${{ inputs.ref || 'main' }}
+  group: hortenia-controles-${{ inputs.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -50,7 +48,7 @@ jobs:
         id: sha
         env:
           JETON: ${{ secrets.APP_REPO_TOKEN }}
-          REF: ${{ inputs.ref || 'main' }}
+          REF: ${{ inputs.ref }}
         run: |
           SHA=$(bash outils/hortenia_code.sh "$REF" "$RUNNER_TEMP/hortenia")
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "sha illisible"; exit 1; }
@@ -74,7 +72,7 @@ jobs:
     steps:
       - id: voulu
         env:
-          PARTIES: ${{ inputs.parties || 'api moteur app' }}
+          PARTIES: ${{ inputs.parties }}
           PARTIE: ${{ matrix.partie }}
         run: |
           case " $PARTIES " in *" $PARTIE "*) echo "oui=true" >> "$GITHUB_OUTPUT" ;; *) echo "oui=false" >> "$GITHUB_OUTPUT"; echo "$PARTIE : non demandé" ;; esac
