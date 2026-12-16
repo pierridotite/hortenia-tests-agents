@@ -148,8 +148,8 @@ if action == "testflight":
     sys.exit(0)
 
 
-# Captures par langue (stores/captures-ios/<fr|en|de|es>/) : ios-NN.png (iPhone
-# 6,9 pouces, 1320 x 2868) et ipad-NN.png (iPad 13 pouces, 2048 x 2732).
+# Captures par langue (stores/captures-ios/<fr|en|de|es>/) : ios-NN.jpg (iPhone
+# 6,9 pouces, 1320 x 2868) et ipad-NN.jpg (iPad 13 pouces, 2048 x 2732), ou .png.
 # « captures-etat » liste les jeux de captures de la version ; « captures »
 # remplace les jeux APP_IPHONE_67 et APP_IPAD_PRO_3GEN_129 des fiches fr-FR,
 # en-GB, en-US, de-DE, es-ES, et vide les jeux des autres tailles d'iPhone et
@@ -186,7 +186,7 @@ if action in ("captures", "captures-etat"):
         dossier = DOSSIERS.get(loc)
         if action != "captures" or not dossier:
             continue
-        prevu = {t: sorted(glob.glob(os.path.join(RACINE, dossier, f"{p}-*.png"))) for t, p in JEUX.items()}
+        prevu = {t: sorted(glob.glob(os.path.join(RACINE, dossier, f"{p}-*.png")) + glob.glob(os.path.join(RACINE, dossier, f"{p}-*.jpg"))) for t, p in JEUX.items()}
         if not all(prevu.values()):
             sys.exit(f"{loc} : il manque des captures dans {dossier} ({', '.join(t for t, f in prevu.items() if not f)})")
         for j in jeux:

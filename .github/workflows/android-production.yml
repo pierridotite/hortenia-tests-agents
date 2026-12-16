@@ -12,7 +12,7 @@
 # n'envoie rien.
 #
 # Captures (16/12, 2.0.1) : « captures » donne un dossier de stores/captures-play/
-# (<fr|en|de|es>/play-NN.png pour le téléphone, tablette-NN.png pour les
+# (<fr|en|de|es>/play-NN.jpg pour le téléphone, tablette-NN.jpg pour les
 # tablettes 7 et 10 pouces). Elles remplacent les images de la fiche de chaque
 # langue dans la MÊME modification que la piste production : une modification
 # à part partirait en examen et bloquerait la suivante (ERROR_IF_IN_REVIEW).
@@ -128,7 +128,7 @@ jobs:
                   prevu = {}
                   if dossier and os.path.isdir(dossier):
                       for t, prefixe in TYPES.items():
-                          fichiers = sorted(f for f in os.listdir(dossier) if f.startswith(prefixe + "-") and f.endswith(".png"))
+                          fichiers = sorted(f for f in os.listdir(dossier) if f.startswith(prefixe + "-") and f.endswith((".png", ".jpg")))
                           if fichiers:
                               prevu[t] = [os.path.join(dossier, f) for f in fichiers]
                   if prevu:
@@ -158,7 +158,7 @@ jobs:
                           sys.exit(f"images {lang} {t} : effacement refusé HTTP {r.status_code} {r.text[:300]}")
                       for f in fichiers:
                           r = requests.post(f"{up}/edits/{edit}/listings/{lang}/{t}?uploadType=media", data=open(f, "rb").read(),
-                                            headers={**h, "Content-Type": "image/png"}, timeout=120)
+                                            headers={**h, "Content-Type": "image/jpeg" if f.endswith(".jpg") else "image/png"}, timeout=120)
                           if not r.ok:
                               sys.exit(f"image {f} refusée : HTTP {r.status_code} {r.text[:300]}")
                   print(f"images {lang} posées : " + ", ".join(f"{t} {len(v)}" for t, v in prevu.items()))
