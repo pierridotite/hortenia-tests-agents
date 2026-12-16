@@ -15,8 +15,6 @@
 name: Hortenia - contrôles
 
 on:
-  push:
-    branches: [claude/project-thread-dhvqii]
   workflow_dispatch:
     inputs:
       ref:
@@ -32,7 +30,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: hortenia-controles-${{ inputs.ref || 'claude/project-thread-lgs5mr' }}
+  group: hortenia-controles-${{ inputs.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -48,7 +46,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: pierridotite/Hortenia
-          ref: ${{ inputs.ref || 'claude/project-thread-lgs5mr' }}
+          ref: ${{ inputs.ref }}
           token: ${{ secrets.APP_REPO_TOKEN }}
           path: app
           persist-credentials: false
@@ -57,7 +55,7 @@ jobs:
         run: |
           SHA=$(git -C app rev-parse HEAD)
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
-          echo "Commit contrôlé : \`${SHA:0:7}\` (${{ inputs.ref || 'claude/project-thread-lgs5mr' }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit contrôlé : \`${SHA:0:7}\` (${{ inputs.ref }})" >> "$GITHUB_STEP_SUMMARY"
           rm -rf app
       - name: Statut « en cours » sur le dépôt privé
         env:
@@ -76,7 +74,7 @@ jobs:
     steps:
       - id: voulu
         env:
-          PARTIES: ${{ inputs.parties || 'api moteur app' }}
+          PARTIES: ${{ inputs.parties }}
           PARTIE: ${{ matrix.partie }}
         run: |
           case " $PARTIES " in *" $PARTIE "*) echo "oui=true" >> "$GITHUB_OUTPUT" ;; *) echo "oui=false" >> "$GITHUB_OUTPUT"; echo "$PARTIE : non demandé" ;; esac
