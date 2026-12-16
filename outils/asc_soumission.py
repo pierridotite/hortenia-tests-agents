@@ -8,7 +8,7 @@
               de l'examen devient 1.8.0), sinon crée la version si elle manque, attache le build (attend qu'il soit
               traité), écrit les nouveautés fr-FR.
 - age / age-messagerie : lit / coche « Messaging and Chat » du classement par âge.
-- captures-etat / captures : liste / remplace les captures iPhone en, de, es.
+- captures-etat / captures : liste / remplace les captures iPhone et iPad fr, en, de, es.
 - testflight : lit l'état TestFlight du build et des derniers builds ; ne change rien.
 - fiche-etat / fiche-voir / fiche : lit, compare puis écrit nom, sous-titre,
               description, mots clés, texte promotionnel, copyright de la version
@@ -148,17 +148,35 @@ if action == "testflight":
     sys.exit(0)
 
 
-# Captures iPhone par langue (stores/captures-ios/<en|de|es>/ios-NN.png, 1320 x 2868) :
-# « captures-etat » liste les jeux de captures de la version ; « captures » remplace
-# le jeu APP_IPHONE_67 des fiches en-GB, en-US, de-DE, es-ES (pas fr-FR).
+# Captures par langue (stores/captures-ios/<fr|en|de|es>/) : ios-NN.png (iPhone
+# 6,9 pouces, 1320 x 2868) et ipad-NN.png (iPad 13 pouces, 2048 x 2732).
+# « captures-etat » liste les jeux de captures de la version ; « captures »
+# remplace les jeux APP_IPHONE_67 et APP_IPAD_PRO_3GEN_129 des fiches fr-FR,
+# en-GB, en-US, de-DE, es-ES, et vide les jeux des autres tailles d'iPhone et
+# d'iPad de ces fiches (anciennes images au nom Hortenia : Apple réduit alors
+# les nouvelles). Une langue sans dossier ne change pas.
 if action in ("captures", "captures-etat"):
     import hashlib, glob
-    DOSSIERS = {"en-GB": "en", "en-US": "en", "de-DE": "de", "es-ES": "es"}
+    DOSSIERS = {"fr-FR": "fr", "en-GB": "en", "en-US": "en", "de-DE": "de", "es-ES": "es"}
+    JEUX = {"APP_IPHONE_67": "ios", "APP_IPAD_PRO_3GEN_129": "ipad"}
     RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stores", "captures-ios")
     v, _ = version_ios()
     if not v:
         sys.exit(f"version {version} introuvable")
     dire(f"version {version} : {v['attributes']['appStoreState']}")
+
+    def poser(jeu, f):
+        donnees = open(f, "rb").read()
+        c = api("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": os.path.basename(f), "fileSize": len(donnees)},
+                "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": jeu["id"]}}}}})["data"]
+        for op in c["attributes"]["uploadOperations"]:
+            morceau = donnees[op["offset"]:op["offset"] + op["length"]]
+            req = urllib.request.Request(op["url"], data=morceau, method=op["method"],
+                                         headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+            urllib.request.urlopen(req, timeout=120).read()
+        api("PATCH", f"/v1/appScreenshots/{c['id']}", {"data": {"type": "appScreenshots", "id": c["id"],
+            "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(donnees).hexdigest()}}})
+
     for l in api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")["data"]:
         loc = l["attributes"]["locale"]
         jeux = api("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?limit=50")["data"]
@@ -168,27 +186,35 @@ if action in ("captures", "captures-etat"):
         dossier = DOSSIERS.get(loc)
         if action != "captures" or not dossier:
             continue
-        fichiers = sorted(glob.glob(os.path.join(RACINE, dossier, "ios-*.png")))
-        if not fichiers:
-            sys.exit(f"{loc} : aucune capture dans {dossier}")
-        jeu = next((j for j in jeux if j["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
-        if not jeu:
-            jeu = api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
-                      "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": l["id"]}}}}})["data"]
-        for c in api("GET", f"/v1/appScreenshotSets/{jeu['id']}/appScreenshots?limit=50")["data"]:
-            api("DELETE", f"/v1/appScreenshots/{c['id']}")
-        for f in fichiers:
-            donnees = open(f, "rb").read()
-            c = api("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": os.path.basename(f), "fileSize": len(donnees)},
-                    "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": jeu["id"]}}}}})["data"]
-            for op in c["attributes"]["uploadOperations"]:
-                morceau = donnees[op["offset"]:op["offset"] + op["length"]]
-                req = urllib.request.Request(op["url"], data=morceau, method=op["method"],
-                                             headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
-                urllib.request.urlopen(req, timeout=120).read()
-            api("PATCH", f"/v1/appScreenshots/{c['id']}", {"data": {"type": "appScreenshots", "id": c["id"],
-                "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(donnees).hexdigest()}}})
-        dire(f"{loc} : {len(fichiers)} captures posées ({dossier})")
+        prevu = {t: sorted(glob.glob(os.path.join(RACINE, dossier, f"{p}-*.png"))) for t, p in JEUX.items()}
+        if not all(prevu.values()):
+            sys.exit(f"{loc} : il manque des captures dans {dossier} ({', '.join(t for t, f in prevu.items() if not f)})")
+        for j in jeux:
+            t = j["attributes"]["screenshotDisplayType"]
+            if t not in JEUX and (t.startswith("APP_IPHONE") or t.startswith("APP_IPAD")):
+                for c in api("GET", f"/v1/appScreenshotSets/{j['id']}/appScreenshots?limit=50")["data"]:
+                    api("DELETE", f"/v1/appScreenshots/{c['id']}")
+                dire(f"{loc} : {t} vidé (Apple réduit les nouvelles captures)")
+        for t, fichiers in prevu.items():
+            jeu = next((j for j in jeux if j["attributes"]["screenshotDisplayType"] == t), None)
+            if not jeu:
+                jeu = api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": t},
+                          "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": l["id"]}}}}})["data"]
+            for c in api("GET", f"/v1/appScreenshotSets/{jeu['id']}/appScreenshots?limit=50")["data"]:
+                api("DELETE", f"/v1/appScreenshots/{c['id']}")
+            for f in fichiers:
+                poser(jeu, f)
+            dire(f"{loc} : {t} = {len(fichiers)} captures posées ({dossier})")
+    # Contrôle : Apple traite chaque image ; une image refusée reste en erreur.
+    if action == "captures":
+        time.sleep(20)
+        for l in api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")["data"]:
+            if l["attributes"]["locale"] not in DOSSIERS:
+                continue
+            for j in api("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?limit=50")["data"]:
+                etats = [str((c["attributes"].get("assetDeliveryState") or {}).get("state")) for c in api("GET", f"/v1/appScreenshotSets/{j['id']}/appScreenshots?limit=50")["data"]]
+                if etats:
+                    dire(f"contrôle {l['attributes']['locale']} {j['attributes']['screenshotDisplayType']} : " + ", ".join(f"{e} {etats.count(e)}" for e in sorted(set(etats))))
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
 

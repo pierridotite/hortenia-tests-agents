@@ -10,6 +10,13 @@
 # production, pour que tout parte en examen ensemble. « voir » lit les fiches
 # en ligne (ligne FICHE64 : JSON compressé), dit ce qui changerait et
 # n'envoie rien.
+#
+# Captures (16/12, 2.0.1) : « captures » donne un dossier de stores/captures-play/
+# (<fr|en|de|es>/play-NN.png pour le téléphone, tablette-NN.png pour les
+# tablettes 7 et 10 pouces). Elles remplacent les images de la fiche de chaque
+# langue dans la MÊME modification que la piste production : une modification
+# à part partirait en examen et bloquerait la suivante (ERROR_IF_IN_REVIEW).
+# « voir » compte les images en ligne par langue et n'envoie rien.
 name: Android - production
 
 on:
@@ -29,6 +36,10 @@ on:
         description: "Fiches Play à écrire en même temps : nom d'un fichier .json de stores/fiches/ (vide : fiches inchangées)"
         required: false
         default: ""
+      captures:
+        description: "Captures à poser en même temps : dossier de stores/captures-play/ (vide : images inchangées)"
+        required: false
+        default: ""
       voir:
         description: "Lire et comparer seulement (fiches en ligne, changements prévus), rien n'est envoyé"
         required: false
@@ -41,7 +52,7 @@ permissions:
 jobs:
   production:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -56,6 +67,7 @@ jobs:
           NOTES: ${{ inputs.notes }}
           FICHE: ${{ inputs.fiche }}
           VOIR: ${{ inputs.voir }}
+          CAPTURES: ${{ inputs.captures }}
         shell: python
         run: |
           import base64, gzip, json, os, sys
@@ -103,6 +115,27 @@ jobs:
                       a_ecrire[lang] = {**diff, "language": lang}
               if erreurs:
                   sys.exit("\n".join(erreurs))
+              # Captures : dossier par langue (en-US et en-GB lisent « en ») ; les
+              # autres langues gardent leurs images. Types : téléphone, 7 et 10 pouces.
+              cap_nom = os.environ.get("CAPTURES", "").strip()
+              TYPES = {"phoneScreenshots": "play", "sevenInchScreenshots": "tablette", "tenInchScreenshots": "tablette"}
+              a_poser = {}
+              if cap_nom and (os.path.basename(cap_nom) != cap_nom or cap_nom.startswith(".")):
+                  sys.exit("captures : seulement le nom d'un dossier de stores/captures-play/")
+              for lang in sorted(en_ligne):
+                  compte = {t: len(requests.get(f"{base}/edits/{edit}/listings/{lang}/{t}", headers=h, timeout=30).json().get("images", [])) for t in TYPES}
+                  dossier = os.path.join("stores", "captures-play", cap_nom, lang.split("-")[0]) if cap_nom else ""
+                  prevu = {}
+                  if dossier and os.path.isdir(dossier):
+                      for t, prefixe in TYPES.items():
+                          fichiers = sorted(f for f in os.listdir(dossier) if f.startswith(prefixe + "-") and f.endswith(".png"))
+                          if fichiers:
+                              prevu[t] = [os.path.join(dossier, f) for f in fichiers]
+                  if prevu:
+                      a_poser[lang] = prevu
+                  print(f"images {lang} : " + ", ".join(f"{t} {n}" + (f" → {len(prevu[t])}" if t in prevu else "") for t, n in compte.items()))
+              if cap_nom and not a_poser:
+                  sys.exit(f"captures : aucun fichier dans stores/captures-play/{cap_nom}")
               bundles = requests.get(f"{base}/edits/{edit}/bundles", headers=h, timeout=30).json().get("bundles", [])
               present = int(vc) in [b["versionCode"] for b in bundles]
               print(f"versionCode {vc} dans Google Play : {'oui' if present else 'non'} ; {len(a_ecrire)} fiches à changer")
@@ -117,6 +150,18 @@ jobs:
                   if not r.ok:
                       sys.exit(f"fiche {lang} refusée : HTTP {r.status_code} {r.text[:300]}")
                   print(f"fiche {lang} écrite")
+              up = base.replace("/androidpublisher/v3/", "/upload/androidpublisher/v3/")
+              for lang, prevu in a_poser.items():
+                  for t, fichiers in prevu.items():
+                      r = requests.delete(f"{base}/edits/{edit}/listings/{lang}/{t}", headers=h, timeout=60)
+                      if not r.ok:
+                          sys.exit(f"images {lang} {t} : effacement refusé HTTP {r.status_code} {r.text[:300]}")
+                      for f in fichiers:
+                          r = requests.post(f"{up}/edits/{edit}/listings/{lang}/{t}?uploadType=media", data=open(f, "rb").read(),
+                                            headers={**h, "Content-Type": "image/png"}, timeout=120)
+                          if not r.ok:
+                              sys.exit(f"image {f} refusée : HTTP {r.status_code} {r.text[:300]}")
+                  print(f"images {lang} posées : " + ", ".join(f"{t} {len(v)}" for t, v in prevu.items()))
               fiches = list(en_ligne)
               gardees = {k: v.strip()[:500] for k, v in notes.items() if k in fiches and v.strip()}
               ignorees = sorted(set(notes) - set(gardees))
@@ -137,7 +182,7 @@ jobs:
               edit = None
               print(f"versionCode {vc} en production pour {part:g} % des utilisateurs")
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-                  f.write(f"versionCode {vc} en production Google Play ({part:g} %), {len(a_ecrire)} fiches écrites\n")
+                  f.write(f"versionCode {vc} en production Google Play ({part:g} %), {len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues\n")
           finally:
               if edit:
                   requests.delete(f"{base}/edits/{edit}", headers=h, timeout=30)
