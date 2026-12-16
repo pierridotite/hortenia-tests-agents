@@ -1,0 +1,93 @@
+# Contrôle qualité des articles du site (règles et sources vérifiées une par
+# une) sur les machines gratuites de ce dépôt public, à la place de
+# controle-articles.yml du dépôt privé Hortenia-site : ce contrôle prenait à
+# lui seul près des trois quarts des minutes Actions du site (382 minutes sur
+# 527 du 1er au 16 décembre 2026).
+#
+# Même principe que hortenia-controles.yml : le code est lu avec un jeton en
+# lecture seule (secret SITE_REPO_TOKEN, limité au dépôt Hortenia-site) et
+# n'est jamais affiché ; tout ce que sort le script va dans resultats/, chiffré
+# avec cle_publique.pem. Le journal public ne montre que des nombres.
+#
+# Sans le secret, le workflow s'arrête sans rien faire (et sans échec).
+#
+# Un passage par jour sur main, après la routine du matin, et à la main pour
+# une branche avant sa fusion (entrée « ref »).
+name: Site - contrôle des articles
+
+on:
+  schedule:
+    - cron: '23 8 * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branche ou commit du dépôt Hortenia-site à contrôler
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-controle-${{ inputs.ref || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    # Le contrôle complet prend de 5 à 30 minutes ; au-delà, c'est une source qui ne répond plus.
+    timeout-minutes: 45
+    steps:
+      - name: Jeton présent ?
+        id: jeton
+        env:
+          JETON: ${{ secrets.SITE_REPO_TOKEN }}
+        run: |
+          if [ -z "$JETON" ]; then
+            echo "Secret SITE_REPO_TOKEN absent : contrôle non fait." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "ok=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=oui" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.jeton.outputs.ok == 'oui'
+
+      - name: Code du site (dépôt privé)
+        if: steps.jeton.outputs.ok == 'oui'
+        uses: actions/checkout@v4
+        with:
+          repository: pierridotite/Hortenia-site
+          ref: ${{ inputs.ref || 'main' }}
+          token: ${{ secrets.SITE_REPO_TOKEN }}
+          path: site
+          persist-credentials: false
+
+      # Même version de Node que controle-articles.yml du dépôt privé
+      - uses: actions/setup-node@v4
+        if: steps.jeton.outputs.ok == 'oui'
+        with:
+          node-version: 22
+
+      - name: Contrôle des articles et de leurs sources
+        if: steps.jeton.outputs.ok == 'oui'
+        run: |
+          mv "$GITHUB_WORKSPACE/site" "$RUNNER_TEMP/site"
+          SHA=$(git -C "$RUNNER_TEMP/site" rev-parse HEAD)
+          echo "Commit contrôlé : \`${SHA:0:7}\`" >> "$GITHUB_STEP_SUMMARY"
+          bash outils/site_controle.sh "$RUNNER_TEMP/site"
+
+      - name: Chiffrer les journaux
+        if: always() && steps.jeton.outputs.ok == 'oui'
+        run: bash outils/chiffrer.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.jeton.outputs.ok == 'oui'
+        with:
+          name: journaux-chiffres-site-controle
+          path: resultats.chiffres/
+          retention-days: 7
+
+      - name: Nettoyage
+        if: always()
+        run: rm -rf site "$RUNNER_TEMP/site" resultats
