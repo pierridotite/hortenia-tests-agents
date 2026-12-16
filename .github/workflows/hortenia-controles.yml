@@ -4,8 +4,8 @@
 # compte (3 000 par mois, épuisées le 11/12/2026) ne servent plus à ça.
 # Voulu par Pierre le 16/12/2026.
 #
-# Même principe que android-build.yml : le code est lu avec APP_REPO_TOKEN
-# (lecture seule) et n'est jamais affiché ; tout ce que sortent npm et les
+# Le code est lu avec APP_REPO_TOKEN (lecture seule) par outils/hortenia_code.sh,
+# sans actions/checkout qui afficherait le titre du commit ; tout ce que sortent npm et les
 # tests va dans resultats/, chiffré avec cle_publique.pem. Le journal public
 # ne montre que « OK » ou « ÉCHEC » par partie.
 #
@@ -42,21 +42,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Code de l'app (dépôt privé)
-        uses: actions/checkout@v4
-        with:
-          repository: pierridotite/Hortenia
-          ref: ${{ inputs.ref }}
-          token: ${{ secrets.APP_REPO_TOKEN }}
-          path: app
-          persist-credentials: false
-          sparse-checkout: .github
-      - id: sha
+      # Pas d'actions/checkout pour le dépôt privé : il écrit le titre du
+      # commit dans le journal public (outils/hortenia_code.sh)
+      - name: Commit à contrôler (dépôt privé)
+        id: sha
+        env:
+          JETON: ${{ secrets.APP_REPO_TOKEN }}
+          REF: ${{ inputs.ref }}
         run: |
-          SHA=$(git -C app rev-parse HEAD)
+          SHA=$(bash outils/hortenia_code.sh "$REF" "$RUNNER_TEMP/hortenia")
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "sha illisible"; exit 1; }
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
-          echo "Commit contrôlé : \`${SHA:0:7}\` (${{ inputs.ref }})" >> "$GITHUB_STEP_SUMMARY"
-          rm -rf app
+          echo "Commit contrôlé : \`${SHA:0:7}\`" >> "$GITHUB_STEP_SUMMARY"
+          rm -rf "$RUNNER_TEMP/hortenia" resultats
       - name: Statut « en cours » sur le dépôt privé
         env:
           JETON: ${{ secrets.APP_STATUT_TOKEN }}
@@ -82,16 +80,17 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.voulu.outputs.oui == 'true'
 
+      # Tout le dépôt, comme controles.yml (des tests lisent tools/, Frontend/
+      # et Backend/), hors du dossier du dépôt public : son chemin contient
+      # « tests », et un contrôle de l'app (i18n.test.mjs) écarte tout chemin
+      # qui le contient
       - name: Code de l'app (dépôt privé)
         if: steps.voulu.outputs.oui == 'true'
-        uses: actions/checkout@v4
-        with:
-          repository: pierridotite/Hortenia
-          ref: ${{ needs.commit.outputs.sha }}
-          token: ${{ secrets.APP_REPO_TOKEN }}
-          path: app
-          persist-credentials: false
-          # Tout le dépôt, comme controles.yml : des tests lisent tools/, Frontend/ et Backend/
+        env:
+          JETON: ${{ secrets.APP_REPO_TOKEN }}
+          SHA: ${{ needs.commit.outputs.sha }}
+        run: |
+          [ "$(bash outils/hortenia_code.sh "$SHA" "$RUNNER_TEMP/hortenia")" = "$SHA" ] || { echo "commit différent de celui demandé"; exit 1; }
 
       # Mêmes versions de Node que controles.yml du dépôt privé
       - uses: actions/setup-node@v4
@@ -103,11 +102,7 @@ jobs:
         if: steps.voulu.outputs.oui == 'true'
         env:
           PARTIE: ${{ matrix.partie }}
-        # Hors du dossier du dépôt public : son chemin contient « tests », et un
-        # contrôle de l'app (i18n.test.mjs) écarte tout chemin qui le contient
-        run: |
-          mv "$GITHUB_WORKSPACE/app" "$RUNNER_TEMP/hortenia"
-          bash outils/hortenia_controle.sh "$PARTIE" "$RUNNER_TEMP/hortenia"
+        run: bash outils/hortenia_controle.sh "$PARTIE" "$RUNNER_TEMP/hortenia"
 
       - name: Chiffrer les journaux
         if: always() && steps.voulu.outputs.oui == 'true'
@@ -122,7 +117,7 @@ jobs:
 
       - name: Nettoyage
         if: always()
-        run: rm -rf app "$RUNNER_TEMP/hortenia" resultats
+        run: rm -rf "$RUNNER_TEMP/hortenia" resultats
 
   statut:
     needs: [commit, controle]
