@@ -16,6 +16,10 @@
 name: Site - contrôle des articles
 
 on:
+  # ESSAI (à retirer avant la fusion) : un passage à chaque push de la branche de travail
+  push:
+    branches:
+      - claude/project-thread-mk03go
   schedule:
     - cron: '23 8 * * *'
   workflow_dispatch:
