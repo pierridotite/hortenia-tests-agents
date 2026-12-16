@@ -93,10 +93,7 @@ jobs:
           token: ${{ secrets.APP_REPO_TOKEN }}
           path: app
           persist-credentials: false
-          sparse-checkout: |
-            Backend/Database-server
-            Backend/Notification-server
-            Frontend
+          # Tout le dépôt, comme controles.yml : des tests lisent tools/, Frontend/ et Backend/
 
       # Mêmes versions de Node que controles.yml du dépôt privé
       - uses: actions/setup-node@v4
