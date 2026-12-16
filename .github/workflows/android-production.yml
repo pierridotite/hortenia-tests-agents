@@ -123,7 +123,12 @@ jobs:
               if cap_nom and (os.path.basename(cap_nom) != cap_nom or cap_nom.startswith(".")):
                   sys.exit("captures : seulement le nom d'un dossier de stores/captures-play/")
               for lang in sorted(en_ligne):
-                  compte = {t: len(requests.get(f"{base}/edits/{edit}/listings/{lang}/{t}", headers=h, timeout=30).json().get("images", [])) for t in TYPES}
+                  imgs = {t: requests.get(f"{base}/edits/{edit}/listings/{lang}/{t}", headers=h, timeout=30).json().get("images", []) for t in TYPES}
+                  compte = {t: len(v) for t, v in imgs.items()}
+                  if voir:
+                      for t, v in imgs.items():
+                          for i in v:
+                              print(f"IMG {lang} {t} {i.get('url')}")
                   dossier = os.path.join("stores", "captures-play", cap_nom, lang.split("-")[0]) if cap_nom else ""
                   prevu = {}
                   if dossier and os.path.isdir(dossier):
