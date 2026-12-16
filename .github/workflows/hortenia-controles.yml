@@ -105,7 +105,11 @@ jobs:
         if: steps.voulu.outputs.oui == 'true'
         env:
           PARTIE: ${{ matrix.partie }}
-        run: bash outils/hortenia_controle.sh "$PARTIE" "$GITHUB_WORKSPACE/app"
+        # Hors du dossier du dépôt public : son chemin contient « tests », et un
+        # contrôle de l'app (i18n.test.mjs) écarte tout chemin qui le contient
+        run: |
+          mv "$GITHUB_WORKSPACE/app" "$RUNNER_TEMP/hortenia"
+          bash outils/hortenia_controle.sh "$PARTIE" "$RUNNER_TEMP/hortenia"
 
       - name: Chiffrer les journaux
         if: always() && steps.voulu.outputs.oui == 'true'
@@ -120,7 +124,7 @@ jobs:
 
       - name: Nettoyage
         if: always()
-        run: rm -rf app resultats
+        run: rm -rf app "$RUNNER_TEMP/hortenia" resultats
 
   statut:
     needs: [commit, controle]
