@@ -75,6 +75,9 @@ du site du 1er au 16 décembre 2026.
   `journaux-chiffres-site-controle`.
 - Lancer le contrôle d'une branche :
   `gh api -X POST repos/pierridotite/hortenia-tests-agents/actions/workflows/site-controle-articles.yml/dispatches -f ref=main -f 'inputs[ref]=<branche>'`
+  L'entrée `ref` est un nom de branche, pas un commit ni une étiquette : git afficherait
+  alors le titre du commit dans le journal public. Le workflow ne lit que `refs/heads/<ref>`
+  et échoue sans rien montrer dans les autres cas.
 - Lire un journal chiffré, avec la clé privée du dépôt, dans le dossier de l'artefact :
   `CLE=$(openssl pkeyutl -decrypt -inkey <clé privée> -pkeyopt rsa_padding_mode:oaep -in cle.bin)`
   puis `openssl enc -d -aes-256-cbc -pbkdf2 -in resultats.tgz.enc -pass "pass:$CLE" | tar xz`.
