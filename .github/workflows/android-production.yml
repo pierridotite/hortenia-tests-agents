@@ -12,8 +12,9 @@
 # n'envoie rien.
 #
 # Captures (16/12, 2.0.1) : « captures » donne un dossier de stores/captures-play/
-# (<fr|en|de|es>/play-NN.jpg pour le téléphone, tablette-NN.jpg pour les
-# tablettes 7 et 10 pouces). Elles remplacent les images de la fiche de chaque
+# (<fr|en|de|es>/play-NN.jpg pour le téléphone, tablette-NN.jpg pour la
+# tablette 10 pouces ; plus de jeu 7 pouces depuis le choix de Pierre du 17/12 :
+# il doublait le défilé de la page web). Elles remplacent les images de la fiche de chaque
 # langue dans la MÊME modification que la piste production : une modification
 # à part partirait en examen et bloquerait la suivante (ERROR_IF_IN_REVIEW).
 # « voir » compte les images en ligne par langue et n'envoie rien.
@@ -129,9 +130,12 @@ jobs:
               if erreurs:
                   sys.exit("\n".join(erreurs))
               # Captures : dossier par langue (en-US et en-GB lisent « en ») ; les
-              # autres langues gardent leurs images. Types : téléphone, 7 et 10 pouces.
+              # autres langues gardent leurs images. TYPES : ce qu'on lit (et peut vider) ;
+              # POSER : ce qu'on pose. Choix de Pierre (17/12) : le jeu 7 pouces reprenait
+              # les images du 10 pouces et doublait le défilé de la page web, on ne le pose plus.
               cap_nom = os.environ.get("CAPTURES", "").strip()
               TYPES = {"phoneScreenshots": "play", "sevenInchScreenshots": "tablette", "tenInchScreenshots": "tablette"}
+              POSER = {"phoneScreenshots": "play", "tenInchScreenshots": "tablette"}
               a_poser = {}
               if cap_nom and (os.path.basename(cap_nom) != cap_nom or cap_nom.startswith(".")):
                   sys.exit("captures : seulement le nom d'un dossier de stores/captures-play/")
@@ -145,7 +149,7 @@ jobs:
                   dossier = os.path.join("stores", "captures-play", cap_nom, lang.split("-")[0]) if cap_nom else ""
                   prevu = {}
                   if dossier and os.path.isdir(dossier):
-                      for t, prefixe in TYPES.items():
+                      for t, prefixe in POSER.items():
                           fichiers = sorted(f for f in os.listdir(dossier) if f.startswith(prefixe + "-") and f.endswith((".png", ".jpg")))
                           if fichiers:
                               prevu[t] = [os.path.join(dossier, f) for f in fichiers]
