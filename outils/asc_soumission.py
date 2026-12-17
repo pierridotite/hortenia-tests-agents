@@ -326,6 +326,13 @@ if action in ("test-page-etat", "test-page-preparer", "test-page-soumettre", "te
         if not t:
             sys.exit(f"pas de test « {NOM_TEST} » : lancer test-page-preparer d'abord")
         ouvertes = api("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5")["data"]
+        if ouvertes:
+            # Une soumission déjà ouverte partirait avec tout ce qu'elle contient (une version, par exemple) :
+            # on n'envoie rien si elle n'est pas vide.
+            items = api("GET", f"/v1/reviewSubmissions/{ouvertes[0]['id']}/items?limit=50")["data"]
+            if items:
+                sys.exit(f"soumission ouverte {ouvertes[0]['id']} déjà remplie ({len(items)} élément(s) : "
+                         + ", ".join(k for i in items for k, v in (i.get("relationships") or {}).items() if (v or {}).get("data")) + ") : rien envoyé")
         sub = ouvertes[0] if ouvertes else api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
               "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]
         api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
