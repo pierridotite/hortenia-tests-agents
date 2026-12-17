@@ -38,9 +38,10 @@ def jeton():
 
 
 def api(methode, chemin, corps=None, ok404=False):
-    # GET et PATCH sont rejoués (5 essais, 30 s d'écart) sur une erreur 5xx ou un délai dépassé :
+    # GET, PATCH et DELETE sont rejoués (5 essais, 30 s d'écart) sur une erreur 5xx ou un délai dépassé :
     # App Store Connect a des pannes qui vont et viennent. POST n'est jamais rejoué (doublon possible).
-    essais = 5 if methode in ("GET", "PATCH") else 1
+    # 17/12 : DELETE ajouté (HTTP 500 sur une capture copiée dans une variante de test juste créée).
+    essais = 5 if methode in ("GET", "PATCH", "DELETE") else 1
     for n in range(1, essais + 1):
         req = urllib.request.Request("https://api.appstoreconnect.apple.com" + chemin, method=methode,
                                      data=json.dumps(corps).encode() if corps is not None else None,
@@ -314,8 +315,9 @@ if action in ("test-page-etat", "test-page-preparer", "test-page-soumettre", "te
                 jeu = next((j for j in jeux if j["attributes"]["screenshotDisplayType"] == jt), None) or api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets",
                       "attributes": {"screenshotDisplayType": jt},
                       "relationships": {"appStoreVersionExperimentTreatmentLocalization": {"data": {"type": "appStoreVersionExperimentTreatmentLocalizations", "id": loc["id"]}}}}})["data"]
+                # Une variante neuve reçoit une copie des captures de la page d'origine : on les retire.
                 for c in api("GET", f"/v1/appScreenshotSets/{jeu['id']}/appScreenshots?limit=50")["data"]:
-                    api("DELETE", f"/v1/appScreenshots/{c['id']}")
+                    api("DELETE", f"/v1/appScreenshots/{c['id']}", ok404=True)
                 for f in fichiers:
                     poser(jeu, f)
                 dire(f"{code} : {jt} = {len(fichiers)} captures posées ({dossier})")
