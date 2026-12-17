@@ -20,6 +20,10 @@
 # « voir » compte les images en ligne par langue et n'envoie rien.
 # « sans_piste » (16/12 soir, captures v3) : seules les images (et la fiche si
 # donnée) changent ; la piste production et les nouveautés ne sont pas touchées.
+# Coordonnées (17/12, oui de Pierre par carte) : « contact » donne un JSON
+# {"contactEmail": "…", "contactWebsite": "…"} écrit dans les détails de l'appli
+# (Paramètres de la fiche > Coordonnées), dans la même modification. Le téléphone
+# n'est jamais changé ni affiché (le journal de ce dépôt est public).
 name: Android - production
 
 on:
@@ -47,8 +51,12 @@ on:
         description: "Types d'images à vider dans toutes les fiches, séparés par des virgules (ex. sevenInchScreenshots)"
         required: false
         default: ""
+      contact:
+        description: "Coordonnées de la fiche : JSON {\"contactEmail\": \"…\", \"contactWebsite\": \"…\"} (vide : inchangées ; le téléphone n'est jamais changé)"
+        required: false
+        default: ""
       sans_piste:
-        description: "Ne pas toucher à la piste production ni aux nouveautés (seulement images et fiche)"
+        description: "Ne pas toucher à la piste production ni aux nouveautés (seulement images, fiche et coordonnées)"
         required: false
         type: boolean
         default: false
@@ -82,6 +90,7 @@ jobs:
           CAPTURES: ${{ inputs.captures }}
           SANS_PISTE: ${{ inputs.sans_piste }}
           VIDER: ${{ inputs.vider }}
+          CONTACT: ${{ inputs.contact }}
         shell: python
         run: |
           import base64, gzip, json, os, sys
@@ -108,6 +117,15 @@ jobs:
               if os.path.basename(fiche_nom) != fiche_nom or not fiche_nom.endswith(".json"):
                   sys.exit("fiche : seulement le nom d'un fichier .json de stores/fiches/")
               voulu = json.load(open(os.path.join("stores", "fiches", fiche_nom), encoding="utf-8"))
+          contact_brut = os.environ.get("CONTACT", "").strip()
+          contact_voulu = {}
+          if contact_brut:
+              try:
+                  contact_voulu = json.loads(contact_brut)
+              except ValueError:
+                  sys.exit("contact : JSON illisible")
+              if not isinstance(contact_voulu, dict) or not contact_voulu or set(contact_voulu) - {"contactEmail", "contactWebsite"}:
+                  sys.exit("contact : seulement contactEmail et contactWebsite")
           edit = requests.post(f"{base}/edits", headers=h, timeout=30).json()["id"]
           try:
               en_ligne = {l["language"]: l for l in requests.get(f"{base}/edits/{edit}/listings", headers=h, timeout=30).json().get("listings", [])}
@@ -166,6 +184,13 @@ jobs:
                   print(f"à vider dans les {len(en_ligne)} fiches : {', '.join(vider)}")
               if cap_nom and not a_poser:
                   sys.exit(f"captures : aucun fichier dans stores/captures-play/{cap_nom}")
+              # Coordonnées : on affiche l'adresse et le site (publics sur la fiche), jamais le téléphone
+              details = requests.get(f"{base}/edits/{edit}/details", headers=h, timeout=30).json()
+              print(f"coordonnées en ligne : e-mail « {details.get('contactEmail') or ''} », site « {details.get('contactWebsite') or ''} », "
+                    f"téléphone {'présent' if details.get('contactPhone') else 'absent'}, langue par défaut {details.get('defaultLanguage')}")
+              contact_diff = {k: v for k, v in contact_voulu.items() if (details.get(k) or "") != (v or "")}
+              for k, v in contact_diff.items():
+                  print(f"coordonnées {k} : « {details.get(k) or ''} » → « {v} »")
               bundles = requests.get(f"{base}/edits/{edit}/bundles", headers=h, timeout=30).json().get("bundles", [])
               present = int(vc) in [b["versionCode"] for b in bundles]
               print(f"versionCode {vc} dans Google Play : {'oui' if present else 'non'} ; {len(a_ecrire)} fiches à changer")
@@ -173,8 +198,8 @@ jobs:
                   print("voir : rien n'est envoyé")
                   sys.exit(0)
               sans_piste = os.environ.get("SANS_PISTE", "false") == "true"
-              if sans_piste and not (a_ecrire or a_poser or vider):
-                  sys.exit("sans_piste : rien à changer (ni fiche ni captures)")
+              if sans_piste and not (a_ecrire or a_poser or vider or contact_diff):
+                  sys.exit("sans_piste : rien à changer (ni fiche, ni captures, ni coordonnées)")
               if not present and not sans_piste:
                   sys.exit(f"versionCode {vc} absent de Google Play : l'envoyer d'abord (android-build.yml, envoyer)")
               for lang, corps in a_ecrire.items():
@@ -202,6 +227,15 @@ jobs:
                           sys.exit(f"images {lang} {t} : effacement refusé HTTP {r.status_code} {r.text[:300]}")
                   if vider:
                       print(f"images {lang} vidées : {', '.join(vider)}")
+              if contact_diff:
+                  r = requests.patch(f"{base}/edits/{edit}/details", headers=h, json=contact_diff, timeout=30)
+                  if not r.ok:
+                      sys.exit(f"coordonnées refusées : HTTP {r.status_code} {r.text[:300]}")
+                  apres = requests.get(f"{base}/edits/{edit}/details", headers=h, timeout=30).json()
+                  if (any((apres.get(k) or "") != (details.get(k) or "") for k in ("contactPhone", "defaultLanguage"))
+                          or any(apres.get(k) != v for k, v in contact_diff.items())):
+                      sys.exit("coordonnées : résultat inattendu après l'écriture, rien n'est validé")
+                  print("coordonnées écrites : " + ", ".join(f"{k} « {v} »" for k, v in contact_diff.items()))
               fiches = list(en_ligne)
               gardees = {} if sans_piste else {k: v.strip()[:500] for k, v in notes.items() if k in fiches and v.strip()}
               ignorees = sorted(set(notes) - set(gardees))
@@ -223,8 +257,9 @@ jobs:
               if not c.ok:
                   sys.exit(f"validation refusée : HTTP {c.status_code} {c.text[:300]}")
               edit = None
-              bilan = (f"{len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues, vidé : {', '.join(vider) or 'rien'}, piste inchangée" if sans_piste
-                       else f"versionCode {vc} en production Google Play ({part:g} %), {len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues")
+              coord = ", ".join(contact_diff) or "inchangées"
+              bilan = (f"{len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues, vidé : {', '.join(vider) or 'rien'}, coordonnées : {coord}, piste inchangée" if sans_piste
+                       else f"versionCode {vc} en production Google Play ({part:g} %), {len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues, coordonnées : {coord}")
               print(bilan)
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
                   f.write(bilan + "\n")
