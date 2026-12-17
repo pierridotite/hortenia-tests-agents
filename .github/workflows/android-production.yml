@@ -42,6 +42,10 @@ on:
         description: "Captures à poser en même temps : dossier de stores/captures-play/ (vide : images inchangées)"
         required: false
         default: ""
+      vider:
+        description: "Types d'images à vider dans toutes les fiches, séparés par des virgules (ex. sevenInchScreenshots)"
+        required: false
+        default: ""
       sans_piste:
         description: "Ne pas toucher à la piste production ni aux nouveautés (seulement images et fiche)"
         required: false
@@ -76,6 +80,7 @@ jobs:
           VOIR: ${{ inputs.voir }}
           CAPTURES: ${{ inputs.captures }}
           SANS_PISTE: ${{ inputs.sans_piste }}
+          VIDER: ${{ inputs.vider }}
         shell: python
         run: |
           import base64, gzip, json, os, sys
@@ -147,6 +152,11 @@ jobs:
                   if prevu:
                       a_poser[lang] = prevu
                   print(f"images {lang} : " + ", ".join(f"{t} {n}" + (f" → {len(prevu[t])}" if t in prevu else "") for t, n in compte.items()))
+              vider = [t.strip() for t in os.environ.get("VIDER", "").split(",") if t.strip()]
+              if any(t not in TYPES for t in vider):
+                  sys.exit(f"vider : types possibles {', '.join(TYPES)}")
+              if vider:
+                  print(f"à vider dans les {len(en_ligne)} fiches : {', '.join(vider)}")
               if cap_nom and not a_poser:
                   sys.exit(f"captures : aucun fichier dans stores/captures-play/{cap_nom}")
               bundles = requests.get(f"{base}/edits/{edit}/bundles", headers=h, timeout=30).json().get("bundles", [])
@@ -156,7 +166,7 @@ jobs:
                   print("voir : rien n'est envoyé")
                   sys.exit(0)
               sans_piste = os.environ.get("SANS_PISTE", "false") == "true"
-              if sans_piste and not (a_ecrire or a_poser):
+              if sans_piste and not (a_ecrire or a_poser or vider):
                   sys.exit("sans_piste : rien à changer (ni fiche ni captures)")
               if not present and not sans_piste:
                   sys.exit(f"versionCode {vc} absent de Google Play : l'envoyer d'abord (android-build.yml, envoyer)")
@@ -178,6 +188,13 @@ jobs:
                           if not r.ok:
                               sys.exit(f"image {f} refusée : HTTP {r.status_code} {r.text[:300]}")
                   print(f"images {lang} posées : " + ", ".join(f"{t} {len(v)}" for t, v in prevu.items()))
+              for lang in sorted(en_ligne):
+                  for t in vider:
+                      r = requests.delete(f"{base}/edits/{edit}/listings/{lang}/{t}", headers=h, timeout=60)
+                      if not r.ok:
+                          sys.exit(f"images {lang} {t} : effacement refusé HTTP {r.status_code} {r.text[:300]}")
+                  if vider:
+                      print(f"images {lang} vidées : {', '.join(vider)}")
               fiches = list(en_ligne)
               gardees = {} if sans_piste else {k: v.strip()[:500] for k, v in notes.items() if k in fiches and v.strip()}
               ignorees = sorted(set(notes) - set(gardees))
@@ -199,7 +216,7 @@ jobs:
               if not c.ok:
                   sys.exit(f"validation refusée : HTTP {c.status_code} {c.text[:300]}")
               edit = None
-              bilan = (f"{len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues, piste inchangée" if sans_piste
+              bilan = (f"{len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues, vidé : {', '.join(vider) or 'rien'}, piste inchangée" if sans_piste
                        else f"versionCode {vc} en production Google Play ({part:g} %), {len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues")
               print(bilan)
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
