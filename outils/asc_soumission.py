@@ -262,8 +262,13 @@ if action in ("test-page-etat", "test-page-preparer", "test-page-soumettre", "te
                 dire(f"  variante « {var['attributes'].get('name')} » (id {var['id']})")
                 for loc in langues(var):
                     for j in jeux_de(loc):
-                        etats = [str((c["attributes"].get("assetDeliveryState") or {}).get("state")) for c in api("GET", f"/v1/appScreenshotSets/{j['id']}/appScreenshots?limit=50")["data"]]
+                        cs = api("GET", f"/v1/appScreenshotSets/{j['id']}/appScreenshots?limit=50")["data"]
+                        etats = [str((c["attributes"].get("assetDeliveryState") or {}).get("state")) for c in cs]
                         dire(f"    {loc['attributes']['locale']} {j['attributes']['screenshotDisplayType']} : {len(etats)} captures (" + ", ".join(f"{e} {etats.count(e)}" for e in sorted(set(etats))) + ")")
+                        # 17/12 : adresse de la 1re image, pour la regarder hors du job.
+                        img = (cs[0]["attributes"].get("imageAsset") or {}) if cs else {}
+                        if img.get("templateUrl"):
+                            print(f"      1re image : {img['templateUrl'].replace('{w}', str(img.get('width'))).replace('{h}', str(img.get('height'))).replace('{f}', 'jpg')}")
 
     def poser(jeu, f):
         donnees = open(f, "rb").read()
