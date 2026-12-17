@@ -9,6 +9,8 @@
               traité), écrit les nouveautés fr-FR.
 - age / age-messagerie : lit / coche « Messaging and Chat » du classement par âge.
 - captures-etat / captures : liste / remplace les captures iPhone et iPad fr, en, de, es.
+- test-page-etat / -preparer / -soumettre / -lancer : test de page produit avec les captures v4
+              (sans nouveau build), voir plus bas.
 - testflight : lit l'état TestFlight du build et des derniers builds ; ne change rien.
 - fiche-etat / fiche-voir / fiche : lit, compare puis écrit nom, sous-titre,
               description, mots clés, texte promotionnel, copyright de la version
@@ -222,6 +224,112 @@ if action in ("captures", "captures-etat"):
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
 
+
+# Test de page produit (17/12, choix de Pierre par carte : « Oui, par un test de page Apple ») :
+# mettre la série v4 des captures sur la page de la version en vente sans nouveau build.
+# - test-page-etat : liste les tests (état, part du trafic, dates), leurs variantes et les
+#   captures de chaque langue ; ne change rien.
+# - test-page-preparer : crée (ou reprend s'il est encore en préparation) le test NOM_TEST avec une
+#   variante « Vernelia v4 » qui reçoit PART_TEST % du trafic, puis pose dans chaque langue les
+#   captures iPhone 6,9 pouces et iPad 13 pouces de stores/captures-ios (mêmes fichiers que « captures »).
+# - test-page-soumettre : envoie le test à l'examen d'Apple (seules les images sont relues).
+# - test-page-lancer : démarre le test une fois accepté par Apple.
+# Appliquer la variante à toute la page se fait ensuite dans App Store Connect (aucune route connue).
+NOM_TEST, PART_TEST, NOM_VARIANTE = "Captures Vernelia v4", 100, "Vernelia v4"
+if action in ("test-page-etat", "test-page-preparer", "test-page-soumettre", "test-page-lancer"):
+    import hashlib, glob
+    DOSSIERS = {"fr-FR": "fr", "en-GB": "en", "en-US": "en", "de-DE": "de", "es-ES": "es"}
+    JEUX = {"APP_IPHONE_67": "ios", "APP_IPAD_PRO_3GEN_129": "ipad"}
+    RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stores", "captures-ios")
+
+    def tests():
+        return api("GET", f"/v1/apps/{APP}/appStoreVersionExperimentsV2?limit=50")["data"]
+
+    def variantes(t):
+        return api("GET", f"/v2/appStoreVersionExperiments/{t['id']}/appStoreVersionExperimentTreatments?limit=50")["data"]
+
+    def langues(var):
+        return api("GET", f"/v1/appStoreVersionExperimentTreatments/{var['id']}/appStoreVersionExperimentTreatmentLocalizations?limit=50")["data"]
+
+    def jeux_de(loc):
+        return api("GET", f"/v1/appStoreVersionExperimentTreatmentLocalizations/{loc['id']}/appScreenshotSets?limit=50")["data"]
+
+    def decrire():
+        for t in tests():
+            a = t["attributes"]
+            dire(f"test « {a.get('name')} » : {a.get('state')}, {a.get('trafficProportion')} % du trafic, examen requis {a.get('reviewRequired')}, du {a.get('startDate')} au {a.get('endDate')} (id {t['id']})")
+            for var in variantes(t):
+                dire(f"  variante « {var['attributes'].get('name')} » (id {var['id']})")
+                for loc in langues(var):
+                    for j in jeux_de(loc):
+                        etats = [str((c["attributes"].get("assetDeliveryState") or {}).get("state")) for c in api("GET", f"/v1/appScreenshotSets/{j['id']}/appScreenshots?limit=50")["data"]]
+                        dire(f"    {loc['attributes']['locale']} {j['attributes']['screenshotDisplayType']} : {len(etats)} captures (" + ", ".join(f"{e} {etats.count(e)}" for e in sorted(set(etats))) + ")")
+
+    def poser(jeu, f):
+        donnees = open(f, "rb").read()
+        c = api("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": os.path.basename(f), "fileSize": len(donnees)},
+                "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": jeu["id"]}}}}})["data"]
+        for op in c["attributes"]["uploadOperations"]:
+            morceau = donnees[op["offset"]:op["offset"] + op["length"]]
+            req = urllib.request.Request(op["url"], data=morceau, method=op["method"],
+                                         headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+            urllib.request.urlopen(req, timeout=120).read()
+        api("PATCH", f"/v1/appScreenshots/{c['id']}", {"data": {"type": "appScreenshots", "id": c["id"],
+            "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(donnees).hexdigest()}}})
+
+    t = next((x for x in tests() if x["attributes"].get("name") == NOM_TEST), None)
+    if action == "test-page-preparer":
+        if t and t["attributes"].get("state") != "PREPARE_FOR_SUBMISSION":
+            sys.exit(f"le test « {NOM_TEST} » est déjà {t['attributes'].get('state')} : rien à préparer")
+        if not t:
+            t = api("POST", "/v2/appStoreVersionExperiments", {"data": {"type": "appStoreVersionExperiments",
+                    "attributes": {"platform": "IOS", "name": NOM_TEST, "trafficProportion": PART_TEST},
+                    "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]
+            dire(f"test « {NOM_TEST} » créé ({PART_TEST} % du trafic)")
+        var = next((x for x in variantes(t) if x["attributes"].get("name") == NOM_VARIANTE), None)
+        if not var:
+            var = api("POST", "/v1/appStoreVersionExperimentTreatments", {"data": {"type": "appStoreVersionExperimentTreatments",
+                      "attributes": {"name": NOM_VARIANTE},
+                      "relationships": {"appStoreVersionExperimentV2": {"data": {"type": "appStoreVersionExperiments", "id": t["id"]}}}}})["data"]
+            dire(f"variante « {NOM_VARIANTE} » créée")
+        deja = {l["attributes"]["locale"]: l for l in langues(var)}
+        for code, dossier in DOSSIERS.items():
+            prevu = {jt: sorted(glob.glob(os.path.join(RACINE, dossier, f"{pre}-*.png")) + glob.glob(os.path.join(RACINE, dossier, f"{pre}-*.jpg"))) for jt, pre in JEUX.items()}
+            if not all(prevu.values()):
+                sys.exit(f"{code} : il manque des captures dans {dossier}")
+            loc = deja.get(code) or api("POST", "/v1/appStoreVersionExperimentTreatmentLocalizations", {"data": {"type": "appStoreVersionExperimentTreatmentLocalizations",
+                      "attributes": {"locale": code},
+                      "relationships": {"appStoreVersionExperimentTreatment": {"data": {"type": "appStoreVersionExperimentTreatments", "id": var["id"]}}}}})["data"]
+            jeux = jeux_de(loc)
+            for jt, fichiers in prevu.items():
+                jeu = next((j for j in jeux if j["attributes"]["screenshotDisplayType"] == jt), None) or api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets",
+                      "attributes": {"screenshotDisplayType": jt},
+                      "relationships": {"appStoreVersionExperimentTreatmentLocalization": {"data": {"type": "appStoreVersionExperimentTreatmentLocalizations", "id": loc["id"]}}}}})["data"]
+                for c in api("GET", f"/v1/appScreenshotSets/{jeu['id']}/appScreenshots?limit=50")["data"]:
+                    api("DELETE", f"/v1/appScreenshots/{c['id']}")
+                for f in fichiers:
+                    poser(jeu, f)
+                dire(f"{code} : {jt} = {len(fichiers)} captures posées ({dossier})")
+        time.sleep(20)
+    elif action == "test-page-soumettre":
+        if not t:
+            sys.exit(f"pas de test « {NOM_TEST} » : lancer test-page-preparer d'abord")
+        ouvertes = api("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5")["data"]
+        sub = ouvertes[0] if ouvertes else api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+              "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]
+        api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
+            "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
+                              "appStoreVersionExperimentV2": {"data": {"type": "appStoreVersionExperiments", "id": t["id"]}}}}})
+        api("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
+        dire(f"test « {NOM_TEST} » envoyé à l'examen d'Apple")
+    elif action == "test-page-lancer":
+        if not t:
+            sys.exit(f"pas de test « {NOM_TEST} »")
+        api("PATCH", f"/v2/appStoreVersionExperiments/{t['id']}", {"data": {"type": "appStoreVersionExperiments", "id": t["id"], "attributes": {"started": True}}})
+        dire(f"test « {NOM_TEST} » démarré")
+    decrire()
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0)
 
 # Fiche de l'app (sortie de la 2.0.0 au nom Vernelia, 13/12 : nom choisi par
 # Pierre, « Vernelia : Jardin et Plantes »). Trois actions :
