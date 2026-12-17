@@ -234,12 +234,13 @@ if action in ("captures", "captures-etat"):
 #   captures iPhone 6,9 pouces et iPad 13 pouces de stores/captures-ios (mêmes fichiers que « captures »).
 # - test-page-soumettre : envoie le test à l'examen d'Apple (seules les images sont relues).
 # - test-page-lancer : démarre le test une fois accepté par Apple.
+# - test-page-arreter : arrête l'ancien test T40 (oui de Pierre du 17/12).
 # Appliquer la variante à toute la page se fait ensuite dans App Store Connect (aucune route connue).
 # 17/12 : Apple refuse plus de 50 % pour une seule variante (« Control cannot receive less traffic
 # than treatment ») et tout nouveau test tant qu'un autre tourne (T40, « Cannot create new experiment
 # because another experiment is running ») : la variante est ensuite appliquée à toute la page.
 NOM_TEST, PART_TEST, NOM_VARIANTE = "Captures Vernelia v4", 50, "Vernelia v4"
-if action in ("test-page-etat", "test-page-preparer", "test-page-soumettre", "test-page-lancer"):
+if action in ("test-page-etat", "test-page-preparer", "test-page-soumettre", "test-page-lancer", "test-page-arreter"):
     import hashlib, glob
     DOSSIERS = {"fr-FR": "fr", "en-GB": "en", "en-US": "en", "de-DE": "de", "es-ES": "es"}
     JEUX = {"APP_IPHONE_67": "ios", "APP_IPAD_PRO_3GEN_129": "ipad"}
@@ -330,6 +331,18 @@ if action in ("test-page-etat", "test-page-preparer", "test-page-soumettre", "te
                               "appStoreVersionExperimentV2": {"data": {"type": "appStoreVersionExperiments", "id": t["id"]}}}}})
         api("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
         dire(f"test « {NOM_TEST} » envoyé à l'examen d'Apple")
+    elif action == "test-page-arreter":
+        # 17/12 : arrêt de l'ancien test T40 (oui de Pierre, carte de 08:26 UTC), qui montrait encore
+        # « 3D avec Hortenia Plus » à la moitié des visiteurs français et bloquait tout nouveau test.
+        vieux = next((x for x in tests() if x["attributes"].get("name") == "T40 premiere capture 3D"), None)
+        if not vieux:
+            sys.exit("pas de test « T40 premiere capture 3D »")
+        if vieux["attributes"].get("state") in ("STOPPED", "COMPLETED"):
+            dire(f"T40 déjà {vieux['attributes'].get('state')}")
+        else:
+            api("PATCH", f"/v2/appStoreVersionExperiments/{vieux['id']}", {"data": {"type": "appStoreVersionExperiments", "id": vieux["id"], "attributes": {"started": False}}})
+            dire("T40 : arrêt demandé (started = false)")
+            time.sleep(10)
     elif action == "test-page-lancer":
         if not t:
             sys.exit(f"pas de test « {NOM_TEST} »")

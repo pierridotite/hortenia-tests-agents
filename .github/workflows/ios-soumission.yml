@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: etat, testflight, preparer, soumettre, retirer, age, age-messagerie, captures-etat, captures, test-page-etat, test-page-preparer, test-page-soumettre ou test-page-lancer
+        description: etat, testflight, preparer, soumettre, retirer, age, age-messagerie, captures-etat, captures, test-page-etat, test-page-preparer, test-page-soumettre, test-page-lancer ou test-page-arreter
         required: true
         default: etat
       version:
