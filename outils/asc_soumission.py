@@ -183,6 +183,10 @@ if action in ("captures", "captures-etat"):
         for j in jeux:
             n = len(api("GET", f"/v1/appScreenshotSets/{j['id']}/appScreenshots?limit=50")["data"])
             dire(f"{loc} : {j['attributes']['screenshotDisplayType']} = {n} captures")
+        # 17/12 : vidéos d'aperçu (elles peuvent encore montrer l'ancien nom)
+        for j in api("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appPreviewSets?limit=50")["data"]:
+            n = len(api("GET", f"/v1/appPreviewSets/{j['id']}/appPreviews?limit=50")["data"])
+            dire(f"{loc} : vidéo {j['attributes']['previewType']} = {n}")
         dossier = DOSSIERS.get(loc)
         if action != "captures" or not dossier:
             continue

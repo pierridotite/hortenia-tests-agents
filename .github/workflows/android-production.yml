@@ -134,8 +134,9 @@ jobs:
               # POSER : ce qu'on pose. Choix de Pierre (17/12) : le jeu 7 pouces reprenait
               # les images du 10 pouces et doublait le défilé de la page web, on ne le pose plus.
               cap_nom = os.environ.get("CAPTURES", "").strip()
-              TYPES = {"phoneScreenshots": "play", "sevenInchScreenshots": "tablette", "tenInchScreenshots": "tablette"}
-              POSER = {"phoneScreenshots": "play", "tenInchScreenshots": "tablette"}
+              # 17/12 : image de présentation (featureGraphic, 1024x500) : presentation-01.jpg du dossier.
+              TYPES = {"phoneScreenshots": "play", "sevenInchScreenshots": "tablette", "tenInchScreenshots": "tablette", "featureGraphic": "presentation"}
+              POSER = {"phoneScreenshots": "play", "tenInchScreenshots": "tablette", "featureGraphic": "presentation"}
               a_poser = {}
               if cap_nom and (os.path.basename(cap_nom) != cap_nom or cap_nom.startswith(".")):
                   sys.exit("captures : seulement le nom d'un dossier de stores/captures-play/")
@@ -156,6 +157,8 @@ jobs:
                   if prevu:
                       a_poser[lang] = prevu
                   print(f"images {lang} : " + ", ".join(f"{t} {n}" + (f" → {len(prevu[t])}" if t in prevu else "") for t, n in compte.items()))
+                  if voir:
+                      print(f"video {lang} : {en_ligne[lang].get('video') or 'aucune'}")
               vider = [t.strip() for t in os.environ.get("VIDER", "").split(",") if t.strip()]
               if any(t not in TYPES for t in vider):
                   sys.exit(f"vider : types possibles {', '.join(TYPES)}")
