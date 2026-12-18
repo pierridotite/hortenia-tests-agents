@@ -1,0 +1,104 @@
+# Intégration des articles de la routine SEO sur les machines gratuites de ce
+# dépôt public, à la place de integration-articles.yml du dépôt privé
+# Hortenia-site (minutes Actions privées épuisées depuis le 11/12/2026 ; oui de
+# Pierre du 18/12). Mêmes règles (outils/site_integration.sh) : périmètre de la
+# routine, pages étrangères, contrôle des articles et des pages touchés (sources
+# comprises), puis commits rejoués sur main, branche supprimée et « Site - mise
+# en ligne » lancé.
+#
+# La routine lance ce workflow juste après son push, avec ref = sa branche
+# claude/… (le dépôt public ne voit pas les push du dépôt privé). Le passage
+# automatique toutes les 30 minutes n'est qu'un secours (le cron de GitHub part
+# souvent avec des heures de retard) : il relit toutes les branches claude/… et
+# ne réessaie pas un commit déjà en échec.
+#
+# Secret SITE_ECRITURE_TOKEN (dépôt Hortenia-site, « Contents : read and write »).
+# Noms des branches et des fichiers, sorties des contrôles : dans le journal
+# chiffré seulement.
+name: Site - intégration de la routine
+
+on:
+  schedule:
+    - cron: '12,42 * * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branche claude/… de la routine à intégrer (vide = toutes les branches claude/…)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: write   # lancer « Site - mise en ligne » après le push
+
+concurrency:
+  group: site-integration
+  cancel-in-progress: false
+
+jobs:
+  integrer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Jeton présent ?
+        id: jeton
+        env:
+          JETON: ${{ secrets.SITE_ECRITURE_TOKEN }}
+        run: |
+          if [ -z "$JETON" ]; then
+            echo "Secret SITE_ECRITURE_TOKEN absent : intégration non faite." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "ok=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=oui" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.jeton.outputs.ok == 'oui'
+
+      - uses: actions/setup-node@v4
+        if: steps.jeton.outputs.ok == 'oui'
+        with:
+          node-version: 22
+
+      # Commits déjà en échec (passage automatique seulement) : un échec ne
+      # prévient qu'une fois, puis attend un nouveau push ou un lancement à la main.
+      - name: Échecs déjà vus
+        if: steps.jeton.outputs.ok == 'oui' && github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: echecs-vus
+          key: site-integration-echecs-${{ github.run_id }}
+          restore-keys: site-integration-echecs-
+
+      - name: Intégration
+        id: integrer
+        if: steps.jeton.outputs.ok == 'oui'
+        env:
+          SITE_ECRITURE_TOKEN: ${{ secrets.SITE_ECRITURE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          BRANCHE: ${{ inputs.ref }}
+          ECHECS: ${{ github.event_name == 'schedule' && format('{0}/echecs-vus/shas.txt', github.workspace) || '' }}
+        run: |
+          mkdir -p echecs-vus
+          bash outils/site_integration.sh
+
+      - uses: actions/cache/save@v4
+        if: always() && steps.jeton.outputs.ok == 'oui' && github.event_name == 'schedule' && hashFiles('echecs-vus/shas.txt') != ''
+        with:
+          path: echecs-vus
+          key: site-integration-echecs-${{ github.run_id }}
+
+      - name: Chiffrer les journaux
+        if: always() && steps.jeton.outputs.ok == 'oui'
+        run: bash outils/chiffrer.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.jeton.outputs.ok == 'oui'
+        with:
+          name: journaux-chiffres-site-integration
+          path: resultats.chiffres/
+          retention-days: 7
+
+      - name: Nettoyage
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/site-integration" resultats echecs-vus

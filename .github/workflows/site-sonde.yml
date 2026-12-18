@@ -1,0 +1,29 @@
+# Sonde d'état des services du site, sur les machines gratuites de ce dépôt
+# public, à la place de statut.yml du dépôt privé Hortenia-site (oui de Pierre
+# du 18/12/2026). Elle appelle seulement la page d'état publique de vernelia.com :
+# aucun secret, aucun commit, aucun redéploiement. La page enregistre elle-même
+# la mesure (?sonde=1).
+name: Site - sonde d'état
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Mesurer l'état des services
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 -A "VerneliaSonde/1.0" \
+            "https://vernelia.com/api/statut?sonde=1")
+          echo "Code HTTP : $code"
+          # Un 503 signale une panne : c'est une information, pas un échec de la sonde.
+          if [ "$code" != "200" ] && [ "$code" != "503" ]; then
+            echo "La page d'état elle-même ne répond pas correctement."
+            exit 1
+          fi
