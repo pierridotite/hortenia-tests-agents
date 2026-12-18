@@ -204,7 +204,11 @@ envoyer() {
     return 0
   fi
 
-  # 3. Production : même commit, construit de nouveau (voir l'en-tête).
+  # 3. Production : même commit, construit de nouveau (voir l'en-tête). La première construction
+  # a laissé ses fichiers (public/_next des pages statiques, .next, .netlify), que Next refuse :
+  # repartir d'un dossier propre, comme une construction Netlify, en gardant node_modules.
+  { git -C "$SITE_DIR" reset --hard -q && git -C "$SITE_DIR" clean -fdxq -e node_modules; } >> "$LOG" 2>&1 \
+    || echec "nettoyage avant la production"
   construire_et_envoyer "$ETAT/prod.json" "main@$SHA (dépôt public)" --prod || echec "construction et production"
   read -r PROD_ID PROD_DEPLOY_URL <<< "$(lire_envoi "$ETAT/prod.json")"
   noter "production $PROD_ID $PROD_DEPLOY_URL"
