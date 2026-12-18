@@ -1,0 +1,67 @@
+# Relevé Search Console du site sur les machines gratuites de ce dépôt public,
+# à la place de releve-gsc.yml du dépôt privé Hortenia-site (minutes Actions
+# privées épuisées depuis le 11/12/2026 ; oui de Pierre du 18/12). Chaque nuit,
+# avant la routine SEO de 7 h 39 (Paris) : export de la Search Console, score
+# d'indexation, docs/seo/ mis à jour et poussé sur main avec [skip netlify]
+# (outils/site_releve_gsc.sh).
+#
+# Secrets : SITE_ECRITURE_TOKEN (dépôt Hortenia-site, « Contents : read and
+# write ») et GSC_COMPTE_SERVICE_JSON (compte de service de la Search Console,
+# lecture seule, le même que dans le dépôt privé). Sans eux, rien n'est fait.
+# Chiffres, requêtes et pages vont dans le journal chiffré seulement.
+name: Site - relevé Search Console
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-releve-gsc
+  cancel-in-progress: false
+
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    # Le relevé prend 1 minute et le score 3 ou 4 : au-delà, quelque chose est bloqué.
+    timeout-minutes: 20
+    steps:
+      - name: Secrets présents ?
+        id: secret
+        env:
+          JETON: ${{ secrets.SITE_ECRITURE_TOKEN }}
+          CLE: ${{ secrets.GSC_COMPTE_SERVICE_JSON }}
+        run: |
+          if [ -z "$JETON" ] || [ -z "$CLE" ]; then
+            echo "Secret SITE_ECRITURE_TOKEN ou GSC_COMPTE_SERVICE_JSON absent : relevé non fait." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "ok=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=oui" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secret.outputs.ok == 'oui'
+      - uses: actions/setup-python@v5
+        if: steps.secret.outputs.ok == 'oui'
+        with:
+          python-version: '3.12'
+      - name: Export, score et relevé
+        if: steps.secret.outputs.ok == 'oui'
+        env:
+          SITE_ECRITURE_TOKEN: ${{ secrets.SITE_ECRITURE_TOKEN }}
+          GSC_COMPTE_SERVICE_JSON: ${{ secrets.GSC_COMPTE_SERVICE_JSON }}
+        run: bash outils/site_releve_gsc.sh
+      - name: Chiffrer les journaux
+        if: always() && steps.secret.outputs.ok == 'oui'
+        run: bash outils/chiffrer.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.secret.outputs.ok == 'oui'
+        with:
+          name: journaux-chiffres-site-releve-gsc
+          path: resultats.chiffres/
+          retention-days: 7
+      - name: Nettoyage
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/site-releve" "$RUNNER_TEMP/gsc" "$RUNNER_TEMP/compte.json" resultats
