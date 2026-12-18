@@ -151,11 +151,14 @@ envoyer() {
   SHA=$(git -C "$SITE_DIR" rev-parse HEAD)
   printf '%s\n' "$SHA" > "$ETAT/sha"
   dire "Commit envoyé : \`${SHA:0:7}\` (branche $REF)"
+  # Le jeton GitHub ne sert plus : rien de ce qui suit (dépendances, construction) ne le voit.
+  unset SITE_REPO_TOKEN AUTH
 
+  # Les scripts d'installation des paquets tournent sans le jeton Netlify.
   noter "npm ci"
-  ( cd "$SITE_DIR" && npm ci --no-audit --no-fund ) >> "$LOG" 2>&1 || echec "installation des dépendances du site"
+  ( cd "$SITE_DIR" && env -u NETLIFY_AUTH_TOKEN npm ci --no-audit --no-fund ) >> "$LOG" 2>&1 || echec "installation des dépendances du site"
   noter "netlify-cli@$CLI_VERSION"
-  npm install -g "netlify-cli@$CLI_VERSION" --no-audit --no-fund >> "$LOG" 2>&1 || echec "installation de la CLI Netlify"
+  env -u NETLIFY_AUTH_TOKEN npm install -g "netlify-cli@$CLI_VERSION" --no-audit --no-fund >> "$LOG" 2>&1 || echec "installation de la CLI Netlify"
 
   # 1. Brouillon (adresse à part, hors production, non indexé).
   construire_et_envoyer "$ETAT/brouillon.json" "Essai $REF@$SHA (dépôt public)" || echec "construction et brouillon"
