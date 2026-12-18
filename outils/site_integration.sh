@@ -38,7 +38,7 @@ TOTAL=$(wc -l < "$RUNNER_TEMP/branches.txt")
 git config user.name "hortenia-publication"
 git config user.email "contact@hortenia.com"
 
-FAITES=0; ECHOUEES=0; DEJA=0; IGNOREES=0
+FAITES=0; ECHOUEES=0; DEJA=0; IGNOREES=0; ANCIENNES=0
 while read -r SHA REFNOM; do
   B=${REFNOM#refs/heads/}
   noter "branche $B ($SHA)"
@@ -46,6 +46,15 @@ while read -r SHA REFNOM; do
   if ! etape "fetch $B" git fetch -q --no-tags origin "+$REFNOM:refs/remotes/origin/$B"; then ECHOUEES=$((ECHOUEES+1)); continue; fi
   MESSAGE=$(git log -1 --format=%B "$SHA" 2>> "$LOG")
   case "$MESSAGE" in *"[routine-articles]"*) ;; *) IGNOREES=$((IGNOREES+1)); noter "pas de [routine-articles], ignorée"; continue ;; esac
+  # Sans branche nommée (cron), seules les branches récentes comptent : une vieille
+  # branche de la routine est déjà intégrée ou abandonnée, et son rebase échouerait
+  # à chaque passage. Elle reste possible en la nommant (entrée ref).
+  if [ -z "${BRANCHE:-}" ]; then
+    DATE_COMMIT=$(git log -1 --format=%ct "$SHA" 2>> "$LOG" || builtin echo 0)
+    if [ $(( $(date +%s) - DATE_COMMIT )) -gt 172800 ]; then
+      ANCIENNES=$((ANCIENNES+1)); noter "plus de 2 jours, ignorée (à nommer dans ref pour la reprendre)"; continue
+    fi
+  fi
 
   ok=1
   etape "fetch main" git fetch -q --no-tags origin "+refs/heads/main:refs/remotes/origin/main" || ok=0
@@ -101,7 +110,7 @@ while read -r SHA REFNOM; do
   git reset -q --hard origin/main >> "$LOG" 2>&1
 done < "$RUNNER_TEMP/branches.txt"
 
-dire "Intégration de la routine : $TOTAL branche(s) claude/ lue(s), $FAITES intégrée(s), $ECHOUEES en échec, $DEJA déjà en échec, $IGNOREES sans [routine-articles]"
+dire "Intégration de la routine : $TOTAL branche(s) claude/ lue(s), $FAITES intégrée(s), $ECHOUEES en échec, $DEJA déjà en échec, $IGNOREES sans [routine-articles], $ANCIENNES de plus de 2 jours"
 if [ "$FAITES" -gt 0 ]; then
   if lancer_mise_en_ligne; then dire "Mise en ligne lancée"; else dire "Mise en ligne NON lancée (elle partira à son prochain passage automatique)"; fi
 fi
