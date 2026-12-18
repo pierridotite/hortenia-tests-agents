@@ -1,0 +1,146 @@
+# Mise en ligne du site (vernelia.com, projet Netlify « hortenia ») construite sur les machines
+# gratuites de ce dépôt public, puis envoyée à Netlify par sa CLI. Une construction faite ici ne
+# consomme aucune minute de build Netlify (300 par mois pour l'équipe, épuisées le 18 décembre
+# 2026, constructions Netlify en pause jusqu'au 1er janvier) ni aucune minute Actions du dépôt
+# privé (épuisées depuis le 11 décembre).
+#
+# Même principe que site-controle-articles.yml : le code du site est lu avec SITE_REPO_TOKEN
+# (lecture seule) et n'est jamais affiché ; tout ce que sortent la construction et la CLI va dans
+# resultats/, chiffré avec cle_publique.pem. Le journal public ne dit que OK ou ÉCHEC, l'étape,
+# des nombres et le commit en 7 signes.
+#
+# Secret NETLIFY_AUTH_TOKEN : jeton personnel Netlify, créé par Pierre. Sans lui (ou sans
+# SITE_REPO_TOKEN), le workflow s'arrête sans rien faire et sans échec.
+#
+# Déroulé (outils/site_mise_en_ligne.sh) : construction avec les variables du projet Netlify
+# (contexte production) et envoi en brouillon ; vérifications du brouillon (pages, plan du site,
+# aucun article daté dans le futur, aucun article de la production perdu) ; puis construction et
+# envoi en production, et IndexNow pour les articles qui viennent de sortir. Un brouillon en
+# défaut ne touche pas la production.
+#
+# Lancement : à la main après un changement de main (fusion, passage de la routine), ou pour
+# reprendre une variable d'environnement changée (entrée « forcer ») ; toutes les 30 minutes en
+# secours (le cron de GitHub part souvent avec des heures de retard). Rien n'est envoyé quand la
+# production porte déjà le dernier commit de main, ni quand main n'a changé que docs/ ou
+# .github/. Un passage automatique ne réessaie pas un commit dont l'envoi a échoué.
+name: Site - mise en ligne
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branche du site (main pour la production ; une autre branche ne donne qu'un brouillon)
+        required: false
+        default: main
+      forcer:
+        description: Envoyer même si la production porte déjà ce commit (variable d'environnement changée)
+        type: boolean
+        default: false
+      brouillon:
+        description: Brouillon seulement, sans production (essai)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-mise-en-ligne
+  cancel-in-progress: false
+
+jobs:
+  mise-en-ligne:
+    runs-on: ubuntu-latest
+    # Deux constructions de 3 à 6 minutes et deux envois ; au-delà, quelque chose est bloqué.
+    timeout-minutes: 40
+    steps:
+      - name: Jetons présents ?
+        id: jeton
+        env:
+          SITE: ${{ secrets.SITE_REPO_TOKEN }}
+          NETLIFY: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SITE" ] || [ -z "$NETLIFY" ]; then
+            echo "Secret SITE_REPO_TOKEN ou NETLIFY_AUTH_TOKEN absent : rien envoyé." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "ok=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=oui" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.jeton.outputs.ok == 'oui'
+
+      # La CLI Netlify 27 demande Node 22.13 ou plus.
+      - uses: actions/setup-node@v4
+        if: steps.jeton.outputs.ok == 'oui'
+        with:
+          node-version: 22
+
+      # En passage automatique, une lecture en défaut (jeton expiré, API indisponible) ne fait pas
+      # échouer le passage : sinon un courriel d'échec toutes les 30 minutes. À la main, elle échoue.
+      - name: Commit à envoyer
+        id: decider
+        if: steps.jeton.outputs.ok == 'oui'
+        continue-on-error: ${{ github.event_name == 'schedule' }}
+        env:
+          SITE_REPO_TOKEN: ${{ secrets.SITE_REPO_TOKEN }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          REF: ${{ inputs.ref || 'main' }}
+          FORCER: ${{ inputs.forcer && 'oui' || 'non' }}
+          BROUILLON: ${{ inputs.brouillon && 'oui' || 'non' }}
+          EVENEMENT: ${{ github.event_name }}
+        run: bash outils/site_mise_en_ligne.sh decider
+
+      - name: Envoi déjà en échec pour ce commit ?
+        id: deja
+        if: steps.decider.outputs.a_faire == 'oui' && github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: echec-vu
+          key: site-mise-en-ligne-echec-${{ steps.decider.outputs.empreinte }}
+          lookup-only: true
+
+      - name: Rien réessayé
+        if: steps.deja.outputs.cache-hit == 'true'
+        run: |
+          echo "Mise en ligne : rien envoyé, l'envoi de ce commit a déjà échoué (corriger, puis lancer à la main)." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Construction, brouillon, vérifications, production
+        id: envoyer
+        if: steps.decider.outputs.a_faire == 'oui' && steps.deja.outputs.cache-hit != 'true'
+        env:
+          SITE_REPO_TOKEN: ${{ secrets.SITE_REPO_TOKEN }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          REF: ${{ inputs.ref || 'main' }}
+          FORCER: ${{ inputs.forcer && 'oui' || 'non' }}
+          BROUILLON: ${{ inputs.brouillon && 'oui' || 'non' }}
+          EVENEMENT: ${{ github.event_name }}
+        run: bash outils/site_mise_en_ligne.sh envoyer
+
+      - name: Retenir l'échec de ce commit
+        if: failure() && steps.envoyer.outcome == 'failure'
+        run: mkdir -p echec-vu && date -u +%FT%TZ > echec-vu/date
+
+      - uses: actions/cache/save@v4
+        if: failure() && steps.envoyer.outcome == 'failure'
+        with:
+          path: echec-vu
+          key: site-mise-en-ligne-echec-${{ steps.decider.outputs.empreinte }}
+
+      # Journal chiffré seulement quand quelque chose a été tenté (pas pour « rien à faire »).
+      - name: Chiffrer les journaux
+        if: always() && (steps.envoyer.outcome == 'success' || steps.envoyer.outcome == 'failure' || steps.decider.outcome == 'failure')
+        run: bash outils/chiffrer.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always() && (steps.envoyer.outcome == 'success' || steps.envoyer.outcome == 'failure' || steps.decider.outcome == 'failure')
+        with:
+          name: journaux-chiffres-site-mise-en-ligne
+          path: resultats.chiffres/
+          retention-days: 7
+
+      - name: Nettoyage
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/site" "$RUNNER_TEMP/mise-en-ligne" resultats echec-vu
