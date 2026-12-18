@@ -231,7 +231,7 @@ if action in ("captures", "captures-etat"):
 # - test-page-etat : liste les tests (état, part du trafic, dates), leurs variantes et les
 #   captures de chaque langue ; ne change rien.
 # - test-page-preparer : crée (ou reprend s'il est encore en préparation) le test NOM_TEST avec une
-#   variante « Vernelia v4 » qui reçoit PART_TEST % du trafic, puis pose dans chaque langue les
+#   variante NOM_VARIANTE qui reçoit PART_TEST % du trafic, puis pose dans chaque langue les
 #   captures iPhone 6,9 pouces et iPad 13 pouces de stores/captures-ios (mêmes fichiers que « captures »).
 # - test-page-soumettre : envoie le test à l'examen d'Apple (seules les images sont relues).
 # - test-page-lancer : démarre le test une fois accepté par Apple.
@@ -240,7 +240,9 @@ if action in ("captures", "captures-etat"):
 # 17/12 : Apple refuse plus de 50 % pour une seule variante (« Control cannot receive less traffic
 # than treatment ») et tout nouveau test tant qu'un autre tourne (T40, « Cannot create new experiment
 # because another experiment is running ») : la variante est ensuite appliquée à toute la page.
-NOM_TEST, PART_TEST, NOM_VARIANTE = "Captures Vernelia v4", 50, "Vernelia v4"
+# 18/12 : « Captures Vernelia v4 » est appliqué et arrêté (17/12 20:40 UTC) ; la série suivante
+# (1re capture « Dessinez votre jardin en 3D », nouvel ordre voulu par Pierre) passe par un test neuf.
+NOM_TEST, PART_TEST, NOM_VARIANTE = "Captures Vernelia v5 3D", 50, "Vernelia v5"
 if action in ("test-page-etat", "test-page-preparer", "test-page-soumettre", "test-page-lancer", "test-page-arreter"):
     import hashlib, glob
     DOSSIERS = {"fr-FR": "fr", "en-GB": "en", "en-US": "en", "de-DE": "de", "es-ES": "es"}
