@@ -13,7 +13,7 @@ appId: com.hortenia.app
     text: "Jeanne"
 - inputText: "Maestro"
 - tapOn: "vous@exemple.fr"
-- inputText: ${EMAIL.replace('@', (typeof SUITE === 'undefined' ? '' : '-' + SUITE) + '@')}
+- inputText: "${typeof SUITE === 'undefined' ? EMAIL : EMAIL.replace('@', '-' + SUITE + '@')}"
 - tapOn: "6 caractères minimum"
 - inputText: ${MOT_DE_PASSE}
 - waitForAnimationToEnd:
