@@ -8,6 +8,7 @@
               de l'examen devient 1.8.0), sinon crée la version si elle manque, attache le build (attend qu'il soit
               traité), écrit les nouveautés fr-FR.
 - age / age-messagerie : lit / coche « Messaging and Chat » du classement par âge.
+- abonnements : lit le nom des abonnements et le délai de grâce ; ne change rien.
 - captures-etat / captures : liste / remplace les captures iPhone en, de, es.
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
@@ -144,6 +145,20 @@ if action in ("captures", "captures-etat"):
             api("PATCH", f"/v1/appScreenshots/{c['id']}", {"data": {"type": "appScreenshots", "id": c["id"],
                 "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(donnees).hexdigest()}}})
         dire(f"{loc} : {len(fichiers)} captures posées ({dossier})")
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0)
+
+
+# « abonnements » (lecture seule) : le nom de chaque abonnement, langue par
+# langue, tel qu'Apple le montre au moment de payer, et le délai de grâce
+# (un paiement refusé laisse-t-il l'accès ouvert le temps de le régler ?).
+if action == "abonnements":
+    for p, s in sorted(abonnements().items()):
+        locs = api("GET", f"/v1/subscriptions/{s['id']}/subscriptionLocalizations?limit=50")["data"]
+        dire(f"abonnement {p} ({s['attributes']['state']}) : " + ", ".join(
+            f"{l['attributes']['locale']} « {l['attributes']['name']} » ({l['attributes'].get('state')})" for l in locs))
+    g = api("GET", f"/v1/apps/{APP}/subscriptionGracePeriod", ok404=True)
+    dire("délai de grâce : " + (json.dumps((g.get("data") or {}).get("attributes")) if g else "jamais réglé"))
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
 
