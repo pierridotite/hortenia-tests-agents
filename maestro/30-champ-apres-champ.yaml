@@ -31,6 +31,12 @@ name: 30 Un champ après l'autre
     timeout: 2000
 - takeScreenshot: x-1-1-connexion
 - assertVisible: "essai1@exemple.fr"
+# (Android : « Retour » est aussi le nom de la flèche du clavier)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     text: "Retour"
 - waitForAnimationToEnd:
@@ -96,6 +102,12 @@ name: 30 Un champ après l'autre
     timeout: 4000
 - takeScreenshot: x-1-4-ajouter
 - assertVisible: "tomate"
+# (Android : « Retour » est aussi le nom de la flèche du clavier)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     text: "Fermer|Retour"
     index: 0
@@ -127,6 +139,12 @@ name: 30 Un champ après l'autre
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: x-1-5-calculer
+# (Android : « Retour » est aussi le nom de la flèche du clavier)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     text: "Retour"
 - waitForAnimationToEnd:
@@ -154,6 +172,12 @@ name: 30 Un champ après l'autre
     timeout: 2000
 - takeScreenshot: x-2-1-connexion
 - assertVisible: "essai2@exemple.fr"
+# (Android : « Retour » est aussi le nom de la flèche du clavier)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     text: "Retour"
 - waitForAnimationToEnd:
@@ -219,6 +243,12 @@ name: 30 Un champ après l'autre
     timeout: 4000
 - takeScreenshot: x-2-4-ajouter
 - assertVisible: "tomate"
+# (Android : « Retour » est aussi le nom de la flèche du clavier)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     text: "Fermer|Retour"
     index: 0
@@ -250,6 +280,12 @@ name: 30 Un champ après l'autre
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: x-2-5-calculer
+# (Android : « Retour » est aussi le nom de la flèche du clavier)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
