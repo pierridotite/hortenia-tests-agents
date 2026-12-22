@@ -224,7 +224,17 @@ jobs:
           d -g AppleKeyboards -array "en_US@sw=QWERTY;hw=US"
           for k in KeyboardAutocapitalization KeyboardAutocorrection KeyboardPrediction KeyboardCheckSpelling; do d com.apple.Preferences $k -bool NO; done
           for k in DidShowContinuousPathIntroduction KeyboardDidShowProductivityTutorial DidShowGestureKeyboardIntroduction; do d com.apple.Preferences $k -bool YES; done
-          xcrun simctl shutdown "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl shutdown "$UDID"
+          # Remplissage des mots de passe coupé (Réglages > Mots de passe) : sinon iOS propose le sien et
+          # avale ce que l'outil tape à la création du compte
+          PROFILS="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles"
+          for F in "$PROFILS/UserSettings.plist" "$PROFILS/EffectiveUserSettings.plist" "$PROFILS/PublicInfo/PublicEffectiveUserSettings.plist"; do
+            [ -f "$F" ] || { echo "absent : ${F##*/}"; continue; }
+            /usr/libexec/PlistBuddy -c "Add :restrictedBool dict" "$F" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Delete :restrictedBool:allowPasswordAutoFill" "$F" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :restrictedBool:allowPasswordAutoFill dict" -c "Add :restrictedBool:allowPasswordAutoFill:value bool false" "$F" && echo "mots de passe coupés : ${F##*/}" || true
+          done
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
           if [ -n "$TEXTE" ]; then xcrun simctl ui "$UDID" content_size "$TEXTE"; xcrun simctl ui "$UDID" content_size; fi
       - name: Parcours
         env:
