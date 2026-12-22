@@ -22,6 +22,25 @@ name: 08 Année et deux espaces
           point: "88%,50%"
           waitToSettleTimeoutMs: 500
       - takeScreenshot: annee-2-vera-${output.v}
+# 145 : touchée vite plusieurs fois de suite, elle rit (4e, 8e et 12e toucher)
+- startRecording: annee-vera-rire
+- tapOn:
+    point: "88%,50%"
+    repeat: 12
+    delay: 250
+    waitToSettleTimeoutMs: 300
+- takeScreenshot: annee-2-vera-rire
+- stopRecording
+# « Écouter » : l'ambiance du jardin s'allume, puis s'éteint
+- tapOn:
+    text: "Écouter.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: annee-2-ecouter
+- tapOn:
+    text: "Écouter.*"
+    optional: true
 # D'un espace à l'autre
 - startRecording: annee-glisse
 - swipe:
