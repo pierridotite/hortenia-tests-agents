@@ -127,6 +127,11 @@ name: 25 Longtemps sans réseau
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b-4-carnet
+# Le réseau vient de tomber : la liste peut attendre la limite de lecture (25 s)
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
+    timeout: 45000
+- takeScreenshot: b-4-carnet-plantes
 - tapOn: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 3000
