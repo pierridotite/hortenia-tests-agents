@@ -28,6 +28,8 @@ def axe(*a, delai=60):
         r = subprocess.run(["axe", *map(str, a), "--udid", UDID], capture_output=True, text=True, timeout=delai)
         if r.returncode == 0 or "No input was sent" not in r.stderr + r.stdout:
             break
+        with open(f"{SORTIE}/refus.txt", "a") as f:
+            f.write(f"{time.strftime('%H:%M:%S')} {a[0]} essai {essai + 1} : {(r.stderr + r.stdout).strip()}\n")
         time.sleep(2 + essai)
     if r.returncode:
         raise RuntimeError(f"axe {a[0]} : {(r.stderr or r.stdout).strip()[:160]} | {' '.join(map(str, a))[:120]}")
@@ -98,7 +100,7 @@ def tracer(pts, duree):
     """`axe draw` si cette version l'a, sinon des appuis successifs."""
     p = [f"{round(x, 1)},{round(y, 1)}" for x, y in pts]
     if subprocess.run(["axe", "draw", "--help"], capture_output=True).returncode == 0:
-        axe("draw", *p, "--duration", duree, delai=duree + 40)
+        axe("draw", *p, "--duration", duree, "--verbose", delai=duree + 40)
         return "draw"
     for x, y in pts:
         axe("touch", "-x", round(x), "-y", round(y), "--down")
@@ -119,8 +121,8 @@ def pendant(pts, duree, nom):
     f = threading.Thread(target=jouer)
     f.start()
     n = 0
-    while f.is_alive() and n < 14:
-        time.sleep(0.6)
+    while f.is_alive() and n < 12:
+        time.sleep(1.1)  # trop de captures, et AXe n'arrive plus à lire l'écran
         if f.is_alive():
             n += 1
             photo(f"{nom}-1-pendant-{n}")
@@ -156,7 +158,11 @@ def tirer(q):
         raise RuntimeError(f"cadre hors de l'écran : {n}")
     dx, dy = float(q["dx"]), float(q["dy"])
     pts = [(x + dx * k / 14, y + dy * k / 14) for k in range(15)]
-    return {"moyen": pendant(pts, 4, q["nom"]), "depuis": [x, y]}
+    r = {"depuis": [x, y], "de": f"{round(x)},{round(y)}", "vers": f"{round(x + dx)},{round(y + dy)}"}
+    try:
+        return {**r, "moyen": pendant(pts, 4, q["nom"])}
+    except RuntimeError as e:  # le parcours le fera avec le doigt de Maestro
+        return {**r, "ok": False, "erreur": str(e)[:300]}
 
 
 def zone_plan():

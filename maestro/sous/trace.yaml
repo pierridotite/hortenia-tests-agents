@@ -57,6 +57,15 @@ appId: com.hortenia.app
     file: ../js/doigt.js
     env:
       GESTE: "/tirer?label=^Coin du jardin&i=1&dx=-45&dy=40&nom=trace-coin"
+      EXIGE: "non"
+- runFlow:
+    when:
+      true: ${!output.doigt.ok && output.doigt.de}
+    commands:
+      - swipe:
+          start: ${output.doigt.de}
+          end: ${output.doigt.vers}
+          duration: 2500
 - takeScreenshot: trace-5-coin
 - assertVisible:
     text: "Annuler"

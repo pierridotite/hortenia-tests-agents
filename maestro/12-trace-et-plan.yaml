@@ -88,6 +88,14 @@ name: 12 Tracé et plan
     env:
       GESTE: "/tirer?label=^Coin du jardin&i=2&dx=25&dy=30&nom=plan-coin"
       EXIGE: "non"
+- runFlow:
+    when:
+      true: ${!output.doigt.ok && output.doigt.de}
+    commands:
+      - swipe:
+          start: ${output.doigt.de}
+          end: ${output.doigt.vers}
+          duration: 2500
 - takeScreenshot: plan-6-coin
 - tapOn: "C.est.bon"
 - waitForAnimationToEnd:
