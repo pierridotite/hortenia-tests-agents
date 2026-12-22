@@ -68,6 +68,18 @@ name: 26 Fenêtres corrigées
     timeout: 3000
 - takeScreenshot: h-2-apres
 # La même, confirmée
+# (Android : le clavier revient sur le titre et couvre le bouton)
+- scrollUntilVisible:
+    element:
+      text: ".*Supprimer.la.tâche.*"
+    direction: DOWN
+    timeout: 10000
+    optional: true
+- runFlow:
+    when:
+      notVisible: ".*Supprimer.la.tâche.*"
+    commands:
+      - hideKeyboard
 - tapOn: ".*Supprimer.la.tâche.*"
 - extendedWaitUntil:
     visible: ".*sera.retirée.du.planning.*"
@@ -93,7 +105,18 @@ name: 26 Fenêtres corrigées
     visible: "JAMAIS À L.ÉCRAN"
     timeout: 3000
     optional: true
-- tapOn: ".*Supprimer.le.jardin.*"
+# iPhone, 150 : tout le menu ne fait qu'un bloc (défaut VoiceOver signalé), le texte seul viserait son milieu
+- tapOn:
+    text: "Supprimer.le.jardin.*"
+    optional: true
+- runFlow:
+    when:
+      platform: iOS
+      visible: ".*Modifier.le.jardin.*Supprimer.le.jardin.*"
+    commands:
+      - takeScreenshot: menu-en-un-bloc
+      - tapOn:
+          point: "50%,84%"
 - extendedWaitUntil:
     visible: "Voulez.vous.vraiment.*"
     timeout: 8000

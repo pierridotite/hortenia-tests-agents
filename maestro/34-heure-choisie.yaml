@@ -1,0 +1,139 @@
+# iPhone : l'heure choisie à la roue, dans les réglages des rappels puis dans une tâche. La page doit répondre ensuite.
+# Demandé le 22/12 : sur le 151, une feuille vide resterait posée au-dessus de la page.
+appId: com.hortenia.app
+name: 34 Heure choisie
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.bloque = ''}
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- scrollUntilVisible:
+    element:
+      text: ".*Rappels.et.notifications.*"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn: ".*Rappels.et.notifications.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Changer|Heure.des.rappels.*"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-1-feuille
+- scrollUntilVisible:
+    element:
+      text: ".*Choisir.une.autre.heure.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn: ".*Choisir.une.autre.heure.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-1-roue
+- tapOn: "OK"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-2-apres-ok
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-3-retour-touche
+# Un vrai toucher à l'endroit de la flèche, que la page se lise ou non
+- runFlow:
+    when:
+      notVisible: "Mon.niveau.*|Langue.*"
+    commands:
+      - tapOn:
+          point: "9%,10%"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: g-3-toucher-a-la-place
+- runFlow:
+    when:
+      notVisible: "Mon.niveau.*|Langue.*"
+    commands:
+      - evalScript: ${output.bloque = output.bloque + ' rappels'}
+      - takeScreenshot: g-3-BLOQUE
+# La même roue, dans « Modifier » une tâche
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "(Planter|Semer) .*, .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Modifier"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Modifier"
+- extendedWaitUntil:
+    visible: ".*Supprimer.la.tâche.*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: ".*9.h.*|.*Horaire,.*"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-4-feuille
+- scrollUntilVisible:
+    element:
+      text: ".*Choisir.une.autre.heure.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn: ".*Choisir.une.autre.heure.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+# La roue tourne d'un cran
+- swipe:
+    start: 40%, 78%
+    end: 40%, 72%
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-4-roue
+- tapOn: "OK"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-5-apres-ok
+- tapOn:
+    text: "Enregistrer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-6-enregistrer
+- runFlow:
+    when:
+      notVisible: "Ajouter.une.tâche.*"
+    commands:
+      - tapOn:
+          point: "80%,11%"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: g-6-toucher-a-la-place
+- runFlow:
+    when:
+      notVisible: "Ajouter.une.tâche.*"
+    commands:
+      - evalScript: ${output.bloque = output.bloque + ' tache'}
+      - takeScreenshot: g-6-BLOQUE
+- assertTrue: ${output.bloque == ''}

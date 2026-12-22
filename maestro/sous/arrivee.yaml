@@ -306,6 +306,16 @@ env:
       visible: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard)([,.] .*)?"
     commands:
       - tapOn: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard)([,.] .*)?"
+# Machine chargée : l'offre des 14 jours peut arriver après les deux premiers touchers
+- runFlow:
+    when:
+      visible: "Essayer.pour.*"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Fermer)([,.] .*)?"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Profil)([,.] .*)?"
     timeout: 45000

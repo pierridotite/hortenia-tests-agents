@@ -1,0 +1,36 @@
+# 2.1.0 (151) : quitter son profil sans enregistrer (fenêtre au-dessus d'une page ouverte), puis un mot cherché dans Messages.
+# Aucun message n'est écrit à personne.
+appId: com.hortenia.app
+name: 31 Profil et messages
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: sous/compte.yaml
+    env:
+      SUITE: "31"
+- runFlow: sous/profil-ignorer.yaml
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Messages(, .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Rechercher"
+    index: 0
+- inputText: "zzzz"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: x-3-messages
+- assertVisible: "zzzz"

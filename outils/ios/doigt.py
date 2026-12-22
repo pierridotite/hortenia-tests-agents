@@ -4,7 +4,7 @@ sans lever le doigt, un coin tiré avec une capture en plein geste), joués par
 AXe sur le simulateur. Petit serveur local ; un parcours Maestro l'appelle par
 `runScript` (maestro/js/doigt.js).
 
-  /dessin?forme=tour|cinq|equerre|ouvert|court&nom=X   sur la photo « Photo de votre jardin… »
+  /dessin?forme=tour|petit|cinq|equerre|ouvert|court&nom=X   sur la photo « Photo de votre jardin… »
   /tirer?label=REGEX&i=0&dx=40&dy=-30&nom=X            un élément nommé, tiré de dx, dy points
   /poser?label=REGEX&nom=X                             touche un bouton, repère ce qui a changé sur le plan
   /glisser?dx=40&dy=30&nom=X                           tire ce que /poser a repéré
@@ -88,6 +88,7 @@ def segments(coins, par_cote=9, tremble=0.006):  # en part de la photo
 
 
 FORMES = {
+    "petit": [(.68, .76), (.92, .76), (.92, .92), (.68, .92), (.68, .775)],
     "tour": [(.24, .28), (.76, .25), (.78, .70), (.25, .72), (.245, .30)],
     "cinq": [(.22, .40), (.50, .20), (.80, .38), (.72, .75), (.28, .74), (.225, .42)],
     "equerre": [(.22, .24), (.78, .24), (.78, .48), (.52, .48), (.52, .76), (.22, .76), (.22, .26)],

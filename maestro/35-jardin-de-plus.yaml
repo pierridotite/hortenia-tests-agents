@@ -1,0 +1,300 @@
+# 2.1.0 (152) : « Ajouter un jardin » en quatre pages. Un second jardin dessiné à côté du premier (son contour en pointillé),
+# un balcon « Au même endroit que… », une plante seule (« Quelle plante est-ce ? »). On arrive droit sur le nouveau.
+appId: com.hortenia.app
+name: 35 Jardin de plus
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Je.connais.ses.mesures"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Je.connais.ses.mesures"
+- extendedWaitUntil:
+    visible: "Ses.mesures"
+    timeout: 10000
+- inputText: "12"
+- tapOn:
+    text: "Longueur"
+    index: 1
+    optional: true
+- inputText: "9"
+- tapOn:
+    text: "Appliquer"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: z-1-plan
+- tapOn:
+    text: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.plante|Ma.serre|Mon.jardin.2)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-2-menu
+- tapOn:
+    text: "Ajouter.un.jardin"
+- extendedWaitUntil:
+    visible: "Où.poussent.vos.plantes.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-2-types
+- tapOn:
+    text: "Jardin,.potager"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Continuer"
+- extendedWaitUntil:
+    visible: "Comment.l.appeler.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-3-nom
+- tapOn:
+    text: "Continuer"
+- extendedWaitUntil:
+    visible: "Où.est.ce.jardin.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: z-4-photo
+- tapOn:
+    text: "Retour"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: z-4-retour-nom
+- tapOn:
+    text: "Continuer"
+- extendedWaitUntil:
+    visible: "Où.est.ce.jardin.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: z-4-photo-encore
+- repeat:
+    times: 3
+    while:
+      visible: "S.approcher"
+    commands:
+      - tapOn: "S.approcher"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- tapOn: "Dessiner.(mon.jardin|ma.serre)"
+- extendedWaitUntil:
+    visible: "Dessinez.votre.(jardin|serre)"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-5-dessiner
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/dessin?forme=petit&nom=z-5-tour"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: z-5-contour
+- tapOn:
+    text: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Qu.est-ce.qu.on.y.cultive.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: z-6-plantes
+- tapOn:
+    text: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante|\\d+ plantes) ?.*|Ajouter \\p{Lu}[\\s\\S]*|Ajouter \\p{Ll}[\\s\\S]*)"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: z-7-arrivee
+- assertVisible:
+    text: "Mon.jardin.2.*"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.plante|Ma.serre|Mon.jardin.2)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-8-menu
+- tapOn:
+    text: "Ajouter.un.jardin"
+- extendedWaitUntil:
+    visible: "Où.poussent.vos.plantes.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-8-types
+- tapOn:
+    text: "Balcon"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Continuer"
+- extendedWaitUntil:
+    visible: "Comment.l.appeler.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-8-nom
+- tapOn:
+    text: "Continuer"
+- extendedWaitUntil:
+    visible: "Où.est.ce.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-8-lieu
+- tapOn:
+    text: "Au.même.endroit.que.*"
+- extendedWaitUntil:
+    visible: "Qu.est-ce.qu.on.y.cultive.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: z-8-plantes
+- tapOn:
+    text: "Continuer.sans.plante"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: z-8-arrivee
+- assertVisible:
+    text: "Mon.balcon.*"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.plante|Ma.serre|Mon.jardin.2)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-9-menu
+- tapOn:
+    text: "Ajouter.un.jardin"
+- extendedWaitUntil:
+    visible: "Où.poussent.vos.plantes.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-9-types
+- tapOn:
+    text: "Plante.seule"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Continuer"
+- extendedWaitUntil:
+    visible: "Comment.l.appeler.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-9-nom
+- tapOn:
+    text: "Continuer"
+- extendedWaitUntil:
+    visible: "Où.est.ce.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-9-lieu
+- tapOn:
+    text: "Au.même.endroit.que.*"
+- extendedWaitUntil:
+    visible: "Quelle.plante.est-ce.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: z-9-quelle
+- tapOn:
+    text: "Rechercher.une.plante.*"
+- inputText: "tomate"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: z-9-recherche
+- tapOn:
+    text: "Tomate.cerise.*"
+    below: "\\d+.résultats?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-9-choisie
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Créer.le.jardin"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: z-9-arrivee
+- assertVisible:
+    text: "Ma.plante.*"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: z-10-relance
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.plante|Ma.serre|Mon.jardin.2)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-10-menu
+- tapOn:
+    text: "Mon.jardin.2(,.*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: z-10-second
+- tapOn:
+    text: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: z-10-plan-second

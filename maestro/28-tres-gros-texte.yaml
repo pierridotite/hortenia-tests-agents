@@ -1,0 +1,250 @@
+# 2.1.0 (151) en très gros texte (iPhone SE) : fin de l'accueil, « C'est fait ! », « De saison chez vous », Apprendre,
+# Fiches, Vera, offre depuis Mon abonnement, plante choisie sur le plan. Rien n'est publié, acheté ni demandé à Vera.
+appId: com.hortenia.app
+name: 28 Très gros texte
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "oui"
+      AUTRE: "oui"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-1-jardin
+- runFlow:
+    when:
+      visible: ".*Voir.comment.*"
+    commands:
+      - tapOn: ".*Voir.comment.*"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: q-2-geste
+      - tapOn: ".*C.est.fait.*"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: q-2-fait
+      - extendedWaitUntil:
+          visible: ".*Voir.mon.jardin.*"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: q-2-fait-fin
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|.*Voir.mes.succ.s.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Nouveau.badge.*|.*Voir.mes.succ.s.*"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Nouveau.badge.*"
+    timeout: 6000
+    optional: true
+- takeScreenshot: q-3-retour-jardin
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|.*Voir.mes.succ.s.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- tapOn:
+    text: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+# Le premier toucher se perd quand un objet arrive au jardin
+- runFlow:
+    when:
+      visible: "Voir le plan de mon jardin"
+    commands:
+      - takeScreenshot: q-3-toucher-perdu
+      - tapOn:
+          text: "(.*[,.] )?(Planning)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "Tout.voir.*|Tout.ce.qui.est.de.saison.*"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- takeScreenshot: q-3-planning-saison
+- tapOn:
+    text: "Tout.voir.*|Tout.ce.qui.est.de.saison.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-3-de-saison
+- tapOn:
+    text: ".*À.récolter.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-3-a-recolter
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: q-4-apprendre
+- scrollUntilVisible:
+    element:
+      text: "Et.ensuite"
+    direction: DOWN
+    timeout: 30000
+    optional: true
+- swipe:
+    start: 50%, 60%
+    end: 50%, 35%
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-4-et-ensuite
+- swipe:
+    start: 50%, 60%
+    end: 50%, 20%
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-4-et-ensuite-bas
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|.*Voir.mes.succ.s.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Fiches.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: q-5-fiches
+- swipe:
+    start: 50%, 65%
+    end: 50%, 30%
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-5-fiches-suite
+- tapOn:
+    text: "(.*[,.] )?(Vera)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-6-vera
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- tapOn:
+    text: "(.*[,.] )?(Vernelia.Plus)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: q-7-abonnement
+- tapOn:
+    text: "Essayer.Vernelia.Plus.*|Passer.à.Vernelia.Plus.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: q-7-offre
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|.*Voir.mes.succ.s.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn:
+    text: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Je.connais.ses.mesures"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Je.connais.ses.mesures"
+- extendedWaitUntil:
+    visible: "Ses.mesures"
+    timeout: 10000
+- inputText: "6"
+- tapOn:
+    text: "Longueur"
+    index: 1
+    optional: true
+- inputText: "4"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: q-8-mesures
+- tapOn:
+    text: "Appliquer"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: q-8-contour
+- tapOn:
+    text: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: q-8-plan
+- tapOn:
+    text: "Ajouter.:.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-8-plante-1
+- tapOn:
+    text: "Ajouter.:.*"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-8-plante-2
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|.*Voir.mes.succ.s.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn:
+    text: "Notifications.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-9-notifications
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|.*Voir.mes.succ.s.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?((Mon.)?[Cc]arnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ajouter.une.plante.*|Ajouter.des.plantes.*"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: q-10-suggestions
