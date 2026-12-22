@@ -50,11 +50,11 @@ on:
       gpu:
         description: "Android : dessin de l'émulateur (swiftshader_indirect, swangle_indirect, lavapipe…)"
         required: false
-        default: "swiftshader_indirect"
+        default: "swangle_indirect"
       rendu:
         description: "Android : moteur de dessin des vues (skiagl ou skiavk) ; vide = celui du système"
         required: false
-        default: ""
+        default: "skiavk"
 
 permissions:
   contents: read

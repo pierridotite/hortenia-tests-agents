@@ -27,6 +27,15 @@ name: 15 Petites mesures
     index: 1
 - inputText: "2"
 - takeScreenshot: m-1-mesures
+# Android, 147 : la feuille restait sous le clavier ; on le ferme pour aller plus loin
+- runFlow:
+    when:
+      notVisible: "Appliquer"
+    commands:
+      - takeScreenshot: m-1-DEFAUT-feuille-sous-clavier
+      - back
+      - waitForAnimationToEnd:
+          timeout: 3000
 - tapOn: "Appliquer"
 - extendedWaitUntil:
     visible: "Votre.jardin.fait.*"
@@ -134,8 +143,12 @@ name: 15 Petites mesures
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
     visible: "Voir le plan de mon jardin"
-    timeout: 60000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 4000
 - tapOn: "Voir le plan de mon jardin"

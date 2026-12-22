@@ -57,9 +57,12 @@ name: 13 Jardin allégé
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
-    timeout: 60000
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
 - runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
 # La météo, en haut de la scène
 - runScript:
     file: js/doigt.js
@@ -76,8 +79,12 @@ name: 13 Jardin allégé
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
     visible: "Voir le plan de mon jardin"
-    timeout: 60000
+    timeout: 30000
 # L'offre Plus, ouverte puis fermée
 - tapOn:
     text: "\\d+ jours d.essai de Plus offerts"

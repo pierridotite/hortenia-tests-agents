@@ -29,9 +29,12 @@ name: 18 Tablette
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
-    timeout: 60000
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
 - runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
 - tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000
@@ -52,9 +55,12 @@ name: 18 Tablette
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
-    timeout: 60000
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
 - runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
 - tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000

@@ -56,9 +56,12 @@ name: 17 Liste, 3D vide et compte
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
-    timeout: 60000
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
 - runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
 # Toute sa liste d'un coup, sans fermer le clavier
 - tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
 - waitForAnimationToEnd:
@@ -91,9 +94,12 @@ name: 17 Liste, 3D vide et compte
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
-    timeout: 60000
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
 - runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
 # Le compte (adresse du simulateur d'Amazon : aucun courriel, compte marqué « de test »)
 - tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
 - runFlow: sous/reglages.yaml

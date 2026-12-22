@@ -179,7 +179,7 @@ def zone_plan():
     l = noeuds()
     haut = max([n["y"] + n["h"] for n in l if re.search(r"(Contour|3D|Taille)$", n["label"])] or [170])
     bas = min([n["y"] for n in l if re.search(r"^Plantes$|^Ajouter une plante", n["label"]) and n["y"] > haut + 100] or [560])
-    return haut + 34, bas - 30  # sous le bouton « Annuler », qui paraît au premier geste
+    return haut + 34, bas - 75  # sans la ligne qui nomme l'élément choisi ; sous « Annuler », qui paraît au premier geste
 
 
 def ecart(a, b, zone=None):

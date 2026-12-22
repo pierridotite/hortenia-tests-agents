@@ -126,8 +126,12 @@ name: 12 Tracé et plan
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
     visible: "Voir le plan de mon jardin"
-    timeout: 60000
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 4000
 - tapOn: "Voir le plan de mon jardin"
