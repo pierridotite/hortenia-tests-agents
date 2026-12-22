@@ -43,6 +43,18 @@ on:
         description: "Android : densité de l'écran de 1080 de large (480 = 360 points, 420 = 411)"
         required: false
         default: "480"
+      api:
+        description: "Android : version du système (33 à 36)"
+        required: false
+        default: "35"
+      gpu:
+        description: "Android : dessin de l'émulateur (swiftshader_indirect, swangle_indirect, lavapipe…)"
+        required: false
+        default: "swiftshader_indirect"
+      rendu:
+        description: "Android : moteur de dessin des vues (skiagl ou skiavk) ; vide = celui du système"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -108,12 +120,13 @@ jobs:
           MAESTRO_FLOWS: ${{ inputs.parcours }}
           LIEU_CHOISI: ${{ inputs.lieu }}
           DENSITE: ${{ inputs.densite }}
+          RENDU: ${{ inputs.rendu }}
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
           TESTS_JETON: ${{ secrets.TESTS_JETON }}
           TESTS_SITE_MDP: ${{ secrets.TESTS_SITE_MDP }}
           MAESTRO_CLI_NO_ANALYTICS: "1"
         with:
-          api-level: 35
+          api-level: ${{ inputs.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -121,7 +134,7 @@ jobs:
           ram-size: 6144M
           heap-size: 576M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
+          emulator-options: -no-window -gpu ${{ inputs.gpu }} -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
           script: bash outils/lancer_maestro.sh
       - name: Chiffrer les résultats
         if: always()

@@ -34,6 +34,8 @@ if [ "$PLATEFORME" = android ]; then
   adb shell "settings put secure show_ime_with_hard_keyboard 1; settings put secure stylus_handwriting_enabled 0; settings put global hide_error_dialogs 1; settings put system screen_off_timeout 1800000; settings put global heads_up_notifications_enabled 0"
   timeout 60 adb root >/dev/null 2>&1; sleep 3; timeout 60 adb wait-for-device
   [ -n "${POSITION:-}" ] && adb emu geo fix "${POSITION#*,}" "${POSITION%,*}" >/dev/null 2>&1
+  # moteur de dessin des vues : lu au démarrage de chaque appli
+  [ -n "${RENDU:-}" ] && timeout 20 adb shell setprop debug.hwui.renderer "$RENDU"
   timeout 300 adb install -r app.apk >/dev/null || { echo "installation impossible"; exit 1; }
   adb logcat -c
   python3 outils/android/doigt.py 8765 > resultats/doigt.log 2>&1 &
@@ -64,10 +66,12 @@ maestro "${APPAREIL_OPT[@]}" test "${FLOWS[@]}" \
 CODE=$?
 find . -name '*.mp4' -not -path './resultats/*' -exec mv {} resultats/ \; 2>/dev/null
 [ "$PLATEFORME" = android ] && {
-  adb logcat -d -s ReactNativeJS AndroidRuntime > resultats/logcat.txt 2>/dev/null
+  # tout est borné : quand l'émulateur meurt, adb attend sans fin
+  timeout 20 adb shell true 2>/dev/null || echo "ÉMULATEUR PERDU : le parcours ne juge pas l'appli"
+  timeout 60 adb logcat -d -s ReactNativeJS AndroidRuntime > resultats/logcat.txt 2>/dev/null
   timeout 60 adb logcat -b crash -d > resultats/plantage.log 2>/dev/null
   timeout 30 adb exec-out screencap -p > resultats/fin.png 2>/dev/null
-  { adb shell "wm size; wm density; getprop ro.build.version.release"; adb shell getevent -pl; } > resultats/telephone.txt 2>/dev/null
+  { timeout 20 adb shell "wm size; wm density; getprop ro.build.version.release; getprop debug.hwui.renderer"; timeout 20 adb shell getevent -pl; } > resultats/telephone.txt 2>/dev/null
   grep -q com.hortenia.app resultats/plantage.log && echo "PLANTAGE relevé"
 }
 python3 - <<'PY' | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
