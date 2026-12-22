@@ -63,6 +63,9 @@ name: 30 Un champ après l'autre
     timeout: 3000
 - takeScreenshot: x-1-2-fiches-corrige
 - assertVisible: "basil"
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
     text: "(.*[,.] )?(Jardin)([,.] .*)?"
 - extendedWaitUntil:
@@ -204,6 +207,9 @@ name: 30 Un champ après l'autre
     timeout: 3000
 - takeScreenshot: x-2-2-fiches-corrige
 - assertVisible: "basil"
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
     text: "(.*[,.] )?(Jardin)([,.] .*)?"
 - extendedWaitUntil:
