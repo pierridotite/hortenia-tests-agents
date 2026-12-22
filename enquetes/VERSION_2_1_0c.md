@@ -9,7 +9,8 @@ On cherche avant tout un plantage, un écran blanc ou figé, un bouton qui ne fa
 Si le même geste est refusé trois fois par ton outil, dis-le comme une panne d'outil, pas comme un défaut de l'appli, et passe à la suite.
 
 ## Codes, dans cet ordre
-- AC1 Accueil : « Je débute », puis DEUX lieux : « Jardin, potager » et « Balcon ». À « Où est votre jardin ? », tape ta ville : le clavier doit rester
+- AC1 Accueil : « Je débute », puis DEUX lieux : « Jardin, potager » et « Balcon ». À « Où est votre jardin ? », touche d'abord « Position approximative » et réponds « Ne pas autoriser »,
+  puis touche le champ et tape ta ville (sans relancer l'appli) : le clavier doit rester
   ouvert à chaque lettre, et au moins une ville proposée doit se voir au-dessus du clavier. Choisis-la, « Oui, il est ici », puis « Plus tard » au contour.
   Aux plantes, tape « tomate » : même contrôle du clavier. Ajoute 3 plantes et finis l'accueil. Une capture par écran.
 - JA1 Jardin dessiné : capture au repos. Rien sous l'heure, l'encoche ni la barre du bas, rien d'écrasé ou de coupé.
