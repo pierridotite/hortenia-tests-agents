@@ -1,0 +1,194 @@
+# iPhone, 2.1.0 (151) : un champ où iOS propose un mot de passe se peint en jaune ; il ne doit plus servir, jaune,
+# à la page Calculer. À lancer avec trousseau=oui. Trois essais : le défaut du 150 se voyait une fois sur trois.
+appId: com.hortenia.app
+name: 27 Champ jaune du trousseau
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- tapOn:
+    text: "(.*[,.] )?(Avec un e-mail)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Jeanne"
+- inputText: "Maestro"
+- tapOn:
+    text: "vous@exemple.fr"
+- inputText: ${EMAIL}
+- tapOn:
+    text: "6 caractères minimum"
+- inputText: "abcdefgh"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: j-1-compte
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn:
+    text: "(.*[,.] )?(Calculer)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Surface.cultivée.*"
+    commands:
+      - tapOn:
+          text: ".*Surface.*"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: j-1-calculer
+- tapOn:
+    text: "Surface.cultivée.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: j-1-calculer-touche
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- tapOn:
+    text: "(.*[,.] )?(Avec un e-mail)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Jeanne"
+- inputText: "Maestro"
+- tapOn:
+    text: "vous@exemple.fr"
+- inputText: ${EMAIL}
+- tapOn:
+    text: "6 caractères minimum"
+- inputText: "abcdefgh"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: j-2-compte
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn:
+    text: "(.*[,.] )?(Calculer)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Surface.cultivée.*"
+    commands:
+      - tapOn:
+          text: ".*Surface.*"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: j-2-calculer
+- tapOn:
+    text: "Surface.cultivée.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: j-2-calculer-touche
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- tapOn:
+    text: "(.*[,.] )?(Avec un e-mail)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Jeanne"
+- inputText: "Maestro"
+- tapOn:
+    text: "vous@exemple.fr"
+- inputText: ${EMAIL}
+- tapOn:
+    text: "6 caractères minimum"
+- inputText: "abcdefgh"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: j-3-compte
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn:
+    text: "(.*[,.] )?(Calculer)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Surface.cultivée.*"
+    commands:
+      - tapOn:
+          text: ".*Surface.*"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: j-3-calculer
+- tapOn:
+    text: "Surface.cultivée.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: j-3-calculer-touche
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
