@@ -1,0 +1,99 @@
+# 2.1.0 (149) : le chemin d'Apprendre en jardin, « Ajouter des plantes » allégée, l'offre Plus, les réglages des notifications. Lecture seule.
+appId: com.hortenia.app
+name: 21 Nouveaux écrans du 149
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: n-1-jardin
+- tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: n-2-apprendre
+- swipe:
+    start: 50%, 55%
+    end: 50%, 25%
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: n-2-apprendre-suite
+- swipe:
+    start: 50%, 60%
+    end: 50%, 20%
+    duration: 400
+- swipe:
+    start: 50%, 60%
+    end: 50%, 20%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: n-2-apprendre-loin
+- tapOn: "(.*[,.] )?(Vera)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: n-3-vera
+- tapOn: "(.*[,.] )?(Jardin)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn: "(.*[,.] )?((Mon.)?[Cc]arnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn: "Ajouter.une.plante"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: n-4-ajouter
+- swipe:
+    start: 50%, 60%
+    end: 50%, 30%
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: n-4-ajouter-suite
+- tapOn: "Fermer|Retour"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- tapOn: "(.*[,.] )?(Vernelia.Plus)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: n-5-abonnement
+- tapOn:
+    text: "Essayer.*|Voir.*Plus.*|Passer.*Plus.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: n-5-offre
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Rappels.et.notifications|Notifications)([,.] .*)?"
+    direction: DOWN
+- tapOn: "(.*[,.] )?(Rappels.et.notifications|Notifications)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: n-6-notifications
+- tapOn:
+    text: "Choisir.plus.en.détail"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: n-6-notifications-detail

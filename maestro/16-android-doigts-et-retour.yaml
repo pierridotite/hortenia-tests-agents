@@ -234,6 +234,34 @@ name: 16 Android, doigts et retour
     commands:
       - takeScreenshot: r-9-DEFAUT-contour-retour-saute-le-plan
       - tapOn: "Voir le plan de mon jardin"
+# 149 : un contour changé, puis retour : « Garder ce contour ? »
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- tapOn: ".*Contour"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tirer?label=^Coin du jardin&i=2&dx=-25&dy=-25&nom=r-9-coin"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-9-coin-tire
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-9-garder
+- tapOn:
+    text: "Garder"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: r-9-contour-garde
 - extendedWaitUntil:
     visible: "Autres actions"
     timeout: 20000

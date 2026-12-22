@@ -39,6 +39,10 @@ on:
         description: "coupees : le service d'adresses (nominatim) ne répond jamais"
         required: false
         default: ""
+      animations:
+        description: "Android, oui : animations du système gardées, comme un vrai téléphone (plus lent)"
+        required: false
+        default: ""
       densite:
         description: "Android : densité de l'écran de 1080 de large (480 = 360 points, 420 = 411)"
         required: false
@@ -133,7 +137,7 @@ jobs:
           cores: 4
           ram-size: 6144M
           heap-size: 576M
-          disable-animations: true
+          disable-animations: ${{ inputs.animations != 'oui' }}
           emulator-options: -no-window -gpu ${{ inputs.gpu }} -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
           script: bash outils/lancer_maestro.sh
       - name: Chiffrer les résultats
