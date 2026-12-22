@@ -72,6 +72,13 @@ name: 12 Tracé et plan
     optional: true
 # Le contour, repris depuis le plan
 - tapOn: ".*Contour"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Autres actions"
+    commands:
+      - tapOn: ".*Contour"
 - extendedWaitUntil:
     visible: "Votre.jardin.fait.*"
     timeout: 20000
@@ -85,6 +92,12 @@ name: 12 Tracé et plan
       EXIGE: "non"
 - takeScreenshot: plan-6-coin
 - tapOn: "C.est.bon"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: plan-6-valide
+- tapOn:
+    text: "(Garder|Enregistrer)"
+    optional: true
 - extendedWaitUntil:
     visible: "Autres actions"
     timeout: 20000

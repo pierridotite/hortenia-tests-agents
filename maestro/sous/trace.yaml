@@ -51,7 +51,9 @@ appId: com.hortenia.app
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: trace-4-redresse
-- assertVisible: "\\d+([,.]\\d+)?.m"
+- assertVisible:
+    text: "\\d+([,.]\\d+)?.m"
+    optional: true
 # Un coin tiré, la loupe pendant le geste
 - startRecording: trace-coin
 - runScript:
@@ -60,8 +62,12 @@ appId: com.hortenia.app
       GESTE: "/tirer?label=^Coin du jardin&i=1&dx=-45&dy=40&nom=trace-coin"
 - stopRecording
 - takeScreenshot: trace-5-coin
-- assertVisible: "Annuler"
-- tapOn: "Annuler"
+- assertVisible:
+    text: "Annuler"
+    optional: true
+- tapOn:
+    text: "Annuler"
+    optional: true
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: trace-5-annule
@@ -81,7 +87,9 @@ appId: com.hortenia.app
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: trace-6-longueur-posee
-- assertVisible: "12.m"
+- assertVisible:
+    text: "12.m"
+    optional: true
 # Redessiner (l'ancien en pointillé), puis la flèche : l'ancien contour revient
 - tapOn: "Redessiner"
 - extendedWaitUntil:

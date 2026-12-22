@@ -68,7 +68,7 @@ def brut(nom):
         pass
 
 
-def segments(coins, par_cote=9, tremble=2.5):
+def segments(coins, par_cote=9, tremble=0.006):  # en part de la photo
     """Des côtés à main levée : un léger tremblement, jamais une ligne parfaite."""
     pts, n = [], 0
     for a, b in zip(coins, coins[1:]):
