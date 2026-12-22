@@ -191,39 +191,8 @@ name: 29 Menus et voiles
 - extendedWaitUntil:
     visible: "Voir le plan de mon jardin"
     timeout: 30000
-- runFlow: sous/compte.yaml
-- tapOn:
-    text: "(.*[,.] )?(Profil)([,.] .*)?"
-- waitForAnimationToEnd:
-    timeout: 4000
-- tapOn:
-    text: "Modifier.mon.profil"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: v-9-profil
-- tapOn:
-    text: "Maestro"
-    index: 0
-- inputText: " essai"
-- takeScreenshot: v-9-modifie
-- tapOn:
-    text: "Annuler|Fermer|Retour"
-    index: 0
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: v-9-ignorer
-- tapOn:
-    text: "Continuer.à.modifier"
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: v-9-reste
-- tapOn:
-    text: "Annuler|Fermer|Retour"
-    index: 0
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    text: "Ignorer"
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: v-9-quitte
+- runFlow:
+    file: sous/compte.yaml
+    env:
+      SUITE: "29"
+- runFlow: sous/profil-ignorer.yaml
