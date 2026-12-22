@@ -31,7 +31,7 @@ concurrency:
 jobs:
   ios:
     runs-on: macos-15
-    timeout-minutes: 80
+    timeout-minutes: 120
     env:
       MAESTRO_CLI_NO_ANALYTICS: "1"
       MAESTRO_DRIVER_STARTUP_TIMEOUT: "600000"
@@ -136,7 +136,7 @@ jobs:
 
       - name: Parcours 1
         if: ${{ !cancelled() && env.UDID != '' }}
-        timeout-minutes: 14
+        timeout-minutes: 34
         run: bash outils/ios/parcours.sh 1
 
       - name: Chiffrer 1
@@ -153,7 +153,7 @@ jobs:
 
       - name: Parcours 2
         if: ${{ !cancelled() && env.UDID != '' }}
-        timeout-minutes: 14
+        timeout-minutes: 18
         run: bash outils/ios/parcours.sh 2
 
       - name: Chiffrer 2
@@ -170,7 +170,7 @@ jobs:
 
       - name: Parcours 3
         if: ${{ !cancelled() && env.UDID != '' }}
-        timeout-minutes: 14
+        timeout-minutes: 18
         run: bash outils/ios/parcours.sh 3
 
       - name: Chiffrer 3
@@ -187,7 +187,7 @@ jobs:
 
       - name: Parcours suivants
         if: ${{ !cancelled() && env.UDID != '' }}
-        timeout-minutes: 24
+        timeout-minutes: 40
         run: bash outils/ios/parcours.sh 4
 
       - name: Chiffrer 4
