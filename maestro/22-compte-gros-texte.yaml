@@ -1,0 +1,164 @@
+# 2.1.0 (150), PR #194 : iPhone SE, avec et sans très gros texte (`texte: accessibility-medium`), le vrai
+# clavier à l'écran. Compte, connexion, mot de passe oublié (aucun envoi), « Suivant » d'un champ à l'autre,
+# choix des plantes, fin de l'accueil (captures de sous/arrivee), page « Modifier ».
+appId: com.hortenia.app
+name: 22 Compte et gros texte
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "oui"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-1-jardin
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- scrollUntilVisible:
+    element:
+      text: "J.ai.déjà.un.compte"
+    direction: DOWN
+    timeout: 15000
+- takeScreenshot: g-2-profil
+# La connexion, regardée seulement
+- tapOn:
+    text: "J.ai.déjà.un.compte"
+- extendedWaitUntil:
+    visible: "Bon.retour"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-3-connexion
+- tapOn:
+    text: "vous@exemple.fr"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-3-connexion-clavier
+- inputText: "essai@simulator.amazonses.com"
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-3-connexion-suivant
+- inputText: "abcdef"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-3-connexion-remplie
+- hideKeyboard:
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "Mot.de.passe.oublié.*"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    text: "Mot.de.passe.oublié.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-4-oubli
+- tapOn:
+    text: "vous@exemple.fr|essai@simulator.amazonses.com"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-4-oubli-clavier
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+# Le compte, sans jamais fermer le clavier : « Suivant » mène au champ d'après
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Avec un e-mail)([,.] .*)?"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "(.*[,.] )?(Avec un e-mail)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Sauvegarder.votre.jardin|Créer.votre.compte)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-5-compte
+- tapOn:
+    text: "Jeanne"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-5-compte-clavier
+- inputText: "Maestro"
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-6-suivant-adresse
+- inputText: ${EMAIL}
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-6-adresse-remplie
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-6-suivant-mot-de-passe
+- inputText: ${MOT_DE_PASSE}
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-7-tout-rempli
+- tapOn: "(.*[,.] )?(Créer mon compte)([,.] .*)?"
+- extendedWaitUntil:
+    notVisible: "(.*[,.] )?(Sauvegarder.votre.jardin|Créer.votre.compte)([,.] .*)?"
+    timeout: 30000
+- runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-8-compte-cree
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- takeScreenshot: g-9-jardin
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: g-9-carnet
+- tapOn:
+    text: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: g-10-planning
+- scrollUntilVisible:
+    element:
+      text: "(Planter|Semer|Tailler|Pailler|Protéger|Diviser|Récolter) .*, .*"
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
+- tapOn:
+    text: "(Planter|Semer|Tailler|Pailler|Protéger|Diviser|Récolter) .*, .*"
+    index: 0
+- scrollUntilVisible:
+    element:
+      text: "Modifier"
+    direction: DOWN
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-10-fiche
+- tapOn:
+    text: "Modifier"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-11-modifier

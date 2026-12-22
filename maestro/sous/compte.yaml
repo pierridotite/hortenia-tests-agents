@@ -1,0 +1,28 @@
+# Un compte de test, du Jardin à la page du compte (adresse du simulateur d'Amazon : aucun courriel)
+appId: com.hortenia.app
+---
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: reglages.yaml
+- tapOn: "(.*[,.] )?(Avec un e-mail)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Sauvegarder.votre.jardin|Créer.votre.compte)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Jeanne"
+- inputText: "Maestro"
+- pressKey: Enter
+- inputText: ${EMAIL}
+- pressKey: Enter
+- inputText: ${MOT_DE_PASSE}
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: compte-rempli
+- tapOn: "(.*[,.] )?(Créer mon compte)([,.] .*)?"
+- extendedWaitUntil:
+    notVisible: "(.*[,.] )?(Sauvegarder.votre.jardin|Créer.votre.compte)([,.] .*)?"
+    timeout: 30000
+- runFlow: fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 5000
