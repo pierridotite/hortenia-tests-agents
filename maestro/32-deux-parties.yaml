@@ -5,7 +5,7 @@ name: 32 Deux parties
 - runFlow:
     file: sous/arrivee.yaml
     env:
-      CONTOUR: "doigt"
+      CONTOUR: "non"
       LIEU: "oui"
       RECHERCHE: "non"
       AUTRE: "non"
@@ -13,6 +13,28 @@ name: 32 Deux parties
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Je.connais.ses.mesures"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn: "Je.connais.ses.mesures"
+- extendedWaitUntil:
+    visible: "Ses.mesures"
+    timeout: 10000
+- inputText: "12"
+- tapOn:
+    text: "Longueur"
+    index: 1
+    optional: true
+- inputText: "9"
+- tapOn: "Appliquer"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn: "C.est.bon"
 - extendedWaitUntil:
     visible: "Autres actions"
     timeout: 20000
