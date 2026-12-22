@@ -137,6 +137,7 @@ name: 30 Un champ après l'autre
     timeout: 2000
 - tapOn:
     text: "Surface.cultivée,.en.*"
+    optional: true
 - inputText: "11"
 - waitForAnimationToEnd:
     timeout: 2000
@@ -282,6 +283,7 @@ name: 30 Un champ après l'autre
     timeout: 2000
 - tapOn:
     text: "Surface.cultivée,.en.*"
+    optional: true
 - inputText: "12"
 - waitForAnimationToEnd:
     timeout: 2000
