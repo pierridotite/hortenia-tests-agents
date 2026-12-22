@@ -93,8 +93,10 @@ name: 12 Tracé et plan
       true: ${!output.doigt.ok && output.doigt.de}
     commands:
       - swipe:
-          start: ${output.doigt.de}
-          end: ${output.doigt.vers}
+          from:
+            text: "Coin du jardin.*"
+            index: 2
+          direction: RIGHT
           duration: 2500
 - takeScreenshot: plan-6-coin
 - tapOn: "C.est.bon"
