@@ -179,7 +179,7 @@ def zone_plan():
     l = noeuds()
     haut = max([n["y"] + n["h"] for n in l if re.search(r"(Contour|3D|Taille)$", n["label"])] or [170])
     bas = min([n["y"] for n in l if re.search(r"^Plantes$|^Ajouter une plante", n["label"]) and n["y"] > haut + 100] or [560])
-    return haut + 4, bas - 30
+    return haut + 34, bas - 30  # sous le bouton « Annuler », qui paraît au premier geste
 
 
 def ecart(a, b, zone=None):
@@ -194,13 +194,20 @@ def ecart(a, b, zone=None):
 
 
 def centre(d, k, haut):
+    """L'endroit où ce qui a changé est le plus dense : ce qu'on vient de poser,
+    pas le milieu de tous les pixels qui ont bougé (il tombait à 100 points du bac)."""
     import numpy as np
-    m = np.asarray(d) > 0
-    if m.sum() < 60:
+    from PIL import ImageFilter
+    M = np.asarray(d) > 0
+    if M.sum() < 60:
         return None
-    ys, xs = np.nonzero(m)
-    x0, x1, y0, y1 = np.percentile(xs, 2), np.percentile(xs, 98), np.percentile(ys, 2), np.percentile(ys, 98)
-    return {"x": float((x0 + x1) / 2 / k), "y": float((y0 + y1) / 2 / k + haut), "l": float((x1 - x0) / k), "h": float((y1 - y0) / k)}
+    r = int(9 * k)
+    f = np.asarray(d.filter(ImageFilter.BoxBlur(r))).astype(int)
+    y, x = np.unravel_index(f.argmax(), f.shape)
+    y0, x0 = max(0, y - 2 * r), max(0, x - 2 * r)
+    ys, xs = np.nonzero(M[y0:y + 2 * r, x0:x + 2 * r])
+    return {"x": float((x0 + xs.mean()) / k), "y": float((y0 + ys.mean()) / k + haut),
+            "l": float((xs.max() - xs.min()) / k), "h": float((ys.max() - ys.min()) / k)}
 
 
 def poser(q):
