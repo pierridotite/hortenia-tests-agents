@@ -2,6 +2,7 @@
 # (compte invité) : niveau, Jardin, ville, tracé de 4 coins, plantes de
 # saison, « Votre jardin est prêt », paywall fermé sans rien acheter.
 # Accueil de la 2.0.0 (Vernelia) depuis le 13/12 ; contour à coins glissés depuis la 2.1.0 (22/12).
+# CONTOUR : doigt (tour dessiné au doigt, 2.1.0 build 146, iPhone seulement).
 # L'appelant donne CONTOUR : oui (contour réglé par ses mesures) ou non (« Plus tard »), et
 # LIEU : oui (ville cherchée) ou non (« Je le ferai plus tard »), et
 # RECHERCHE : oui (« tomate » tapée au clavier) ou non (plantes de saison proposées).
@@ -15,22 +16,36 @@ env:
     permissions:
       all: deny
 - runFlow: fenetres.yaml
-# 2.0.0 (Vernelia) : écran de Vera, « Commencer », puis le niveau (1/5) et les lieux (2/5)
+# 2.1.0 (146) : le premier écran pose la question du niveau, une touche répond.
+# Avant : « Commencer », puis le niveau et « Continuer ».
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Commencer|Créer mon jardin)([,.] .*)?"
+    visible: "(.*[,.] )?(Commencer|Je débute)([,.] .*)?"
     timeout: 60000
 - runFlow: fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 4000
 - takeScreenshot: jardin-0-accueil
-- tapOn: "(.*[,.] )?(Commencer|Créer mon jardin)([,.] .*)?"
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Commencer)([,.] .*)?"
+      notVisible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    commands:
+      - tapOn: "(.*[,.] )?(Commencer)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Je débute)([,.] .*)?"
     timeout: 20000
-- takeScreenshot: jardin-0-niveau
 - tapOn: "(.*[,.] )?(Je débute)([,.] .*)?"
-- tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "Je débute.*"
+    commands:
+      - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Jardin)([,.] .*)?"
     timeout: 15000
+- takeScreenshot: jardin-0-coins
 - tapOn: "(.*[,.] )?(Jardin)([,.] .*)?"
 # DEUX: "oui" : un balcon en plus, pour glisser d'un espace à l'autre
 - runFlow:
@@ -68,6 +83,23 @@ env:
       - extendedWaitUntil:
           visible: "(.*[,.] )?(Votre jardin est ici.\\?)([,.] .*)?"
           timeout: 20000
+      # 146 : la photo se place, puis on en fait le tour du doigt (CONTOUR: doigt) ou « Plus tard »
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - runFlow:
+          when:
+            visible: "Dessiner mon jardin|S.approcher"
+          commands:
+            - takeScreenshot: jardin-1-viser
+            - runFlow:
+                when:
+                  true: ${CONTOUR != 'doigt'}
+                commands:
+                  - tapOn: "Plus tard"
+            - runFlow:
+                when:
+                  true: ${CONTOUR == 'doigt'}
+                file: trace.yaml
       # 2.1.0 : « Oui, il est ici » pose un contour, réglé par ses mesures ou laissé pour plus tard
       - takeScreenshot: jardin-1-lieu
       - runFlow:

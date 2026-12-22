@@ -1,0 +1,137 @@
+# 2.1.0 (146) : le jardin tracé du doigt à l'accueil, puis la page « Plan » : Plan, 3D, Contour,
+# une plante posée, tirée, annulée ; tout est gardé en quittant et après une relance.
+appId: com.hortenia.app
+name: 12 Tracé et plan
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "doigt"
+      LIEU: "oui"
+      RECHERCHE: "oui"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: plan-1-jardin
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: ".*Contour"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: plan-2-ouvert
+- tapOn: "(.*[,.] )?(3D)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: plan-3-3d
+- tapOn:
+    text: "(.*[,.] )?(Plan)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+# Une plante posée puis tirée
+- startRecording: plan-plante
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/poser?label=^Ajouter\\s:&nom=plan-pose"
+      EXIGE: "non"
+- takeScreenshot: plan-4-pose
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/glisser?dx=-50&dy=45&nom=plan-glisse"
+      EXIGE: "non"
+- stopRecording
+- takeScreenshot: plan-4-glisse
+- tapOn:
+    text: "Annuler le dernier changement"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: plan-4-annule
+# Un bac, tiré aussi : c'est lui qu'on doit retrouver
+- tapOn: "Bacs et pots"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=plan-bac"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/glisser?dx=-45&dy=-40&nom=plan-bac-glisse"
+      EXIGE: "non"
+- takeScreenshot: plan-5-bac
+- tapOn: "Autres actions"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: plan-5-menu
+- tapOn:
+    text: "Fermer"
+    optional: true
+# Le contour, repris depuis le plan
+- tapOn: ".*Contour"
+- extendedWaitUntil:
+    visible: "Votre jardin fait.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: plan-6-contour
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tirer?label=^Coin du jardin&i=2&dx=25&dy=30&nom=plan-coin"
+      EXIGE: "non"
+- takeScreenshot: plan-6-coin
+- tapOn: "C.est bon"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=plan-7-avant-de-quitter"
+- takeScreenshot: plan-7-avant-de-quitter
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: plan-7-jardin
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: plan-8-rouvert
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/memes?a=plan-7-avant-de-quitter&b=plan-8-rouvert"
+      EXIGE: "non"
+# Quitter l'appli sans quitter la page, puis relancer
+- stopApp
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: plan-9-relance
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/memes?a=plan-7-avant-de-quitter&b=plan-9-relance"
+      EXIGE: "non"

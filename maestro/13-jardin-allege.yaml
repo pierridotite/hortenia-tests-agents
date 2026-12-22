@@ -1,0 +1,117 @@
+# 2.1.0 (146) : le Jardin allégé, un jardin jamais tracé (« Plan » ouvre sa photo), le menu du
+# jardin, l'offre Plus (fermée, aucun achat), les cinq onglets pour les icônes, une relance.
+appId: com.hortenia.app
+name: 13 Jardin allégé
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "oui"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: allege-1-jardin
+- swipe:
+    start: 50%,75%
+    end: 50%,30%
+    duration: 400
+- takeScreenshot: allege-1-bas
+- swipe:
+    start: 50%,30%
+    end: 50%,80%
+    duration: 400
+# Jamais tracé : la photo d'abord, « Plus tard » mène au plan
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Dessinez votre jardin|Dessiner mon jardin|S.approcher"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: allege-2-photo-a-dessiner
+- tapOn: "Plus tard"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: allege-3-plan-sans-trace
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+# Le menu du jardin
+- tapOn: "Mon jardin(,.*)?"
+- extendedWaitUntil:
+    visible: "Partager mon jardin"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: allege-4-menu
+- tapOn: "Partager mon jardin"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: allege-5-partage
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+# La météo, en haut de la scène
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=allege-6-textes"
+      EXIGE: "non"
+- tapOn:
+    text: ".*(degrés|°).*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: allege-6-meteo
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+# L'offre Plus, ouverte puis fermée
+- tapOn:
+    text: "\\d+ jours d.essai de Plus offerts"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: allege-7-plus
+- tapOn:
+    text: "(.*[,.] )?(Fermer)([,.] .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: allege-7-plus-ferme
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    timeout: 60000
+- tapOn: "(.*[,.] )?(Vera)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: allege-8-vera
+- tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: allege-8-apprendre
+- tapOn: "(.*[,.] )?(Communauté)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: allege-8-communaute
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: allege-8-profil
+- swipe:
+    direction: UP
+- takeScreenshot: allege-8-profil-bas

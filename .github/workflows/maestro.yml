@@ -139,6 +139,7 @@ jobs:
           python3 -m pip install -q --break-system-packages -r requirements.txt requests
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          brew install -q cameroncooke/axe/axe && axe --version
       - name: Build simulateur du banc
         id: build
         env:

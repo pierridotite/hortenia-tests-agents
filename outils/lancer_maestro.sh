@@ -41,6 +41,9 @@ else
   xcrun simctl install "$UDID" "$APPDIR" || { echo "installation impossible"; exit 1; }
   [ -n "${POSITION:-}" ] && xcrun simctl location "$UDID" set "$POSITION" 2>/dev/null
   APPAREIL_OPT=(--device "$UDID")
+  # Les gestes que Maestro ne sait pas faire (tour dessiné au doigt) : outils/ios/doigt.py
+  UDID="$UDID" python3 outils/ios/doigt.py 8765 > resultats/doigt.log 2>&1 &
+  DOIGT=$!; trap 'kill $DOIGT 2>/dev/null' EXIT
 fi
 # Plus aucun post de test dans la Communauté (règle de Pierre, 19/11) :
 # le parcours des réactions est rangé dans maestro/archives/.
