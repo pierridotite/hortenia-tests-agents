@@ -84,3 +84,50 @@ du site du 1er au 16 décembre 2026.
 
 La publication programmée, l'intégration de la routine, le relevé Search Console et la
 sonde d'état restent dans le dépôt privé (environ 9 minutes par jour).
+
+## Mise en ligne du site (projet Netlify du site)
+
+Les constructions Netlify de l'équipe sont limitées à 300 minutes par mois (offre gratuite) :
+épuisées le 18 décembre 2026, elles sont en pause jusqu'au 1er janvier, et le site reste en
+ligne sans recevoir les nouveaux commits. Ce workflow construit le site sur les machines
+gratuites de ce dépôt et l'envoie à Netlify avec sa CLI : un envoi construit ailleurs ne compte
+pas dans ces minutes, ni dans les minutes Actions du dépôt privé.
+
+- Workflow « Site - mise en ligne » (`site-mise-en-ligne.yml`, `outils/site_mise_en_ligne.sh`).
+- Secrets : `SITE_REPO_TOKEN` (le même que pour le contrôle des articles) et
+  `NETLIFY_AUTH_TOKEN`, jeton personnel Netlify créé par Pierre (Netlify, User settings,
+  Applications, Personal access tokens). Sans l'un des deux, le workflow s'arrête sans rien
+  faire et sans échec. Le jeton Netlify ouvre tout le compte Netlify : il ne sert qu'ici, ne
+  s'affiche jamais, et se remplace sous le même nom de secret quand il expire.
+- Déroulé : construction du dernier commit de la branche avec les variables du projet Netlify
+  (contexte production), envoi en brouillon (adresse à part, non indexée), vérifications du
+  brouillon (accueil, articles, calendrier, accueils en, de et es, plan du site, liste des
+  articles, page absente en 404 ; aucun article daté dans le futur ; au plus cinq articles de la
+  production absents), puis nouvelle construction et envoi en production, contrôle que le
+  déploiement publié est celui envoyé, et IndexNow pour les articles qui viennent de sortir. Un
+  brouillon en défaut ne touche pas la production. Deux constructions parce que l'extension
+  Next.js de Netlify range le dossier publié pendant la construction : un envoi lancé après coup
+  partirait avec le mauvais dossier.
+- Fonctions, fonctions programmées (`netlify/functions/`) et Netlify Blobs partent avec chaque
+  envoi, comme avec une construction Netlify.
+- Lancer après un changement de main (fusion, passage de la routine) :
+  `gh api -X POST repos/pierridotite/hortenia-tests-agents/actions/workflows/site-mise-en-ligne.yml/dispatches -f ref=main`
+  Rien n'est envoyé quand la production porte déjà le dernier commit de main, ni quand main n'a
+  changé que `docs/` ou `.github/`.
+- Variable d'environnement changée dans Netlify, même commit : ajouter `-f 'inputs[forcer]=true'`.
+- Brouillon seul, sans production : `-f 'inputs[brouillon]=true'`. Brouillon d'une branche du
+  site : `-f 'inputs[ref]=<branche>'` (une autre branche que main ne va jamais en production).
+  L'adresse du brouillon est dans le journal chiffré.
+- En secours, un passage automatique toutes les 30 minutes, souvent en retard (le cron de GitHub
+  part ici avec des heures de décalage). Il ne réessaie pas un commit dont l'envoi a échoué, et
+  une lecture en défaut (jeton expiré) ne le fait pas échouer : lancer à la main pour voir
+  l'erreur.
+- Un passage à la fois. Un passage lancé pendant qu'un autre attend prend sa place : attendre la
+  fin d'un passage avant d'en lancer un autre avec d'autres entrées.
+- Le journal public ne donne que OK ou ÉCHEC, l'étape, des nombres et le commit en 7 signes. Le
+  détail (construction, réponses de la CLI, adresses) est dans l'artefact chiffré
+  `journaux-chiffres-site-mise-en-ligne`, à lire comme celui du contrôle des articles.
+- Quand les constructions Netlify reprendront, chaque commit de main serait construit deux fois
+  (par Netlify et ici). Arrêter les constructions automatiques de Netlify (Build & deploy,
+  Continuous deployment, « Stop builds ») garderait les minutes, mais coupe aussi les aperçus
+  des demandes de fusion : choix à faire par Pierre.

@@ -1,0 +1,90 @@
+# Publication programmée des articles du site sur les machines gratuites de ce
+# dépôt public, à la place de publication.yml du dépôt privé Hortenia-site
+# (minutes Actions privées épuisées depuis le 11/12/2026 ; oui de Pierre du
+# 18/12). Mêmes étapes (outils/site_publication.sh) : les articles échus sont
+# inscrits dans content/publications.log, ce commit est poussé sur main, puis
+# « Site - mise en ligne » est lancé (il annonce lui-même à IndexNow les
+# articles qui sortent).
+#
+# Secret SITE_ECRITURE_TOKEN : jeton limité au dépôt Hortenia-site (« Contents :
+# read and write », rien d'autre). Sans lui, le workflow s'arrête sans rien
+# faire. Rien du dépôt privé n'est affiché : le détail va dans resultats/,
+# chiffré avec cle_publique.pem.
+#
+# Quatre passages par jour (1 h, 4 h, 7 h et 11 h UTC, comme le workflow privé) :
+# le cron de GitHub part souvent avec plusieurs heures de retard ; le premier
+# passage réussi publie, les suivants ne trouvent plus rien à faire. Les
+# articles sont datés à 00:30 UTC.
+name: Site - publication des articles
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+    - cron: '0 4 * * *'
+    - cron: '0 7 * * *'
+    - cron: '0 11 * * *'
+  workflow_dispatch:
+    inputs:
+      a_blanc:
+        description: "Essai à blanc : ne rien pousser, dire seulement combien d'articles partiraient et si le jeton accepte le push"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write   # lancer « Site - mise en ligne » après le push
+
+concurrency:
+  group: site-publication
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Jeton présent ?
+        id: jeton
+        env:
+          JETON: ${{ secrets.SITE_ECRITURE_TOKEN }}
+        run: |
+          if [ -z "$JETON" ]; then
+            echo "Secret SITE_ECRITURE_TOKEN absent : publication non faite." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "ok=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=oui" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.jeton.outputs.ok == 'oui'
+
+      - uses: actions/setup-node@v4
+        if: steps.jeton.outputs.ok == 'oui'
+        with:
+          node-version: 22
+
+      - name: Publication
+        if: steps.jeton.outputs.ok == 'oui'
+        env:
+          SITE_ECRITURE_TOKEN: ${{ secrets.SITE_ECRITURE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          # Réserve d'articles contrôlée au dernier passage du jour seulement
+          RESERVE: ${{ github.event.schedule == '0 11 * * *' && 'oui' || 'non' }}
+          A_BLANC: ${{ inputs.a_blanc && 'oui' || 'non' }}
+        run: bash outils/site_publication.sh
+
+      - name: Chiffrer les journaux
+        if: always() && steps.jeton.outputs.ok == 'oui'
+        run: bash outils/chiffrer.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.jeton.outputs.ok == 'oui'
+        with:
+          name: journaux-chiffres-site-publication
+          path: resultats.chiffres/
+          retention-days: 7
+
+      - name: Nettoyage
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/site-publication" resultats

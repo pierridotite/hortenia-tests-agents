@@ -1,0 +1,58 @@
+# IndexNow (sitemaps) du site sur les machines gratuites de ce dépôt public, à
+# la place de indexnow.yml du dépôt privé Hortenia-site (oui de Pierre du
+# 18/12/2026). Annonce à IndexNow (Bing, Yandex...) les URL des sitemaps :
+# - chaque lundi : les URL dont le lastmod a moins de 8 jours ;
+# - à la main : toutes les URL (laisser « jours » vide) ou une fenêtre au choix.
+# Code du site lu avec SITE_REPO_TOKEN (lecture seule), sortie dans le journal
+# chiffré ; le journal public ne dit que OK ou ÉCHEC.
+name: Site - IndexNow (sitemaps)
+
+on:
+  schedule:
+    - cron: '30 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      jours:
+        description: "Ne soumettre que les URL modifiées depuis N jours (vide = toutes)"
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Soumettre les URL
+        env:
+          SITE_REPO_TOKEN: ${{ secrets.SITE_REPO_TOKEN }}
+          JOURS: ${{ github.event_name == 'schedule' && '8' || inputs.jours }}
+        run: |
+          . outils/site_commun.sh site-indexnow IndexNow
+          [[ -z "$JOURS" || "$JOURS" =~ ^[0-9]{1,4}$ ]] || echec "jours illisible"
+          cloner "${SITE_REPO_TOKEN:-}" main "$RUNNER_TEMP/site-indexnow" 1
+          cd "$RUNNER_TEMP/site-indexnow"
+          if [ -n "$JOURS" ]; then
+            etape "indexnow-sitemap.js --jours $JOURS" node scripts/indexnow-sitemap.js --jours "$JOURS" || echec "envoi à IndexNow"
+          else
+            etape "indexnow-sitemap.js" node scripts/indexnow-sitemap.js || echec "envoi à IndexNow"
+          fi
+          dire "IndexNow : OK"
+      - name: Chiffrer les journaux
+        if: always()
+        run: bash outils/chiffrer.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journaux-chiffres-site-indexnow
+          path: resultats.chiffres/
+          retention-days: 7
+      - name: Nettoyage
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/site-indexnow" resultats
