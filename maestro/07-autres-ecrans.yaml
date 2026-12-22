@@ -22,7 +22,7 @@ name: 07 Autres écrans
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: autres-2-apprendre
-- tapOn: "Commencer : .*"
+- tapOn: "Commencer.*"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: autres-3-lecon-debut

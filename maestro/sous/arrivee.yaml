@@ -152,7 +152,7 @@ env:
       - takeScreenshot: jardin-3-recherche-plante
       - tapOn:
           text: "Tomate.*"
-          below: "\\d+ résultats?"
+          below: "\\d+.résultats?"
       - waitForAnimationToEnd:
           timeout: 3000
       - takeScreenshot: jardin-3-plante-cochee
