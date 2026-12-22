@@ -25,7 +25,7 @@ repere = {}
 def axe(*a, delai=60):
     r = subprocess.run(["axe", *map(str, a), "--udid", UDID], capture_output=True, text=True, timeout=delai)
     if r.returncode:
-        raise RuntimeError(f"axe {a[0]} : {(r.stderr or r.stdout).strip()[:300]}")
+        raise RuntimeError(f"axe {a[0]} : {(r.stderr or r.stdout).strip()[:160]} | {' '.join(map(str, a))[:120]}")
     return r.stdout
 
 
@@ -58,6 +58,14 @@ def trouver(motif, i=0, attendre=12):
         if time.time() > fin:
             raise RuntimeError(f"introuvable : {motif}")
         time.sleep(1)
+
+
+def brut(nom):
+    """L'écran lu par AXe, tel quel, pour comprendre un geste raté."""
+    try:
+        open(f"{SORTIE}/{nom}-ecran.json", "w").write(axe("describe-ui"))
+    except Exception:
+        pass
 
 
 def segments(coins, par_cote=9, tremble=2.5):
@@ -121,8 +129,15 @@ def pendant(pts, duree, nom):
 
 
 def dessin(q):
-    z = trouver("^Photo de votre jardin", attendre=20)
+    trouver("^Photo de votre jardin", attendre=20)
     time.sleep(1.5)
+    brut(q["nom"])
+    # Le cadre donné par AXe pour la photo est parfois vide ou hors de l'écran :
+    # on garde le plus grand, sinon la place relevée par Maestro.
+    ecran = max((n["l"], n["h"]) for n in noeuds())
+    l = [n for n in noeuds() if n["label"].startswith("Photo de votre jardin") and n["x"] >= 0 and n["y"] > 60 and n["h"] > 150]
+    z = max(l, key=lambda n: n["l"] * n["h"]) if l else {"x": 0, "l": ecran[0], "secours": True,
+        **({"y": 172, "h": 365} if ecran[1] < 700 else {"y": 211, "h": 511})}
     pts = [(z["x"] + x * z["l"], z["y"] + y * z["h"]) for x, y in segments(FORMES[q["forme"]])]
     m = pendant(pts, 1 if q["forme"] == "court" else 4, q["nom"])
     return {"moyen": m, "points": len(pts), "zone": z}
@@ -130,7 +145,10 @@ def dessin(q):
 
 def tirer(q):
     n = trouver(q["label"], int(q.get("i", 0)))
+    brut(q["nom"])
     x, y = n["x"] + n["l"] / 2, n["y"] + n["h"] / 2
+    if y < 60 or x < 0:
+        raise RuntimeError(f"cadre hors de l'écran : {n}")
     dx, dy = float(q["dx"]), float(q["dy"])
     pts = [(x + dx * k / 14, y + dy * k / 14) for k in range(15)]
     return {"moyen": pendant(pts, 4, q["nom"]), "depuis": [x, y]}
