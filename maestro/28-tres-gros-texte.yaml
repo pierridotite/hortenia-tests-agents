@@ -35,7 +35,7 @@ name: 28 Très gros texte
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin|Refuser"
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|.*Voir.mes.succ.s.*"
     timeout: 90000
 - runFlow: sous/fenetres.yaml
 - extendedWaitUntil:
@@ -48,7 +48,7 @@ name: 28 Très gros texte
 - takeScreenshot: q-3-retour-jardin
 - runFlow:
     when:
-      visible: "Nouveau.badge.*"
+      visible: "Nouveau.badge.*|.*Voir.mes.succ.s.*"
     commands:
       - tapOn:
           text: "Fermer|Continuer|Super.*|Merci.*"
@@ -113,7 +113,7 @@ name: 28 Très gros texte
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin|Refuser"
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|.*Voir.mes.succ.s.*"
     timeout: 90000
 - runFlow: sous/fenetres.yaml
 - extendedWaitUntil:
@@ -157,7 +157,7 @@ name: 28 Très gros texte
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin|Refuser"
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|.*Voir.mes.succ.s.*"
     timeout: 90000
 - runFlow: sous/fenetres.yaml
 - extendedWaitUntil:
@@ -216,7 +216,7 @@ name: 28 Très gros texte
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin|Refuser"
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|.*Voir.mes.succ.s.*"
     timeout: 90000
 - runFlow: sous/fenetres.yaml
 - extendedWaitUntil:
@@ -231,7 +231,7 @@ name: 28 Très gros texte
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin|Refuser"
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|.*Voir.mes.succ.s.*"
     timeout: 90000
 - runFlow: sous/fenetres.yaml
 - extendedWaitUntil:
