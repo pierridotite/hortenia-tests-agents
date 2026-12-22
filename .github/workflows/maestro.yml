@@ -26,6 +26,14 @@ on:
         description: "iPhone simulé (ex. iPhone SE (3rd generation))"
         required: false
         default: "iPhone 16"
+      machine:
+        description: "iPhone : Mac (macos-15 pour iOS 26, xcode-27 pour iOS 27)"
+        required: false
+        default: "macos-15"
+      version:
+        description: "iPhone : version d'iOS (26, ou 27 avec la machine xcode-27)"
+        required: false
+        default: "26"
       lieu:
         description: "oui : ville cherchée à l'accueil ; non : « Je le ferai plus tard »"
         required: false
@@ -165,13 +173,15 @@ jobs:
 
   ios:
     if: ${{ inputs.build_ios != '' }}
-    runs-on: macos-15
+    runs-on: ${{ inputs.machine }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Xcode 26
+      - name: Xcode
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          XC=$(ls -d /Applications/Xcode_"$VERSION"*.app | sort -V | tail -1)
           sudo xcode-select -s "$XC"
           xcodebuild -version
       - uses: actions/setup-java@v4
@@ -212,13 +222,14 @@ jobs:
       - name: Simulateur en français
         env:
           MODELE: ${{ inputs.appareil }}
+          VERSION: ${{ inputs.version }}
           FUSEAU: ${{ inputs.fuseau }}
           TEXTE: ${{ inputs.texte }}
           TROUSSEAU: ${{ inputs.trousseau }}
         run: |
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           if [ -n "$FUSEAU" ]; then sudo systemsetup -settimezone "$FUSEAU" >/dev/null 2>&1 || sudo ln -sf "/usr/share/zoneinfo/$FUSEAU" /etc/localtime; date; fi
-          python3 outils/ios/simulateur.py "$MODELE" 26 > "$RUNNER_TEMP/sim.env"
+          python3 outils/ios/simulateur.py "$MODELE" "$VERSION" > "$RUNNER_TEMP/sim.env"
           cat "$RUNNER_TEMP/sim.env" | tee -a "$GITHUB_ENV"
           UDID=$(grep '^UDID=' "$RUNNER_TEMP/sim.env" | cut -d= -f2)
           bash outils/ios/apple-muet.sh
