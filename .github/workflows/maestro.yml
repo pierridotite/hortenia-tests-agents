@@ -39,6 +39,10 @@ on:
         description: "coupees : le service d'adresses (nominatim) ne répond jamais"
         required: false
         default: ""
+      texte:
+        description: "Taille du texte : iPhone, nom d'Apple (accessibility-medium, extra-extra-large…) ; Android, échelle (1.3, 2.0) ; vide = normale"
+        required: false
+        default: ""
       animations:
         description: "Android, oui : animations du système gardées, comme un vrai téléphone (plus lent)"
         required: false
@@ -124,6 +128,7 @@ jobs:
           MAESTRO_FLOWS: ${{ inputs.parcours }}
           LIEU_CHOISI: ${{ inputs.lieu }}
           DENSITE: ${{ inputs.densite }}
+          TEXTE: ${{ inputs.texte }}
           RENDU: ${{ inputs.rendu }}
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
           TESTS_JETON: ${{ secrets.TESTS_JETON }}
@@ -204,6 +209,7 @@ jobs:
         env:
           MODELE: ${{ inputs.appareil }}
           FUSEAU: ${{ inputs.fuseau }}
+          TEXTE: ${{ inputs.texte }}
         run: |
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           if [ -n "$FUSEAU" ]; then sudo systemsetup -settimezone "$FUSEAU" >/dev/null 2>&1 || sudo ln -sf "/usr/share/zoneinfo/$FUSEAU" /etc/localtime; date; fi
@@ -219,6 +225,7 @@ jobs:
           for k in KeyboardAutocapitalization KeyboardAutocorrection KeyboardPrediction KeyboardCheckSpelling; do d com.apple.Preferences $k -bool NO; done
           for k in DidShowContinuousPathIntroduction KeyboardDidShowProductivityTutorial DidShowGestureKeyboardIntroduction; do d com.apple.Preferences $k -bool YES; done
           xcrun simctl shutdown "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+          if [ -n "$TEXTE" ]; then xcrun simctl ui "$UDID" content_size "$TEXTE"; xcrun simctl ui "$UDID" content_size; fi
       - name: Parcours
         env:
           PLATEFORME: ios
