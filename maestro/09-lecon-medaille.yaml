@@ -132,3 +132,43 @@ name: 09 Leçon jusqu'à la médaille
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: lecon-8-etape-suivante
+# Deuxième leçon, avec le « Vrai ou faux » lancé du doigt (vrai, à droite)
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-suivant"
+    commands:
+      - repeat:
+          times: 7
+          while:
+            visible:
+              id: "lecteur-suivant"
+          commands:
+            - tapOn:
+                id: "lecteur-suivant"
+            - waitForAnimationToEnd:
+                timeout: 1500
+      - takeScreenshot: lecon-9-vrai-faux
+      - swipe:
+          from:
+            id: "lecteur-carte"
+          direction: RIGHT
+          duration: 350
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: lecon-9-vrai-faux-lance
+      - tapOn:
+          id: "lecteur-continuer"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          id: "lecteur-option-1"
+      - tapOn:
+          id: "lecteur-verifier"
+      - waitForAnimationToEnd:
+          timeout: 2500
+      - tapOn:
+          id: "lecteur-continuer"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: lecon-9-fin
