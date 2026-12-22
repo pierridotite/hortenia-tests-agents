@@ -108,8 +108,9 @@ def tracer(pts, duree):
     return "touch"
 
 
-def pendant(pts, duree, nom):
-    """Le geste, avec des captures avant, pendant et juste après."""
+def pendant(pts, duree, nom, vues=2):
+    """Le geste, avec des captures avant, pendant et juste après. Peu pendant :
+    elles ralentissent l'écran, et AXe lâche dès qu'il a plus d'une seconde de retard."""
     photo(f"{nom}-0-avant")
     erreur, moyen = [], []
 
@@ -121,8 +122,8 @@ def pendant(pts, duree, nom):
     f = threading.Thread(target=jouer)
     f.start()
     n = 0
-    while f.is_alive() and n < 12:
-        time.sleep(1.1)  # trop de captures, et AXe n'arrive plus à lire l'écran
+    while f.is_alive() and n < vues:
+        time.sleep(2.2)
         if f.is_alive():
             n += 1
             photo(f"{nom}-1-pendant-{n}")
@@ -146,8 +147,16 @@ def dessin(q):
     z = max(l, key=lambda n: n["l"] * n["h"]) if l else {"x": 0, "l": ecran[0], "secours": True,
         **({"y": 172, "h": 365} if ecran[1] < 700 else {"y": 211, "h": 511})}
     pts = [(z["x"] + x * z["l"], z["y"] + y * z["h"]) for x, y in segments(FORMES[q["forme"]])]
-    m = pendant(pts, 1 if q["forme"] == "court" else 4, q["nom"])
-    return {"moyen": m, "points": len(pts), "zone": z}
+    refuse = q["forme"] in ("court", "ouvert")
+    for essai in range(5):
+        try:
+            m = pendant(pts, 1 if q["forme"] == "court" else 3, q["nom"], vues=1 if essai < 2 else 0)
+        except RuntimeError as e:  # coupé en route : l'appli refuse un bout de trait, on refait
+            m = str(e)[:120]
+        if any(re.match("Votre.jardin.fait", n["label"]) for n in noeuds()) or (refuse and m == "draw"):
+            return {"moyen": m, "points": len(pts), "essais": essai + 1, "zone": z}
+        time.sleep(3)
+    raise RuntimeError(f"tour raté cinq fois : {m}")
 
 
 def tirer(q):
