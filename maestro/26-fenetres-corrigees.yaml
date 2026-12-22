@@ -1,0 +1,145 @@
+# 2.1.0 (151, PR 202) : la fenêtre de confirmation se pose au-dessus d'une page déjà ouverte. On annule, on
+# confirme (une tâche du compte jetable), on essaie un titre vide, on annule « Supprimer le jardin », puis on
+# coupe et rallume un réglage de notification. Rien n'est publié ni envoyé, aucun jardin n'est supprimé.
+appId: com.hortenia.app
+name: 26 Fenêtres corrigées
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+# 1. « Modifier » puis « Supprimer la tâche »
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "(Planter|Semer) .*, .*"
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
+- takeScreenshot: h-0-planning
+- tapOn:
+    text: "(Planter|Semer) .*, .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Modifier"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Modifier"
+- extendedWaitUntil:
+    visible: ".*Supprimer.la.tâche.*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: ".*Supprimer.la.tâche.*"
+- extendedWaitUntil:
+    visible: ".*sera.retirée.du.planning.*"
+    timeout: 5000
+- takeScreenshot: h-1-fenetre
+- tapOn: "Annuler"
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: "Enregistrer"
+- assertNotVisible: ".*sera.retirée.du.planning.*"
+- takeScreenshot: h-1-annulee
+# 2. Titre vide
+- tapOn:
+    text: "(Planter|Semer) .*"
+    index: 0
+- eraseText: 60
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn: "Enregistrer"
+- extendedWaitUntil:
+    visible: "Donnez.un.titre.*"
+    timeout: 5000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: h-2-titre-vide
+- tapOn: "Compris"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-2-apres
+# La même, confirmée
+- tapOn: ".*Supprimer.la.tâche.*"
+- extendedWaitUntil:
+    visible: ".*sera.retirée.du.planning.*"
+    timeout: 5000
+- tapOn: "Supprimer"
+- extendedWaitUntil:
+    notVisible: "Enregistrer"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: h-3-tache-retiree
+# 3. Le jardin : fenêtre sans page derrière, annulée
+- tapOn:
+    text: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn: "Options.du.jardin"
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 3000
+    optional: true
+- tapOn: ".*Supprimer.le.jardin.*"
+- extendedWaitUntil:
+    visible: "Voulez.vous.vraiment.*"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: h-4-supprimer-jardin
+- tapOn: "Annuler"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-4-annulee
+- tapOn:
+    text: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+# 4. Un réglage de notification coupé le reste
+- runFlow: sous/compte.yaml
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- scrollUntilVisible:
+    element:
+      text: ".*Rappels.et.notifications.*"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn: ".*Rappels.et.notifications.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: h-5-reglages
+- tapOn:
+    text: "Communauté"
+    index: 1
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-5-coupe
+- tapOn:
+    text: "Retour"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: ".*Rappels.et.notifications.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: h-5-revenu
+- tapOn:
+    text: "Communauté"
+    index: 1
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-5-rallume

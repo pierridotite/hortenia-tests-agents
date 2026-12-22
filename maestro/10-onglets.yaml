@@ -1,0 +1,33 @@
+# Démarrage et ouverture de chaque onglet, sans rien écrire ni envoyer.
+appId: com.hortenia.app
+name: 10 Onglets
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: ${LIEU_CHOISI}
+      RECHERCHE: "non"
+- takeScreenshot: onglets-1-jardin
+- tapOn: "(.*[,.] )?(Vera)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: onglets-2-vera
+- tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: onglets-3-apprendre
+- tapOn: "(.*[,.] )?(Communauté)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: onglets-4-communaute
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: onglets-5-profil
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    timeout: 60000
+- takeScreenshot: onglets-6-relance

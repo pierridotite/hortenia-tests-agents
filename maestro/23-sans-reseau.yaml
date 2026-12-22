@@ -1,0 +1,209 @@
+# 2.1.0 (150), PR #193 : sans réseau (mode avion, Android seulement), puis le réseau revient sans toucher l'écran.
+# Planning, carnet, Communauté, Messages, puis les autres onglets. Rien n'est écrit ni publié.
+appId: com.hortenia.app
+name: 23 Sans réseau
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+# Vu une fois avec du réseau
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-0-carnet
+- tapOn:
+    text: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-0-planning
+# Appli rouverte en mode avion : Planning
+- setAirplaneMode: enabled
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-1-jardin-coupe
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: a-2-planning-coupe
+- tapOn:
+    text: "Marquer comme fait.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: a-2-planning-case
+- tapOn:
+    text: "OK"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: "[\\s\\S]*dès.le.retour.du.réseau[\\s\\S]*|Réessayer"
+    timeout: 45000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: a-3-planning-revenu
+# La page du jardin
+- setAirplaneMode: enabled
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: a-4-carnet-coupe
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: "Réessayer|Pas.de.connexion.*"
+    timeout: 45000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-5-carnet-revenu
+# Communauté et Messages
+- setAirplaneMode: enabled
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn: "(.*[,.] )?(Communauté)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: a-6-communaute-coupee
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: "Réessayer|Pas.de.connexion.*"
+    timeout: 45000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-7-communaute-revenue
+- setAirplaneMode: enabled
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-8-communaute-recoupee
+- tapOn:
+    text: "Messages(, .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: a-9-messages-coupes
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: "Réessayer|Pas.de.connexion.*"
+    timeout: 45000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-10-messages-revenus
+# Sur le 149, le rond tournait encore : on laisse trente secondes de plus
+- extendedWaitUntil:
+    visible: "Écrivez.à.un.jardinier"
+    timeout: 30000
+    optional: true
+- takeScreenshot: a-10-messages-plus-tard
+# Les autres pages, sans réseau : aucune ne doit tourner sans fin ni rester blanche
+- setAirplaneMode: enabled
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-11-apprendre-coupe
+- tapOn:
+    text: "Fiches"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: a-12-fiches-coupees
+- tapOn: "(.*[,.] )?(Vera)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-13-vera-coupee
+# Sur le 149, ce toucher se perdait (page Fiches blanche)
+- runFlow:
+    when:
+      visible: "Parcours"
+    commands:
+      - tapOn: "(.*[,.] )?(Vera)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - takeScreenshot: a-13-vera-second-toucher
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-14-profil-coupe
+- tapOn: "(.*[,.] )?(Jardin)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn:
+    text: "Notifications.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: a-15-notifications-coupees
+- setAirplaneMode: disabled
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    notVisible: "Réessayer|Pas.de.connexion.*"
+    timeout: 45000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-16-notifications-revenues
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- takeScreenshot: a-17-jardin-revenu

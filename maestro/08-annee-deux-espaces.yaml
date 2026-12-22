@@ -1,0 +1,116 @@
+# 2.1.0 (143) : deux espaces, Vera touchée, le jardin dans l'année, Apprendre, la page de Vera.
+# Rien n'est envoyé : la page de Vera est regardée, aucune question n'est posée.
+appId: com.hortenia.app
+name: 08 Année et deux espaces
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: ${LIEU_CHOISI}
+      RECHERCHE: "oui"
+      DEUX: "oui"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: annee-1-repos
+# Vera : une autre phrase à chaque toucher, bulle ouverte ou refermée (9 s)
+- repeat:
+    times: 5
+    commands:
+      - evalScript: ${output.v = (output.v || 0) + 1}
+      - tapOn:
+          point: "88%,50%"
+          waitToSettleTimeoutMs: 500
+      - takeScreenshot: annee-2-vera-${output.v}
+# 145 : touchée vite plusieurs fois de suite, elle rit (4e, 8e et 12e toucher)
+- startRecording: annee-vera-rire
+- tapOn:
+    point: "88%,50%"
+    repeat: 12
+    delay: 250
+    waitToSettleTimeoutMs: 300
+- takeScreenshot: annee-2-vera-rire
+- stopRecording
+# « Écouter » : l'ambiance du jardin s'allume, puis s'éteint
+- tapOn:
+    text: "Écouter.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: annee-2-ecouter
+- tapOn:
+    text: "Écouter.*"
+    optional: true
+# D'un espace à l'autre
+- startRecording: annee-glisse
+- swipe:
+    start: 75%,40%
+    end: 15%,40%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: annee-3-second-espace
+- swipe:
+    start: 25%,40%
+    end: 85%,40%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 3000
+- stopRecording
+- takeScreenshot: annee-3-premier-espace
+# Le jardin dans l'année
+- startRecording: annee-voyage
+- tapOn: "Voir votre jardin au fil des mois"
+- extendedWaitUntil:
+    visible: "Voir mon planning"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 9000
+- takeScreenshot: annee-4-arrivee
+- swipe:
+    start: 60%,66%
+    end: 30%,66%
+    duration: 1500
+- takeScreenshot: annee-4-avant
+- swipe:
+    start: 30%,66%
+    end: 90%,66%
+    duration: 1800
+- stopRecording
+- takeScreenshot: annee-4-apres
+- tapOn: "Voir mon planning"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: annee-5-planning
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: annee-6-relance
+- tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: annee-7-apprendre-1
+- repeat:
+    times: 4
+    commands:
+      - evalScript: ${output.a = (output.a || 1) + 1}
+      - swipe:
+          start: 50%,70%
+          end: 50%,20%
+          duration: 500
+      - takeScreenshot: annee-7-apprendre-${output.a}
+- tapOn: "(.*[,.] )?(Vera)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: annee-8-vera
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    timeout: 60000
+- takeScreenshot: annee-9-relance

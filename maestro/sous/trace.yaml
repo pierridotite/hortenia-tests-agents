@@ -1,0 +1,151 @@
+# 2.1.0 (146) : le jardin dessiné en en faisant le tour du doigt (outils/ios/doigt.py).
+# Commence sur la photo à placer, finit sur « C'est bon ».
+appId: com.hortenia.app
+---
+# « S'approcher » avance de trois niveaux : deux touches depuis une commune
+- repeat:
+    times: 4
+    while:
+      visible: "S.approcher"
+    commands:
+      - tapOn: "S.approcher"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- takeScreenshot: trace-1-viser
+- runFlow:
+    when:
+      visible: "Dessiner.mon.jardin"
+    commands:
+      - tapOn: "Dessiner.mon.jardin"
+- extendedWaitUntil:
+    visible: "Dessinez.votre.jardin"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: trace-2-invite
+# Trop court, puis pas refermé : l'appli le dit, rien n'est gardé
+- runScript:
+    file: ../js/doigt.js
+    env:
+      GESTE: "/dessin?forme=court&nom=trace-court"
+      EXIGE: "non"
+- assertVisible:
+    text: "Gardez.le.doigt.posé.*"
+    optional: true
+- takeScreenshot: trace-3-trop-court
+- runScript:
+    file: ../js/doigt.js
+    env:
+      GESTE: "/dessin?forme=ouvert&nom=trace-ouvert"
+      EXIGE: "non"
+- assertVisible:
+    text: "Revenez.jusqu.*"
+    optional: true
+- takeScreenshot: trace-3-pas-referme
+# Le tour entier
+- runScript:
+    file: ../js/doigt.js
+    env:
+      GESTE: "/dessin?forme=tour&nom=trace-tour"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: trace-4-redresse
+- assertVisible:
+    text: "\\d+([,.]\\d+)?.m"
+    optional: true
+# Un coin tiré, la loupe pendant le geste
+- runScript:
+    file: ../js/doigt.js
+    env:
+      GESTE: "/tirer?label=^Coin du jardin&i=1&dx=-45&dy=40&nom=trace-coin"
+      EXIGE: "non"
+- runFlow:
+    when:
+      true: ${!output.doigt.ok && output.doigt.de}
+    commands:
+      - swipe:
+          from:
+            text: "Coin du jardin.*"
+            index: 1
+          direction: LEFT
+          duration: 2500
+- takeScreenshot: trace-5-coin
+- assertVisible:
+    text: "Annuler"
+    optional: true
+- tapOn:
+    text: "Annuler"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: trace-5-annule
+# Une longueur tapée
+- tapOn:
+    text: "\\d+([,.]\\d+)?.m"
+    index: 0
+- extendedWaitUntil:
+    visible: "Appliquer"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: trace-6-longueur
+- inputText: "12"
+- takeScreenshot: trace-6-longueur-tapee
+- tapOn: "Appliquer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: trace-6-longueur-posee
+- assertVisible:
+    text: "12.m"
+    optional: true
+# Redessiner (l'ancien en pointillé), puis la flèche : l'ancien contour revient
+- tapOn: "Redessiner"
+- extendedWaitUntil:
+    visible: "Dessinez.votre.jardin"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: trace-7-redessiner
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: trace-7-fleche
+- tapOn: "Redessiner"
+- extendedWaitUntil:
+    visible: "Dessinez.votre.jardin"
+    timeout: 8000
+- runScript:
+    file: ../js/doigt.js
+    env:
+      GESTE: "/dessin?forme=equerre&nom=trace-equerre"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: trace-8-equerre
+# D'un contour neuf, la flèche ramène au dessin ; puis cinq côtés
+- tapOn: "Retour"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: trace-8-fleche
+- extendedWaitUntil:
+    visible: "Dessinez.votre.jardin"
+    timeout: 8000
+- runScript:
+    file: ../js/doigt.js
+    env:
+      GESTE: "/dessin?forme=cinq&nom=trace-cinq"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: trace-9-cinq
+- tapOn: "C.est.bon"

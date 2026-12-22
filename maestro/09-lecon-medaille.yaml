@@ -1,0 +1,174 @@
+# 2.1.0 : la première leçon jouée en entier (le soleil à glisser, trois jeux), la fête, la médaille,
+# puis l'étape suivante. Repères testID du lecteur, repris du banc des cours de l'appli.
+appId: com.hortenia.app
+name: 09 Leçon jusqu'à la médaille
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: ${LIEU_CHOISI}
+      RECHERCHE: "non"
+- tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn: "Commencer.*"
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-suivant"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: lecon-1-soleil
+- swipe:
+    start: "17%,29%"
+    end: "62%,29%"
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: lecon-1-soleil-glisse
+- repeat:
+    times: 7
+    while:
+      visible:
+        id: "lecteur-suivant"
+    commands:
+      - tapOn:
+          id: "lecteur-suivant"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- takeScreenshot: lecon-2-choix
+- tapOn:
+    id: "lecteur-option-1"
+- tapOn:
+    id: "lecteur-verifier"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: lecon-2-choix-reponse
+- tapOn:
+    id: "lecteur-continuer"
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-paire-g-0"
+    timeout: 10000
+- tapOn:
+    id: "lecteur-paire-g-0"
+- tapOn:
+    id: "lecteur-paire-d-0"
+- tapOn:
+    id: "lecteur-paire-g-1"
+- tapOn:
+    id: "lecteur-paire-d-1"
+- tapOn:
+    id: "lecteur-paire-g-2"
+- tapOn:
+    id: "lecteur-paire-d-2"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: lecon-3-paires
+- tapOn:
+    id: "lecteur-continuer"
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-option-0"
+    timeout: 10000
+- takeScreenshot: lecon-4-image
+- tapOn:
+    id: "lecteur-option-0"
+- tapOn:
+    id: "lecteur-verifier"
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: lecon-4-image-reponse
+- startRecording: lecon-fete
+- tapOn:
+    id: "lecteur-continuer"
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-fete-.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: lecon-5-fete
+- stopRecording
+# « Plus tard » de la fête s'il y a deux boutons, sinon « Continuer »
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-fete-fermer"
+    commands:
+      - tapOn:
+          id: "lecteur-fete-fermer"
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-fete-continuer"
+    commands:
+      - tapOn:
+          id: "lecteur-fete-continuer"
+- repeat:
+    times: 3
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - evalScript: ${output.s = (output.s || 0) + 1}
+      - takeScreenshot: lecon-6-suite-${output.s}
+      - tapOn:
+          text: "Continuer"
+          optional: true
+- runFlow: sous/fenetres.yaml
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    timeout: 60000
+- tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: lecon-7-parcours-apres
+- tapOn:
+    text: "Commencer.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: lecon-8-etape-suivante
+# Deuxième leçon, avec le « Vrai ou faux » lancé du doigt (vrai, à droite)
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-suivant"
+    commands:
+      - repeat:
+          times: 7
+          while:
+            visible:
+              id: "lecteur-suivant"
+          commands:
+            - tapOn:
+                id: "lecteur-suivant"
+            - waitForAnimationToEnd:
+                timeout: 1500
+      - takeScreenshot: lecon-9-vrai-faux
+      - swipe:
+          from:
+            id: "lecteur-carte"
+          direction: RIGHT
+          duration: 350
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: lecon-9-vrai-faux-lance
+      - tapOn:
+          id: "lecteur-continuer"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          id: "lecteur-option-1"
+      - tapOn:
+          id: "lecteur-verifier"
+      - waitForAnimationToEnd:
+          timeout: 2500
+      - tapOn:
+          id: "lecteur-continuer"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: lecon-9-fin

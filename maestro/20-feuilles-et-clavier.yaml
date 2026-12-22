@@ -1,0 +1,192 @@
+# 2.1.0 (148), Android 360 : chaque feuille ou page qui a un champ, clavier ouvert. Le bouton doit rester visible.
+# On n'envoie rien : ni message, ni code.
+appId: com.hortenia.app
+name: 20 Feuilles et clavier
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+# Nous écrire
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(J.ai.un.code)([,.] .*)?"
+    direction: DOWN
+- takeScreenshot: k-1-reglages
+- tapOn: "(.*[,.] )?(J.ai.un.code)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Un.code.*"
+    timeout: 10000
+- tapOn:
+    text: "PLUS-7KQ3-M9TA|J.ai.un.code"
+    index: 0
+- runFlow:
+    when:
+      visible: "PLUS-7KQ3-M9TA"
+    commands:
+      - tapOn: "PLUS-7KQ3-M9TA"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-2-code-clavier
+- runFlow:
+    when:
+      notVisible: "Valider"
+    commands:
+      - takeScreenshot: k-2-DEFAUT-code-bouton-cache
+- hideKeyboard:
+    optional: true
+- tapOn: "Retour"
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Nous.écrire)([,.] .*)?"
+    direction: DOWN
+- tapOn: "(.*[,.] )?(Nous.écrire)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Votre.message|Une.question.*"
+    timeout: 10000
+- tapOn: "Une.question.*"
+- inputText: "essai"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-3-ecrire-message
+- tapOn:
+    text: "Votre.e-mail.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-3-ecrire-adresse
+- swipe:
+    start: 50%, 45%
+    end: 50%, 20%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-3-ecrire-bouton
+- runFlow:
+    when:
+      notVisible: "Envoyer"
+    commands:
+      - takeScreenshot: k-3-DEFAUT-envoyer-cache
+- hideKeyboard:
+    optional: true
+- tapOn: "Retour"
+- waitForAnimationToEnd:
+    timeout: 3000
+# Les mesures, une longueur, puis le nom d'une partie
+- tapOn: "(.*[,.] )?(Jardin)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Je.connais.ses.mesures"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn: "Je.connais.ses.mesures"
+- extendedWaitUntil:
+    visible: "Ses.mesures"
+    timeout: 10000
+- inputText: "12"
+- tapOn:
+    text: "Longueur"
+    index: 1
+- inputText: "9"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-4-mesures
+- tapOn: "Appliquer"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "\\d+([,.]\\d+)?.m"
+    index: 0
+- extendedWaitUntil:
+    visible: "Appliquer"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- inputText: "11"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-5-longueur
+- tapOn: "Appliquer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-5-longueur-posee
+- tapOn: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+# Un bac à ses mesures
+- tapOn: "Bacs et pots"
+- tapOn: "À.vos.mesures"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-6-bac-mesures
+- tapOn:
+    text: ".*en (centi)?mètres.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-6-bac-clavier
+- back
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-6-bac-retour
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- tapOn: "Autres actions"
+- tapOn: "Ajouter.une.partie"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: k-7-partie
+- runFlow:
+    when:
+      visible: "Dessiner.*"
+    commands:
+      - tapOn:
+          text: "Dessiner.*"
+          optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/dessin?forme=tour&nom=k-partie"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-7-partie-dessinee
+- tapOn:
+    text: "Renommer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Nom de la partie|Verger, serre.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-8-nom-clavier

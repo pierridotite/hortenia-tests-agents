@@ -22,6 +22,47 @@ on:
         description: "Parcours à rejouer, sans .yaml, séparés par des virgules (vide = les cinq)"
         required: false
         default: ""
+      appareil:
+        description: "iPhone simulé (ex. iPhone SE (3rd generation))"
+        required: false
+        default: "iPhone 16"
+      lieu:
+        description: "oui : ville cherchée à l'accueil ; non : « Je le ferai plus tard »"
+        required: false
+        default: "oui"
+      fuseau:
+        description: "Fuseau horaire du Mac et du simulateur (ex. Asia/Tokyo pour voir le jour la nuit)"
+        required: false
+        default: ""
+
+      adresses:
+        description: "coupees : le service d'adresses (nominatim) ne répond jamais"
+        required: false
+        default: ""
+      texte:
+        description: "Taille du texte : iPhone, nom d'Apple (accessibility-medium, extra-extra-large…) ; Android, échelle (1.3, 2.0) ; vide = normale"
+        required: false
+        default: ""
+      animations:
+        description: "Android, oui : animations du système gardées, comme un vrai téléphone (plus lent)"
+        required: false
+        default: ""
+      densite:
+        description: "Android : densité de l'écran de 1080 de large (480 = 360 points, 420 = 411)"
+        required: false
+        default: "480"
+      api:
+        description: "Android : version du système (33 à 36)"
+        required: false
+        default: "35"
+      gpu:
+        description: "Android : dessin de l'émulateur (swiftshader_indirect, swangle_indirect, lavapipe…)"
+        required: false
+        default: "swangle_indirect"
+      rendu:
+        description: "Android : moteur de dessin des vues (skiagl ou skiavk) ; vide = celui du système (skiavk : captures de Maestro noires)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -34,13 +75,13 @@ jobs:
   android:
     if: ${{ inputs.build_android != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q -r requirements.txt requests
+      - run: pip install -q -r requirements.txt requests grpcio
       - name: Build Android du banc
         id: build
         env:
@@ -63,6 +104,11 @@ jobs:
         run: |
           sudo apt-get install -y -qq dnsmasq dnsutils >/dev/null 2>&1 || sudo apt-get update -qq && sudo apt-get install -y -qq dnsmasq dnsutils >/dev/null
           printf 'listen-address=127.0.0.1\nbind-interfaces\nno-resolv\nserver=8.8.8.8\nserver=1.1.1.1\naddress=/posthog.com/0.0.0.0\naddress=/posthog.com/::\naddress=/facebook.com/0.0.0.0\naddress=/facebook.net/0.0.0.0\n' | sudo tee /etc/dnsmasq.d/hortenia.conf
+          # Service d'adresses muet : une adresse où rien ne répond
+          if [ "${{ inputs.adresses }}" = coupees ]; then
+            echo 'address=/nominatim.openstreetmap.org/10.255.255.1' | sudo tee -a /etc/dnsmasq.d/hortenia.conf
+            sudo iptables -I OUTPUT -d 10.255.255.1 -j DROP
+          fi
           sudo systemctl restart dnsmasq
           test "$(dig +short eu.i.posthog.com @127.0.0.1)" = "0.0.0.0"
           for h in eu.i.posthog.com eu-assets.i.posthog.com eu.posthog.com; do
@@ -80,17 +126,24 @@ jobs:
           PLATEFORME: android
           RUN_ID: ${{ github.run_id }}
           MAESTRO_FLOWS: ${{ inputs.parcours }}
+          LIEU_CHOISI: ${{ inputs.lieu }}
+          DENSITE: ${{ inputs.densite }}
+          TEXTE: ${{ inputs.texte }}
+          RENDU: ${{ inputs.rendu }}
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
           TESTS_JETON: ${{ secrets.TESTS_JETON }}
           TESTS_SITE_MDP: ${{ secrets.TESTS_SITE_MDP }}
           MAESTRO_CLI_NO_ANALYTICS: "1"
         with:
-          api-level: 34
+          api-level: ${{ inputs.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          ram-size: 4096M
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
+          cores: 4
+          ram-size: 6144M
+          heap-size: 576M
+          disable-animations: ${{ inputs.animations != 'oui' }}
+          emulator-options: -no-window -gpu ${{ inputs.gpu }} -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
           script: bash outils/lancer_maestro.sh
       - name: Chiffrer les résultats
         if: always()
@@ -126,6 +179,7 @@ jobs:
           python3 -m pip install -q --break-system-packages -r requirements.txt requests
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          brew install -q cameroncooke/axe/axe && axe --version
       - name: Build simulateur du banc
         id: build
         env:
@@ -143,15 +197,26 @@ jobs:
             IPS="$IPS $(dig +short A "$h" @8.8.8.8 | grep -E '^[0-9.]+$' | tr '\n' ' ')"
             printf '0.0.0.0 %s\n:: %s\n' "$h" "$h" | sudo tee -a /etc/hosts >/dev/null
           done
+          # Service d'adresses muet : une adresse où rien ne répond
+          if [ "${{ inputs.adresses }}" = coupees ]; then
+            printf '10.255.255.1 nominatim.openstreetmap.org\n' | sudo tee -a /etc/hosts >/dev/null
+            IPS="$IPS 10.255.255.1"
+          fi
           echo "block drop out quick proto { tcp udp } to { $(echo $IPS | tr ' ' ',') }" | sudo pfctl -a com.apple/hortenia -f - 2>/dev/null
           sudo pfctl -E 2>/dev/null || true
           sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
       - name: Simulateur en français
+        env:
+          MODELE: ${{ inputs.appareil }}
+          FUSEAU: ${{ inputs.fuseau }}
+          TEXTE: ${{ inputs.texte }}
         run: |
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-          python3 outils/ios/simulateur.py "iPhone 16" 26 > "$RUNNER_TEMP/sim.env"
+          if [ -n "$FUSEAU" ]; then sudo systemsetup -settimezone "$FUSEAU" >/dev/null 2>&1 || sudo ln -sf "/usr/share/zoneinfo/$FUSEAU" /etc/localtime; date; fi
+          python3 outils/ios/simulateur.py "$MODELE" 26 > "$RUNNER_TEMP/sim.env"
           cat "$RUNNER_TEMP/sim.env" | tee -a "$GITHUB_ENV"
           UDID=$(grep '^UDID=' "$RUNNER_TEMP/sim.env" | cut -d= -f2)
+          bash outils/ios/apple-muet.sh
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
           d() { xcrun simctl spawn "$UDID" defaults write "$@"; }
           d -g AppleLanguages -array fr-FR
@@ -159,12 +224,24 @@ jobs:
           d -g AppleKeyboards -array "en_US@sw=QWERTY;hw=US"
           for k in KeyboardAutocapitalization KeyboardAutocorrection KeyboardPrediction KeyboardCheckSpelling; do d com.apple.Preferences $k -bool NO; done
           for k in DidShowContinuousPathIntroduction KeyboardDidShowProductivityTutorial DidShowGestureKeyboardIntroduction; do d com.apple.Preferences $k -bool YES; done
-          xcrun simctl shutdown "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl shutdown "$UDID"
+          # Remplissage des mots de passe coupé (Réglages > Mots de passe) : sinon iOS propose le sien et
+          # avale ce que l'outil tape à la création du compte
+          PROFILS="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles"
+          for F in "$PROFILS/UserSettings.plist" "$PROFILS/EffectiveUserSettings.plist" "$PROFILS/PublicInfo/PublicEffectiveUserSettings.plist"; do
+            [ -f "$F" ] || { echo "absent : ${F##*/}"; continue; }
+            /usr/libexec/PlistBuddy -c "Add :restrictedBool dict" "$F" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Delete :restrictedBool:allowPasswordAutoFill" "$F" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :restrictedBool:allowPasswordAutoFill dict" -c "Add :restrictedBool:allowPasswordAutoFill:value bool false" "$F" && echo "mots de passe coupés : ${F##*/}" || true
+          done
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+          if [ -n "$TEXTE" ]; then xcrun simctl ui "$UDID" content_size "$TEXTE"; xcrun simctl ui "$UDID" content_size; fi
       - name: Parcours
         env:
           PLATEFORME: ios
           RUN_ID: ${{ github.run_id }}
           MAESTRO_FLOWS: ${{ inputs.parcours }}
+          LIEU_CHOISI: ${{ inputs.lieu }}
           TESTS_JETON: ${{ secrets.TESTS_JETON }}
           TESTS_SITE_MDP: ${{ secrets.TESTS_SITE_MDP }}
           MAESTRO_CLI_NO_ANALYTICS: "1"

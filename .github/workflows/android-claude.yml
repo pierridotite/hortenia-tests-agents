@@ -129,6 +129,9 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Surveillance de l'hôte (qemu, mémoire, dmesg)
+        run: nohup bash outils/surveiller_hote.sh > /tmp/hote-surveillance.txt 2>&1 &
+
       - name: Émulateur et Claude
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -156,6 +159,15 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
           script: bash outils/lancer_claude.sh
+
+      - name: Relevés de l'hôte dans les résultats
+        if: always()
+        run: |
+          mkdir -p resultats/hote /tmp/hote
+          cp /tmp/hote-surveillance.txt resultats/hote/surveillance.txt 2>/dev/null || true
+          cp /tmp/hote/dmesg-perte.txt resultats/hote/ 2>/dev/null || true
+          sudo dmesg -T | grep -iE "oom|out of memory|killed process|qemu|segfault" | tail -40 > resultats/hote/dmesg-filtre.txt 2>&1 || true
+          sudo dmesg -T | tail -120 > resultats/hote/dmesg-fin.txt 2>&1 || true
 
       - name: Chiffrer les résultats
         if: always()
