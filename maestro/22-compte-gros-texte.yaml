@@ -38,7 +38,18 @@ name: 22 Compte et gros texte
     timeout: 3000
 - takeScreenshot: g-3-connexion-clavier
 - inputText: "essai@simulator.amazonses.com"
-- pressKey: Enter
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      # la touche « Suivant » du clavier lui-même : Entrée le fermait
+      - tapOn:
+          point: "92%,90%"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Enter
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: g-3-connexion-suivant
@@ -94,7 +105,18 @@ name: 22 Compte et gros texte
     timeout: 3000
 - takeScreenshot: g-5-compte-clavier
 - inputText: "Maestro"
-- pressKey: Enter
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      # la touche « Suivant » du clavier lui-même : Entrée le fermait
+      - tapOn:
+          point: "92%,90%"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Enter
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: g-6-suivant-adresse
@@ -102,7 +124,18 @@ name: 22 Compte et gros texte
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: g-6-adresse-remplie
-- pressKey: Enter
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      # la touche « Suivant » du clavier lui-même : Entrée le fermait
+      - tapOn:
+          point: "92%,90%"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Enter
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: g-6-suivant-mot-de-passe

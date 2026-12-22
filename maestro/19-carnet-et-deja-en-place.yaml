@@ -72,7 +72,7 @@ name: 19 Carnet et deja en place
 - waitForAnimationToEnd:
     timeout: 4000
 - tapOn:
-    text: "Tomate.*"
+    text: "Tomate.cerise.*"
     below: "\\d+.résultats?"
 - waitForAnimationToEnd:
     timeout: 3000
