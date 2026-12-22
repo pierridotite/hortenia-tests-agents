@@ -31,7 +31,7 @@ concurrency:
 jobs:
   ios:
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 80
     env:
       MAESTRO_CLI_NO_ANALYTICS: "1"
       MAESTRO_DRIVER_STARTUP_TIMEOUT: "600000"
@@ -136,7 +136,12 @@ jobs:
 
       - name: Parcours 1
         if: ${{ !cancelled() && env.UDID != '' }}
+        timeout-minutes: 14
         run: bash outils/ios/parcours.sh 1
+
+      - name: Chiffrer 1
+        if: ${{ always() && env.UDID != '' }}
+        run: bash outils/ios/chiffrer-parcours.sh 1
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -148,7 +153,12 @@ jobs:
 
       - name: Parcours 2
         if: ${{ !cancelled() && env.UDID != '' }}
+        timeout-minutes: 14
         run: bash outils/ios/parcours.sh 2
+
+      - name: Chiffrer 2
+        if: ${{ always() && env.UDID != '' }}
+        run: bash outils/ios/chiffrer-parcours.sh 2
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -160,7 +170,12 @@ jobs:
 
       - name: Parcours 3
         if: ${{ !cancelled() && env.UDID != '' }}
+        timeout-minutes: 14
         run: bash outils/ios/parcours.sh 3
+
+      - name: Chiffrer 3
+        if: ${{ always() && env.UDID != '' }}
+        run: bash outils/ios/chiffrer-parcours.sh 3
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -172,7 +187,12 @@ jobs:
 
       - name: Parcours suivants
         if: ${{ !cancelled() && env.UDID != '' }}
+        timeout-minutes: 24
         run: bash outils/ios/parcours.sh 4
+
+      - name: Chiffrer 4
+        if: ${{ always() && env.UDID != '' }}
+        run: bash outils/ios/chiffrer-parcours.sh 4
 
       - uses: actions/upload-artifact@v4
         if: always()
