@@ -1,0 +1,146 @@
+# Parcours Maestro sur un iPhone simulé, sans atteindre le serveur de
+# production : les parcours et le faux serveur viennent du dépôt privé
+# (APP_REPO_TOKEN, lecture seule), rien n'en est affiché, et tout le détail
+# part chiffré. Se lance en poussant banc-cours.env sur cette branche :
+#   BUILD_ID=gh:<run>   build simulateur du banc (ios-build.yml, banc=true)
+#   REF=<branche>       où lire les parcours (et le script de l'appli)
+#   SCRIPT_NEUF=1       remplace le script du build par celui de REF, à parties
+#                       natives égales : quelques minutes au lieu de quarante
+#   PARCOURS=           vide = tous
+name: iOS - leçons hors production
+
+on:
+  push:
+    branches: [claude/project-thread-w0dvc8]
+    paths: [banc-cours.env]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: banc-cours-ios
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Réglages
+        run: |
+          mkdir -p resultats
+          cat banc-cours.env >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Code (dépôt privé)
+        env:
+          JETON: ${{ secrets.APP_REPO_TOKEN }}
+        run: |
+          [[ "$REF" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "ref illisible"; exit 1; }
+          ENTETE=$(printf 'x-access-token:%s' "$JETON" | base64 | tr -d '\n')
+          echo "::add-mask::$ENTETE"
+          mkdir -p "$RUNNER_TEMP/code" && cd "$RUNNER_TEMP/code"
+          {
+            git init -q . && git config http.extraheader "AUTHORIZATION: basic $ENTETE" &&
+            git fetch -q --no-tags --depth 1 https://github.com/pierridotite/Hortenia "$REF" &&
+            git checkout -q --detach FETCH_HEAD
+            CODE=$?
+            git config --unset http.extraheader
+          } >> "$GITHUB_WORKSPACE/resultats/code.log" 2>&1
+          [ "${CODE:-1}" = 0 ] || { echo "lecture du dépôt privé impossible (journal chiffré)"; exit 1; }
+          echo "code lu"
+
+      - name: Préparer en parallèle (outils, build, script)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TESTS_JETON: ${{ secrets.TESTS_JETON }}
+        run: |
+          (
+            set -e
+            curl -fsSL "https://get.maestro.mobile.dev" | bash
+          ) > resultats/maestro-installation.log 2>&1 & A=$!
+          (
+            set -e
+            python3 outils/telecharger_build.py ios-simulateur app.tar.gz
+            mkdir -p app && tar xzf app.tar.gz -C app && rm app.tar.gz
+          ) > resultats/build.log 2>&1 & B=$!
+          (
+            set -e
+            [ "$SCRIPT_NEUF" = 1 ] || exit 0
+            cd "$RUNNER_TEMP/code/Frontend"
+            npm ci --no-audit --no-fund
+            [ ! -f ../tools/banc-messagerie/avant-paquet.sh ] || bash ../tools/banc-messagerie/avant-paquet.sh "$PWD"
+            mkdir -p "$RUNNER_TEMP/script"
+            NODE_ENV=production npx expo export:embed --platform ios --dev false --minify false --reset-cache \
+              --entry-file index.js --bundle-output "$RUNNER_TEMP/script/main.js" --assets-dest "$RUNNER_TEMP/script/fichiers"
+            node_modules/react-native/sdks/hermesc/osx-bin/hermesc -emit-binary -O -w -out "$RUNNER_TEMP/script/main.jsbundle" "$RUNNER_TEMP/script/main.js"
+            ls -la "$RUNNER_TEMP/script"
+          ) > resultats/script.log 2>&1 & C=$!
+          KO=0
+          wait $A || { echo "Maestro : ÉCHEC"; KO=1; }
+          wait $B || { echo "build : ÉCHEC"; KO=1; }
+          wait $C || { echo "script : ÉCHEC"; KO=1; }
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          exit $KO
+
+      - name: Poser le script
+        if: ${{ env.SCRIPT_NEUF == '1' }}
+        run: |
+          APPDIR=$(find app -maxdepth 3 -name "*.app" -type d | head -1)
+          { ls -la "$APPDIR/main.jsbundle"; cp "$RUNNER_TEMP/script/main.jsbundle" "$APPDIR/main.jsbundle"
+            cp -R "$RUNNER_TEMP/script/fichiers/" "$APPDIR/"; ls -la "$APPDIR/main.jsbundle"; } >> resultats/script.log 2>&1
+          codesign --force --sign - "$APPDIR" >> resultats/script.log 2>&1 || true
+
+      - name: Simulateur en français
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$XC"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          python3 outils/ios/simulateur.py "$APPAREIL_VOULU" 26 > "$RUNNER_TEMP/sim.env"
+          cat "$RUNNER_TEMP/sim.env" | tee -a "$GITHUB_ENV"
+          UDID=$(grep '^UDID=' "$RUNNER_TEMP/sim.env" | cut -d= -f2)
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+          d() { xcrun simctl spawn "$UDID" defaults write "$@"; }
+          d -g AppleLanguages -array fr-FR
+          d -g AppleLocale -string fr_FR
+          d -g AppleKeyboards -array "fr_FR@sw=AZERTY-French;hw=Automatic" "en_US@sw=QWERTY;hw=US"
+          for k in KeyboardAutocapitalization KeyboardAutocorrection KeyboardPrediction KeyboardCheckSpelling; do d com.apple.Preferences $k -bool NO; done
+          for k in DidShowContinuousPathIntroduction KeyboardDidShowProductivityTutorial DidShowGestureKeyboardIntroduction; do d com.apple.Preferences $k -bool YES; done
+          xcrun simctl shutdown "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+
+      - name: Parcours
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: "1"
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: "600000"
+        run: |
+          APPDIR=$(find app -maxdepth 3 -name "*.app" -type d | head -1)
+          bash "$RUNNER_TEMP/code/tools/banc-cours/ios.sh" "$UDID" "$APPDIR" resultats/parcours $PARCOURS | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Chiffrer les résultats
+        if: always()
+        run: |
+          sudo chown -R "$USER" resultats 2>/dev/null || true
+          bash outils/chiffrer.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-chiffres-banc-cours-ios
+          path: resultats.chiffres/
+          retention-days: 7
+
+      - name: Nettoyage
+        if: always()
+        run: rm -rf app resultats "$RUNNER_TEMP/code" "$RUNNER_TEMP/script"
