@@ -200,11 +200,29 @@ env:
           timeout: 4000
       - takeScreenshot: jardin-3-recherche-plante
       - tapOn:
-          text: "Tomate.*"
+          # pas « Tomate » : le clavier d'Android la propose aussi, et c'est lui qu'on touchait
+          text: "Tomate.cerise.*"
           below: "\\d+.résultats?"
       - waitForAnimationToEnd:
           timeout: 3000
       - takeScreenshot: jardin-3-plante-cochee
+      # AUTRE: "oui" : une seconde recherche, la première plante restant cochée (150)
+      - runFlow:
+          when:
+            true: ${typeof AUTRE !== 'undefined' && AUTRE == 'oui'}
+          commands:
+            - tapOn: "Effacer"
+            - tapOn:
+                text: "Rechercher.une.plante.*"
+                optional: true
+            - inputText: "ail"
+            - waitForAnimationToEnd:
+                timeout: 4000
+            - takeScreenshot: jardin-3-autre-recherche
+            - tapOn: "Ail.blanc.*"
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - takeScreenshot: jardin-3-deux-cochees
       - pressKey: Enter
       - extendedWaitUntil:
           visible: "(.*[,.] )?(Continuer)([,.] .*)?"

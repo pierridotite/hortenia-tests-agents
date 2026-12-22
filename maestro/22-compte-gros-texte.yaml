@@ -10,6 +10,7 @@ name: 22 Compte et gros texte
       CONTOUR: "non"
       LIEU: "oui"
       RECHERCHE: "oui"
+      AUTRE: "oui"
       DEUX: "non"
 - waitForAnimationToEnd:
     timeout: 5000

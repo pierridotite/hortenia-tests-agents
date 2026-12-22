@@ -12,9 +12,9 @@ appId: com.hortenia.app
 - tapOn:
     text: "Jeanne"
 - inputText: "Maestro"
-- pressKey: Enter
+- tapOn: "vous@exemple.fr"
 - inputText: ${EMAIL}
-- pressKey: Enter
+- tapOn: "6 caractères minimum"
 - inputText: ${MOT_DE_PASSE}
 - waitForAnimationToEnd:
     timeout: 2000
