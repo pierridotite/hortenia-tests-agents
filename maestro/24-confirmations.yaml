@@ -32,12 +32,12 @@ name: 24 Confirmations
     timeout: 3000
 - tapOn: "Modifier"
 - extendedWaitUntil:
-    visible: "Supprimer.la.tâche"
+    visible: ".*Supprimer.la.tâche.*"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: f-1-modifier
-- tapOn: "Supprimer.la.tâche"
+- tapOn: ".*Supprimer.la.tâche.*"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: f-2-supprimer-tache
@@ -81,7 +81,7 @@ name: 24 Confirmations
     timeout: 3000
 - takeScreenshot: f-6-menu
 - tapOn:
-    text: "Supprimer.le.jardin.*"
+    text: ".*Supprimer.le.jardin.*"
     optional: true
 - waitForAnimationToEnd:
     timeout: 4000
@@ -111,7 +111,7 @@ name: 24 Confirmations
 - tapOn: "Options.du.jardin"
 - waitForAnimationToEnd:
     timeout: 3000
-- tapOn: "Supprimer.le.jardin.*"
+- tapOn: ".*Supprimer.le.jardin.*"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: f-8-supprimer-jardin-seul
@@ -148,7 +148,7 @@ name: 24 Confirmations
     timeout: 3000
 - tapOn: "Modifier"
 - extendedWaitUntil:
-    visible: "Supprimer.la.tâche"
+    visible: ".*Supprimer.la.tâche.*"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000
