@@ -1,0 +1,98 @@
+# 2.1.0 (152) : la toute première ouverture de Fiches, photographiée sans attendre, puis un toucher aussitôt.
+# La même chose après une relance (deuxième ouverture).
+appId: com.hortenia.app
+name: 38 Fiches première fois
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Fiches.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: f-0-apprendre
+- tapOn:
+    text: "Fiches.*"
+    waitToSettleTimeoutMs: 50
+    retryTapIfNoChange: false
+- takeScreenshot: f-1-01
+- takeScreenshot: f-1-02
+- takeScreenshot: f-1-03
+- takeScreenshot: f-1-04
+- takeScreenshot: f-1-05
+- takeScreenshot: f-1-06
+- takeScreenshot: f-1-07
+- takeScreenshot: f-1-08
+- takeScreenshot: f-1-09
+- takeScreenshot: f-1-10
+- takeScreenshot: f-1-11
+- takeScreenshot: f-1-12
+- takeScreenshot: f-1-13
+- takeScreenshot: f-1-14
+- takeScreenshot: f-1-15
+- takeScreenshot: f-1-16
+- takeScreenshot: f-1-17
+- takeScreenshot: f-1-18
+- takeScreenshot: f-1-19
+- takeScreenshot: f-1-20
+- takeScreenshot: f-1-21
+- takeScreenshot: f-1-22
+- takeScreenshot: f-1-23
+- takeScreenshot: f-1-24
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: f-1-fin
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Fiches.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Fiches.*"
+    waitToSettleTimeoutMs: 50
+    retryTapIfNoChange: false
+- takeScreenshot: f-2-01
+- takeScreenshot: f-2-02
+- takeScreenshot: f-2-03
+- takeScreenshot: f-2-04
+- takeScreenshot: f-2-05
+- takeScreenshot: f-2-06
+- takeScreenshot: f-2-07
+- takeScreenshot: f-2-08
+- takeScreenshot: f-2-09
+- takeScreenshot: f-2-10
+- tapOn:
+    text: "De.saison.*"
+    optional: true
+- takeScreenshot: f-2-touche
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: f-2-fin

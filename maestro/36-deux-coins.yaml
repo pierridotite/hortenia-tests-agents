@@ -1,0 +1,120 @@
+# 2.1.0 (152) : deux coins cochés d'un coup à « Ajouter un jardin » : une serre dessinée sur la photo, puis un balcon,
+# qui prend le lieu de la serre sans le redemander.
+appId: com.hortenia.app
+name: 36 Deux coins
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.plante|Ma.serre|Mon.jardin.2)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: w-1-menu
+- tapOn:
+    text: "Ajouter.un.jardin"
+- extendedWaitUntil:
+    visible: "Où.poussent.vos.plantes.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: w-1-types
+- tapOn:
+    text: "Serre"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Balcon"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: w-1-coches
+- tapOn:
+    text: "Continuer"
+- extendedWaitUntil:
+    visible: "Comment.l.appeler.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: w-2-nom
+- tapOn:
+    text: "Continuer"
+- extendedWaitUntil:
+    visible: "Où.est.cette.serre.*|Votre.jardin.est.ici.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: w-3-photo
+- repeat:
+    times: 3
+    while:
+      visible: "S.approcher"
+    commands:
+      - tapOn: "S.approcher"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- tapOn: "Dessiner.(mon.jardin|ma.serre)"
+- extendedWaitUntil:
+    visible: "Dessinez.votre.(jardin|serre)"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: w-4-dessiner
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/dessin?forme=petit&nom=w-4-tour"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: w-4-contour
+- tapOn:
+    text: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Qu.est-ce.qu.on.y.cultive.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: w-5-plantes
+- tapOn:
+    text: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante|\\d+ plantes) ?.*|Ajouter \\p{Lu}[\\s\\S]*|Ajouter \\p{Ll}[\\s\\S]*)"
+- extendedWaitUntil:
+    visible: "Comment.l.appeler.*"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: w-6-second-nom
+- tapOn:
+    text: "Continuer"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w-7-second-suite
+- extendedWaitUntil:
+    visible: "Qu.est-ce.qu.on.y.cultive.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w-7-second-plantes
+- tapOn:
+    text: "Continuer.sans.plante"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w-8-arrivee
+- assertVisible:
+    text: "Mon.balcon.*"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.plante|Ma.serre|Mon.jardin.2)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: w-9-menu
