@@ -41,10 +41,32 @@ name: 28 Très gros texte
 - extendedWaitUntil:
     visible: "Voir le plan de mon jardin"
     timeout: 30000
+- extendedWaitUntil:
+    visible: "Nouveau.badge.*"
+    timeout: 6000
+    optional: true
+- takeScreenshot: q-3-retour-jardin
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
 - tapOn:
     text: "(.*[,.] )?(Planning)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000
+# Le premier toucher se perd quand un objet arrive au jardin
+- runFlow:
+    when:
+      visible: "Voir le plan de mon jardin"
+    commands:
+      - takeScreenshot: q-3-toucher-perdu
+      - tapOn:
+          text: "(.*[,.] )?(Planning)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 6000
 - scrollUntilVisible:
     element:
       text: "Tout.voir.*"

@@ -93,7 +93,7 @@ name: 29 Menus et voiles
 - inputText: " et plus"
 - takeScreenshot: v-5-note-modifiee
 - tapOn:
-    text: "Fermer|Retour"
+    text: "Fermer"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: v-5-quitter-sans-enregistrer
