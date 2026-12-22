@@ -1,7 +1,7 @@
 """Crée le simulateur voulu (modèle et version d'iOS) et
 affiche « UDID=… » et « APPAREIL=… » à ajouter à GITHUB_ENV.
 
-Usage : python3 outils/ios/simulateur.py "<modèle>" <version iOS majeure>
+Usage : python3 outils/ios/simulateur.py "<modèle>" <version d'iOS : 27, ou 27.0>
 Si le modèle ou la version n'existent pas sur le Mac, prend le plus proche
 (même famille, puis le plus récent) et le dit.
 """
@@ -18,7 +18,7 @@ runtimes = [r for r in d["runtimes"] if r.get("isAvailable") and r["identifier"]
 runtimes.sort(key=lambda r: [int(x) for x in r["version"].split(".")])
 if not runtimes:
     sys.exit("Aucun runtime iOS sur ce Mac")
-choix = [r for r in runtimes if r["version"].split(".")[0] == str(version)] or runtimes
+choix = [r for r in runtimes if f"{r['version']}.".startswith(f"{version}.")] or runtimes
 
 
 def types_de(r):
