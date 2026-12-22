@@ -1,0 +1,182 @@
+# 2.1.0 (147) : le Planning allégé (une fiche, « Modifier », « Tout savoir sur… », les jours balayés),
+# deux jardins changés par le menu du haut, une note du carnet avec une étoile, le partage.
+appId: com.hortenia.app
+name: 14 Planning et jardins
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      DEUX: "oui"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-1-jardin
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Mois.*|(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) .*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-2-planning
+- swipe:
+    direction: UP
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: p-2-planning-bas
+# Une fiche : le titre se lit dans le nom de la case à cocher
+- copyTextFrom: "Marquer comme fait, .*"
+- evalScript: ${output.geste = maestro.copiedText.replace('Marquer comme fait, ', '').replace(/[^A-Za-zÀ-ÿœŒ]/g, '.')}
+- tapOn: "${output.geste}(, .*)?"
+- extendedWaitUntil:
+    visible: "Modifier"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-3-fiche
+- tapOn: "Modifier"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-4-modifier
+- tapOn:
+    text: "Fermer|Retour|Annuler"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-4-modifier-ferme
+- runFlow:
+    when:
+      notVisible: "Tout.savoir.sur.*"
+    commands:
+      - tapOn:
+          text: "${output.geste}(, .*)?"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- tapOn:
+    text: "Tout.savoir.sur.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-5-tout-savoir
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+# Les jours balayés : la semaine d'après, puis retour, puis le mois
+- swipe:
+    start: 85%,25%
+    end: 15%,25%
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-6-semaine-suivante
+- swipe:
+    start: 15%,25%
+    end: 85%,25%
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-6-semaine-retour
+- tapOn:
+    text: "Ajouter.une.tâche"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-7-ajout
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 4000
+# D'un jardin à l'autre par le menu : le repère, la mangeoire et la bulle « ? » suivent
+- takeScreenshot: p-8-premier
+- tapOn: "Mon.jardin(,.*)?"
+- extendedWaitUntil:
+    visible: "Partager.mon.jardin"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: p-8-menu
+- tapOn: ".*[Bb]alcon.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-8-second
+- tapOn: ".*[Bb]alcon.*"
+- extendedWaitUntil:
+    visible: "Partager.mon.jardin"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn: "Mon.jardin(,.*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-8-retour-premier
+# Partager : regardé, jamais envoyé ni publié
+- tapOn: "Mon.jardin(,.*)?"
+- extendedWaitUntil:
+    visible: "Partager.mon.jardin"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn: "Partager.mon.jardin"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-9-partage
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+# Le carnet : une note avec une étoile, rouverte ensuite
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-10-carnet
+- tapOn: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-10-plante
+- scrollUntilVisible:
+    element:
+      text: "Note"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Note"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "3 * 4 rangs, *bien* espaces"
+- takeScreenshot: p-11-note
+- tapOn: "Enregistrer"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-11-note-gardee
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-12-note-rouverte
+- assertVisible:
+    text: ".*3.*4 rangs.*"
+    optional: true
+- takeScreenshot: p-12-toujours-vivante
