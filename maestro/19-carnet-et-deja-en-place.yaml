@@ -1,0 +1,108 @@
+# 2.1.0 (147) : une note du carnet avec une étoile, rouverte après relance ; « Déjà en place » à l'ajout d'une plante.
+appId: com.hortenia.app
+name: 19 Carnet et deja en place
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+# Le carnet : une note avec une étoile, rouverte ensuite
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-10-carnet
+- tapOn: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-10-plante
+- tapOn: "Ajouter.:.Note.*"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "3 * 4 rangs, *bien* espaces"
+- takeScreenshot: p-11-note
+- tapOn: "Enregistrer"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-11-note-gardee
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-12-note-rouverte
+- assertVisible:
+    text: ".*3.*4 rangs.*"
+    optional: true
+- takeScreenshot: p-12-toujours-vivante
+# « Déjà en place » à l'ajout d'une plante
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn: "Ajouter.une.plante"
+- extendedWaitUntil:
+    visible: "Rechercher.*"
+    timeout: 15000
+- tapOn: "Rechercher.*"
+- inputText: "tomate"
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Tomate.*"
+    below: "\\d+.résultats?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-13-plante-cochee
+- tapOn: ".*voir.la.liste.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-13-feuille
+- tapOn:
+    text: ".*(mise en terre|en place|Pas encore|planter).*Tomate.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: p-13-etiquette
+- tapOn:
+    text: "Déjà.en.place"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: p-13-deja-en-place
+- tapOn: "OK"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: p-13-barre
+- tapOn: "(Ajouter|Terminé).*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-13-ajoutee
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-14-planning-sans-la-tomate
