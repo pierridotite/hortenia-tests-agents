@@ -70,7 +70,7 @@ name: 21 Nouveaux écrans du 149
     timeout: 6000
 - takeScreenshot: n-5-abonnement
 - tapOn:
-    text: "Essayer.*|Voir.*Plus.*|Passer.*Plus.*"
+    text: "Essayer.Vernelia.Plus.*|Passer.à.Vernelia.Plus.*"
     optional: true
 - waitForAnimationToEnd:
     timeout: 6000
