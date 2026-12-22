@@ -58,11 +58,12 @@ name: 27 Champ jaune du trousseau
     timeout: 3000
 - takeScreenshot: j-1-calculer
 - tapOn:
-    text: "Surface.cultivée.*"
-    optional: true
+    text: "Surface.cultivée,.en.*"
+- inputText: "12"
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: j-1-calculer-touche
+- assertVisible: ".*12 m².*|12|.*Surface.*12.*"
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
@@ -117,11 +118,12 @@ name: 27 Champ jaune du trousseau
     timeout: 3000
 - takeScreenshot: j-2-calculer
 - tapOn:
-    text: "Surface.cultivée.*"
-    optional: true
+    text: "Surface.cultivée,.en.*"
+- inputText: "12"
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: j-2-calculer-touche
+- assertVisible: ".*12 m².*|12|.*Surface.*12.*"
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
@@ -178,11 +180,12 @@ name: 27 Champ jaune du trousseau
     timeout: 3000
 - takeScreenshot: j-3-calculer
 - tapOn:
-    text: "Surface.cultivée.*"
-    optional: true
+    text: "Surface.cultivée,.en.*"
+- inputText: "12"
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: j-3-calculer-touche
+- assertVisible: ".*12 m².*|12|.*Surface.*12.*"
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
