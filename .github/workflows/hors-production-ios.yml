@@ -9,6 +9,10 @@
 #                       lieu de quarante
 #   REF_APPLI=<commit>  l'appli à jouer, quand ce n'est pas celle de REF
 #   PARCOURS=           vide = tous
+#   LIMITE=             secondes par parcours (600)
+#   FILMS=              1 les filme tous (défaut), 0 aucun, sinon la liste à filmer
+# Un résultat chiffré part après chacun des trois premiers parcours, puis un
+# dernier : on lit le premier sans attendre les autres.
 name: iOS - parcours hors production
 
 on:
@@ -28,6 +32,9 @@ jobs:
   ios:
     runs-on: macos-15
     timeout-minutes: 60
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "600000"
     steps:
       - uses: actions/checkout@v4
 
@@ -127,26 +134,64 @@ jobs:
           for k in DidShowContinuousPathIntroduction KeyboardDidShowProductivityTutorial DidShowGestureKeyboardIntroduction; do d com.apple.Preferences $k -bool YES; done
           xcrun simctl shutdown "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
 
-      - name: Parcours
-        env:
-          MAESTRO_CLI_NO_ANALYTICS: "1"
-          MAESTRO_DRIVER_STARTUP_TIMEOUT: "600000"
-        run: |
-          APPDIR=$(find app -maxdepth 3 -name "*.app" -type d | head -1)
-          bash "$RUNNER_TEMP/code/tools/banc-messagerie/ios.sh" "$UDID" "$APPDIR" resultats/parcours $PARCOURS | tee -a "$GITHUB_STEP_SUMMARY"
-          exit "${PIPESTATUS[0]}"
-
-      - name: Chiffrer les résultats
-        if: always()
-        run: |
-          sudo chown -R "$USER" resultats 2>/dev/null || true
-          bash outils/chiffrer.sh
+      - name: Parcours 1
+        if: ${{ !cancelled() && env.UDID != '' }}
+        run: bash outils/ios/parcours.sh 1
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: resultats-chiffres-hors-production-ios
+          name: resultats-chiffres-hors-production-ios-1
           path: resultats.chiffres/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Parcours 2
+        if: ${{ !cancelled() && env.UDID != '' }}
+        run: bash outils/ios/parcours.sh 2
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-chiffres-hors-production-ios-2
+          path: resultats.chiffres/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Parcours 3
+        if: ${{ !cancelled() && env.UDID != '' }}
+        run: bash outils/ios/parcours.sh 3
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-chiffres-hors-production-ios-3
+          path: resultats.chiffres/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Parcours suivants
+        if: ${{ !cancelled() && env.UDID != '' }}
+        run: bash outils/ios/parcours.sh 4
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-chiffres-hors-production-ios-4
+          path: resultats.chiffres/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Journaux de la préparation
+        if: ${{ always() && env.UDID == '' }}
+        run: bash outils/chiffrer.sh
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && env.UDID == '' }}
+        with:
+          name: resultats-chiffres-hors-production-ios-journaux
+          path: resultats.chiffres/
+          if-no-files-found: ignore
           retention-days: 7
 
       - name: Nettoyage
