@@ -14,10 +14,9 @@ Un plantage : écris-le tout de suite dans ton journal, avec l'heure et le geste
 - AC1 Accueil d'une personne neuve, en entier : « Je débute », DEUX lieux (« Jardin, potager » et « Balcon »), ville tapée au clavier, « Plus tard » au contour, la tomate et une autre plante,
   puis la fin de l'accueil (le jardin passe de l'hiver à la récolte) jusqu'au Jardin. À la question des lieux, reviens une fois en arrière au niveau puis avance : les lieux restent cochés.
 - JA1 Jardin : touche Vera cinq fois lentement (une autre phrase à chaque fois), puis plusieurs fois vite : elle rit. Touche « Écouter » : le bouton change d'aspect, sans blocage.
-- MS1 Messages : crée un compte avec `python3 outils/site_tests.py compte email`. Ouvre les messages depuis la Communauté, puis « Nouveau message ».
-  Le serveur ne te montre que d'autres comptes de test : cherche « agent » ou « kevin ». Si un compte de test est proposé, ouvre la conversation et envoie UN message : « Bonjour, ceci est un essai. »
-  Il apparaît une seule fois, en bas, sans que la liste saute. Si aucun compte n'est proposé, n'écris à personne et note « liste vide ». En cas de doute sur la personne, n'envoie pas.
-- RE1 Une relance : l'appli rouvre sur le Jardin, sans plantage, sans accueil rejoué ; le message envoyé est toujours là.
+- MS1 Messages : ouvre les messages depuis la Communauté, regarde la page, puis reviens. N'écris à PERSONNE et n'ouvre aucune conversation.
+  Un compte créé par le formulaire de l'appli n'est pas marqué « test » sur le serveur : « Nouveau message » lui montre de vrais membres. L'envoi se vérifie hors production.
+- RE1 Une relance : l'appli rouvre sur le Jardin, sans plantage, sans accueil rejoué.
 
 ## Rapport
 Tableau code / verdict (OK, DÉFAUT, NON TESTÉ) / captures / ce que tu as vu. En tête, une ligne : « BLOQUANT : oui/non » avec la raison.
