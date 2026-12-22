@@ -48,16 +48,16 @@ name: 34 Heure choisie
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: g-3-retour-touche
+# Un vrai toucher à l'endroit de la flèche, que la page se lise ou non
 - runFlow:
     when:
-      visible: "Rappels.et.notifications|Rappels.du.jardin.*"
-      notVisible: "Mon.niveau.*"
+      notVisible: "Mon.niveau.*|Langue.*"
     commands:
       - tapOn:
-          point: "10%,9%"
+          point: "9%,10%"
       - waitForAnimationToEnd:
           timeout: 4000
-      - takeScreenshot: g-3-retour-deuxieme-toucher
+      - takeScreenshot: g-3-toucher-a-la-place
 - runFlow:
     when:
       notVisible: "Mon.niveau.*|Langue.*"
@@ -123,13 +123,13 @@ name: 34 Heure choisie
 - takeScreenshot: g-6-enregistrer
 - runFlow:
     when:
-      visible: "Enregistrer"
+      notVisible: "Ajouter.une.tâche.*"
     commands:
       - tapOn:
-          point: "85%,9%"
+          point: "80%,11%"
       - waitForAnimationToEnd:
           timeout: 5000
-      - takeScreenshot: g-6-deuxieme-toucher
+      - takeScreenshot: g-6-toucher-a-la-place
 - runFlow:
     when:
       notVisible: "Ajouter.une.tâche.*"
