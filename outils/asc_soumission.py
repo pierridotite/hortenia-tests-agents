@@ -10,6 +10,8 @@
 - age / age-messagerie : lit / coche « Messaging and Chat » du classement par âge.
 - abonnements : lit le nom des abonnements et le délai de grâce ; ne change rien.
 - grace / grace-couper : règle le délai de grâce (16 jours, essais compris) / l'éteint.
+- abonnements-textes : lit, version par version, le nom et la description des
+              abonnements et du groupe dans chaque langue ; ne change rien.
 - captures-etat / captures : liste / remplace les captures iPhone en, de, es.
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
@@ -160,6 +162,38 @@ if action == "abonnements":
             f"{l['attributes']['locale']} « {l['attributes']['name']} » ({l['attributes'].get('state')})" for l in locs))
     g = api("GET", f"/v1/apps/{APP}/subscriptionGracePeriod", ok404=True)
     dire("délai de grâce : " + (json.dumps((g.get("data") or {}).get("attributes")) if g else "jamais réglé"))
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0)
+
+
+# Depuis l'API 4.4.1, les textes d'un abonnement (et de son groupe) vivent dans
+# une « version » : la version approuvée reste en vente pendant que la suivante
+# passe en revue (Apple : « The existing text displays on the store until the
+# new text is approved »).
+def textes_de(genre, v):
+    return api("GET", f"/v1/{genre}/{v['id']}/localizations?limit=50")["data"]
+
+
+def dire_version(genre, v):
+    dire(f"    version {v['id']} ({v['attributes'].get('state')})")
+    for l in sorted(textes_de(genre, v), key=lambda x: x["attributes"]["locale"]):
+        t = l["attributes"]
+        dire(f"      {t['locale']} : « {t.get('name')} » / « {t.get('description') or t.get('customAppName') or '-'} »")
+
+
+if action == "abonnements-textes":
+    for g in api("GET", f"/v1/apps/{APP}/subscriptionGroups?limit=50")["data"]:
+        dire(f"groupe {g['id']}")
+        for x in api("GET", f"/v1/subscriptionGroups/{g['id']}/versions?limit=20")["data"]:
+            dire_version("subscriptionGroupVersions", x)
+    for p, s in sorted(abonnements().items()):
+        dire(f"abonnement {p} ({s['attributes']['state']})")
+        for x in api("GET", f"/v1/subscriptions/{s['id']}/versions?limit=20")["data"]:
+            dire_version("subscriptionVersions", x)
+            n = api("GET", f"/v1/subscriptionVersions/{x['id']}/images?limit=10")["data"]
+            dire(f"      images : {len(n)}")
+    for r in api("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=10")["data"]:
+        dire(f"envoi en revue {r['id']} : {r['attributes'].get('state')} ({r['attributes'].get('submittedDate')})")
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
 
