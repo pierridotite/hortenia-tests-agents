@@ -89,6 +89,12 @@ name: 15 Petites mesures
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: m-7-arbres
+# 148 : un arbre trop grand est réduit, et le dit
+- tapOn:
+    text: "Ajouter.:.*"
+    index: 0
+    waitToSettleTimeoutMs: 100
+- takeScreenshot: m-7-arbre-reduit
 - repeat:
     times: 3
     commands:

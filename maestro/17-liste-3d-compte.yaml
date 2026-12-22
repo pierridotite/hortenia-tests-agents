@@ -48,7 +48,7 @@ name: 17 Liste, 3D vide et compte
     timeout: 8000
 - takeScreenshot: l-3-3d-vide
 - tapOn:
-    text: "Poser.mes.plantes"
+    text: "Poser.mes.plantes|Ajouter.une.plante"
     optional: true
 - waitForAnimationToEnd:
     timeout: 4000
@@ -77,20 +77,14 @@ name: 17 Liste, 3D vide et compte
     timeout: 15000
 - takeScreenshot: l-4-ajouter
 - tapOn: "Rechercher.*|.*basilic….*"
-- inputText: "tomates, courgettes, rosier, zzz"
+- inputText: "des tomates, 3 rosiers et un pommier"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: l-5-liste-clavier-ouvert
-- tapOn: "Ajouter.ces.*plantes"
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: l-6-liste-ajoutee
-- tapOn:
-    text: "(Ajouter|Terminé).*"
-    optional: true
+- tapOn: "Ajouter.*\\d+.*plantes?.*"
 - waitForAnimationToEnd:
     timeout: 6000
-- takeScreenshot: l-7-carnet
+- takeScreenshot: l-6-liste-ajoutee
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
@@ -100,6 +94,15 @@ name: 17 Liste, 3D vide et compte
 - extendedWaitUntil:
     visible: "Voir le plan de mon jardin"
     timeout: 30000
+# Les trois plantes sont au carnet
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: l-7-carnet
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
 # Le compte (adresse du simulateur d'Amazon : aucun courriel, compte marqué « de test »)
 - tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
 - runFlow: sous/reglages.yaml
