@@ -98,7 +98,8 @@ FORMES = {
 
 def tracer(pts, duree):
     """`axe draw` si cette version l'a, sinon des appuis successifs."""
-    p = [f"{round(x, 1)},{round(y, 1)}" for x, y in pts]
+    # jamais hors de l'écran : « -1.4 » était lu comme une option
+    p = [f"{round(max(x, 1), 1)},{round(max(y, 1), 1)}" for x, y in pts]
     if subprocess.run(["axe", "draw", "--help"], capture_output=True).returncode == 0:
         axe("draw", *p, "--duration", duree, "--verbose", delai=duree + 40)
         return "draw"
