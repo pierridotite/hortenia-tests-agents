@@ -65,10 +65,16 @@ name: 14 Planning et jardins
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: p-2-planning-bas
-# Une fiche : le titre se lit dans le nom de la case à cocher
-- copyTextFrom: "Marquer comme fait, .*"
-- evalScript: ${output.geste = maestro.copiedText.replace('Marquer comme fait, ', '').replace(/[^A-Za-zÀ-ÿœŒ]/g, '.')}
-- tapOn: "${output.geste}(, .*)?"
+# Une fiche : la ligne s'appelle « Planter l'ail, Demain » ; la case à cocher, « Marquer comme fait, … »
+- scrollUntilVisible:
+    element:
+      text: "(Planter|Semer|Tailler|Pailler|Protéger|Diviser|Récolter) .*, .*"
+    direction: UP
+    timeout: 15000
+    centerElement: true
+- tapOn:
+    text: "(Planter|Semer|Tailler|Pailler|Protéger|Diviser|Récolter) .*, .*"
+    index: 0
 - extendedWaitUntil:
     visible: "Modifier"
     timeout: 10000
@@ -91,7 +97,8 @@ name: 14 Planning et jardins
       notVisible: "Tout.savoir.sur.*"
     commands:
       - tapOn:
-          text: "${output.geste}(, .*)?"
+          text: "(Planter|Semer|Tailler|Pailler|Protéger|Diviser|Récolter) .*, .*"
+          index: 0
           optional: true
       - waitForAnimationToEnd:
           timeout: 3000
