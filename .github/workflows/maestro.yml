@@ -52,9 +52,9 @@ on:
         required: false
         default: "swangle_indirect"
       rendu:
-        description: "Android : moteur de dessin des vues (skiagl ou skiavk) ; vide = celui du système"
+        description: "Android : moteur de dessin des vues (skiagl ou skiavk) ; vide = celui du système (skiavk : captures de Maestro noires)"
         required: false
-        default: "skiavk"
+        default: ""
 
 permissions:
   contents: read

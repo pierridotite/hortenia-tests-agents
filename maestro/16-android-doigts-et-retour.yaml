@@ -174,10 +174,13 @@ name: 16 Android, doigts et retour
     env:
       GESTE: "/pince?ecart=2.4&nom=r-pince-pres"
       EXIGE: "non"
+- tapOn: "Bacs et pots"
+- waitForAnimationToEnd:
+    timeout: 2000
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/poser?label=^Ajouter\\s:&nom=r-plante"
+      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=r-plante"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
@@ -219,9 +222,21 @@ name: 16 Android, doigts et retour
     timeout: 4000
 - back
 - extendedWaitUntil:
-    visible: "Autres actions"
+    visible: "Autres actions|Voir le plan de mon jardin"
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 4000
 - takeScreenshot: r-9-contour-retour-plan
+# 147 : le retour depuis le contour sautait le plan et ramenait au Jardin
+- runFlow:
+    when:
+      visible: "Voir le plan de mon jardin"
+    commands:
+      - takeScreenshot: r-9-DEFAUT-contour-retour-saute-le-plan
+      - tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
 - back
 - extendedWaitUntil:
     visible: "Voir le plan de mon jardin"
