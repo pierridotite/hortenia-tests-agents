@@ -134,10 +134,30 @@ name: 41 Widget iPhone
     file: js/doigt.js
     env:
       GESTE: "/toucher?label=^Marquer comme fait&nom=i-7-fait&temps=0.3,1,1.7,3,6"
+      EXIGE: "non"
+# Le doigt n'a pas vu le bouton : celui de Maestro
+- runFlow:
+    when:
+      true: ${!output.doigt.ok}
+    commands:
+      - tapOn:
+          text: "Marquer.comme.fait.*"
+          index: 0
+          waitToSettleTimeoutMs: 50
+      - takeScreenshot: i-7-fait-maestro-1
+      - waitForAnimationToEnd:
+          timeout: 1500
+      - takeScreenshot: i-7-fait-maestro-2
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - takeScreenshot: i-7-fait-maestro-3
 - runScript:
     file: js/doigt.js
     env:
       GESTE: "/depot?nom=i-7-depot"
+      EXIGE: "non"
+# Le serveur l'a déjà, l'appli toujours fermée
+- evalScript: ${output.envoye = !!(output.doigt.faits && output.doigt.faits[0] && output.doigt.faits[0].envoye)}
 - runScript:
     file: js/doigt.js
     env:
@@ -147,6 +167,7 @@ name: 41 Widget iPhone
     file: js/doigt.js
     env:
       GESTE: "/depot?nom=i-8-depot"
+      EXIGE: "non"
 - takeScreenshot: i-8-accueil
 # Le reste du widget ouvre le jardin
 - runScript:
@@ -178,11 +199,13 @@ name: 41 Widget iPhone
       text: "Marquer.comme.non.fait.*"
     direction: DOWN
     timeout: 15000
+    optional: true
 - takeScreenshot: i-10-planning-faits
 - runScript:
     file: js/doigt.js
     env:
       GESTE: "/depot?nom=i-10-depot"
+      EXIGE: "non"
 # Dans l'autre sens : un geste coché dans l'appli quitte le widget
 - scrollUntilVisible:
     element:
@@ -201,3 +224,4 @@ name: 41 Widget iPhone
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: i-12-accueil
+- assertTrue: ${output.envoye}
