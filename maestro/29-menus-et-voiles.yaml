@@ -103,9 +103,19 @@ name: 29 Menus et voiles
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: v-5-apres
-- tapOn:
-    text: ".*Note.a.retirer.*"
-    point: "96%,20%"
+# iPhone : la corbeille est une action de la ligne, son bouton n'a pas de nom à lui ; on vise l'endroit
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: ".*Note.a.retirer.*"
+          point: "96%,20%"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Supprimer.la.note"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: v-6-supprimer-note
