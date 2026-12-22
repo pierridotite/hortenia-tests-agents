@@ -71,6 +71,11 @@ name: 19 Carnet et deja en place
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: p-13-plante-cochee
+# Le clavier couvre « 1 plante choisie » et « Ajouter » : la touche de recherche le ferme
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-13-sans-clavier
 - tapOn: ".*voir.la.liste.*"
 - waitForAnimationToEnd:
     timeout: 3000
