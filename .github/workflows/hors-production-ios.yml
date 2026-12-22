@@ -4,8 +4,10 @@
 # part chiffré. Se lance en poussant hors-production.env sur cette branche :
 #   BUILD_ID=gh:<run>   build simulateur du banc (ios-build.yml, banc=true)
 #   REF=<branche>       où lire les parcours (et le script de l'appli)
-#   SCRIPT_NEUF=1       remplace le script du build par celui de REF, à parties
-#                       natives égales : quelques minutes au lieu de quarante
+#   SCRIPT_NEUF=1       remplace le script du build par celui de REF_APPLI (de REF
+#                       si vide), à parties natives égales : quelques minutes au
+#                       lieu de quarante
+#   REF_APPLI=<commit>  l'appli à jouer, quand ce n'est pas celle de REF
 #   PARCOURS=           vide = tous
 name: iOS - parcours hors production
 
@@ -47,18 +49,22 @@ jobs:
         env:
           JETON: ${{ secrets.APP_REPO_TOKEN }}
         run: |
-          [[ "$REF" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "ref illisible"; exit 1; }
           ENTETE=$(printf 'x-access-token:%s' "$JETON" | base64 | tr -d '\n')
           echo "::add-mask::$ENTETE"
-          mkdir -p "$RUNNER_TEMP/code" && cd "$RUNNER_TEMP/code"
-          {
-            git init -q . && git config http.extraheader "AUTHORIZATION: basic $ENTETE" &&
-            git fetch -q --no-tags --depth 1 https://github.com/pierridotite/Hortenia "$REF" &&
-            git checkout -q --detach FETCH_HEAD
-            CODE=$?
-            git config --unset http.extraheader
-          } >> "$GITHUB_WORKSPACE/resultats/code.log" 2>&1
-          [ "${CODE:-1}" = 0 ] || { echo "lecture du dépôt privé impossible (journal chiffré)"; exit 1; }
+          lire() {
+            [[ "$1" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "ref illisible"; exit 1; }
+            mkdir -p "$2" && cd "$2"
+            {
+              git init -q . && git config http.extraheader "AUTHORIZATION: basic $ENTETE" &&
+              git fetch -q --no-tags --depth 1 https://github.com/pierridotite/Hortenia "$1" &&
+              git checkout -q --detach FETCH_HEAD
+              CODE=$?
+              git config --unset http.extraheader
+            } >> "$GITHUB_WORKSPACE/resultats/code.log" 2>&1
+            [ "${CODE:-1}" = 0 ] || { echo "lecture du dépôt privé impossible (journal chiffré)"; exit 1; }
+          }
+          lire "$REF" "$RUNNER_TEMP/code"
+          if [ -n "${REF_APPLI:-}" ]; then lire "$REF_APPLI" "$RUNNER_TEMP/appli"; fi
           echo "code lu"
 
       - name: Préparer en parallèle (outils, build, script)
@@ -79,9 +85,11 @@ jobs:
           (
             set -e
             [ "$SCRIPT_NEUF" = 1 ] || exit 0
-            cd "$RUNNER_TEMP/code/Frontend"
+            APPLI="$RUNNER_TEMP/code"; [ -z "${REF_APPLI:-}" ] || APPLI="$RUNNER_TEMP/appli"
+            AVANT="$RUNNER_TEMP/code/tools/banc-messagerie/avant-paquet.sh"
+            cd "$APPLI/Frontend"
             npm ci --no-audit --no-fund
-            [ ! -f ../tools/banc-messagerie/avant-paquet.sh ] || bash ../tools/banc-messagerie/avant-paquet.sh "$PWD"
+            [ ! -f "$AVANT" ] || bash "$AVANT" "$PWD"
             mkdir -p "$RUNNER_TEMP/script"
             NODE_ENV=production npx expo export:embed --platform ios --dev false --minify false --reset-cache \
               --entry-file index.js --bundle-output "$RUNNER_TEMP/script/main.js" --assets-dest "$RUNNER_TEMP/script/fichiers"
@@ -143,4 +151,4 @@ jobs:
 
       - name: Nettoyage
         if: always()
-        run: rm -rf app resultats "$RUNNER_TEMP/code" "$RUNNER_TEMP/script"
+        run: rm -rf app resultats "$RUNNER_TEMP/code" "$RUNNER_TEMP/appli" "$RUNNER_TEMP/script"
