@@ -1,0 +1,165 @@
+# iPhone (22/12) : une confirmation demandée depuis une page déjà ouverte s'affiche-t-elle, et les
+# suivantes ensuite ? Rien n'est confirmé : ni tâche ni jardin supprimés, titre vide refusé sur le téléphone.
+appId: com.hortenia.app
+name: 24 Confirmations
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+# 1. Supprimer la tâche, depuis la page « Modifier »
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "(Planter|Semer|Tailler|Pailler|Protéger|Diviser|Récolter) .*, .*"
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
+- tapOn:
+    text: "(Planter|Semer|Tailler|Pailler|Protéger|Diviser|Récolter) .*, .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Modifier"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Modifier"
+- extendedWaitUntil:
+    visible: "Supprimer.la.tâche"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: f-1-modifier
+- tapOn: "Supprimer.la.tâche"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: f-2-supprimer-tache
+- runFlow:
+    when:
+      visible: ".*sera.retirée.du.planning.*"
+    commands:
+      - takeScreenshot: f-2-fenetre-vue
+      - tapOn: "Annuler"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: f-3-apres
+- tapOn:
+    text: "Retour|Fermer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: f-4-planning
+- tapOn:
+    text: "Retour"
+    optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 15000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: f-4-jardin
+# 2. Sans relancer : le menu du jardin
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: f-5-carnet
+- tapOn:
+    text: "Options.du.jardin"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: f-6-menu
+- tapOn:
+    text: "Supprimer.le.jardin.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: f-7-supprimer-jardin
+- runFlow:
+    when:
+      visible: "Voulez.vous.vraiment.*"
+    commands:
+      - takeScreenshot: f-7-fenetre-vue
+      - tapOn: "Annuler"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: f-7-annulee
+# 3. Après relance, la même demande au menu du jardin, puis un titre vide sur « Modifier »
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn: "Options.du.jardin"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Supprimer.le.jardin.*"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: f-8-supprimer-jardin-seul
+- runFlow:
+    when:
+      visible: "Voulez.vous.vraiment.*"
+    commands:
+      - tapOn: "Annuler"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "(Planter|Semer|Tailler|Pailler|Protéger|Diviser|Récolter) .*, .*"
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
+- tapOn:
+    text: "(Planter|Semer|Tailler|Pailler|Protéger|Diviser|Récolter) .*, .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Modifier"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Modifier"
+- extendedWaitUntil:
+    visible: "Supprimer.la.tâche"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Planter|Semer|Tailler|Pailler|Protéger|Diviser|Récolter) .*"
+    index: 0
+- eraseText: 60
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: f-9-titre-vide
+- tapOn: "Enregistrer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: f-9-enregistrer
