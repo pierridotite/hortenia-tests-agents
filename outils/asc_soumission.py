@@ -12,6 +12,9 @@
 - grace / grace-couper : règle le délai de grâce (16 jours, essais compris) / l'éteint.
 - abonnements-textes : lit, version par version, le nom et la description des
               abonnements et du groupe dans chaque langue ; ne change rien.
+- abonnements-langues : prépare ces textes en anglais, allemand et espagnol dans
+              une nouvelle version de chaque abonnement ; rien ne part en revue.
+- abonnements-envoyer : envoie ces versions préparées en revue.
 - captures-etat / captures : liste / remplace les captures iPhone en, de, es.
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
@@ -194,6 +197,68 @@ if action == "abonnements-textes":
             dire(f"      images : {len(n)}")
     for r in api("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=10")["data"]:
         dire(f"envoi en revue {r['id']} : {r['attributes'].get('state')} ({r['attributes'].get('submittedDate')})")
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0)
+
+
+# « abonnements-langues » : le nom de l'abonnement au moment de payer, dans la
+# langue de la personne (oui de Pierre du 22/12/2026). Apple reprend le français
+# approuvé dans la nouvelle version ; il est vérifié mot pour mot, et remis s'il
+# manque. Rejouable : ce qui est déjà juste n'est pas réécrit.
+MOTS = {
+    "en": {"annuel": "Vernelia Plus Yearly", "mensuel": "Vernelia Plus Monthly",
+           "illimite": "Unlimited photo diagnosis, Vera and alerts", "acces": "Access to every Plus feature"},
+    "de": {"annuel": "Vernelia Plus jährlich", "mensuel": "Vernelia Plus monatlich",
+           "illimite": "Foto-Diagnose, Vera und Warnungen unbegrenzt", "acces": "Zugriff auf alle Plus-Funktionen"},
+    "es": {"annuel": "Vernelia Plus anual", "mensuel": "Vernelia Plus mensual",
+           "illimite": "Vera, diagnósticos y avisos sin límite", "acces": "Acceso a todas las funciones Plus"},
+}
+REGIONS = {"en-US": "en", "en-GB": "en", "en-AU": "en", "en-CA": "en", "de-DE": "de", "es-ES": "es", "es-MX": "es"}
+PRODUITS = {"premium_monthly": ("mensuel", "acces"), "premium_yearly": ("annuel", "acces"),
+            "hortenia_plus_annuel_14j": ("annuel", "illimite"), "hortenia_plus_annuel_sans_essai": ("annuel", "illimite")}
+VERSIONS = {"abonnement": ("subscriptions", "subscription", "subscriptionVersions", "subscriptionVersion", "subscriptionLocalizations"),
+            "groupe": ("subscriptionGroups", "subscriptionGroup", "subscriptionGroupVersions", "subscriptionGroupVersion", "subscriptionGroupLocalizations")}
+
+
+def preparer_textes(genre, ident, voulus):
+    parents, parent, versions, _, langues = VERSIONS[genre]
+    toutes = api("GET", f"/v1/{parents}/{ident}/versions?limit=20")["data"]
+    en_ligne = next(x for x in toutes if x["attributes"]["state"] == "APPROVED")
+    fr = next(l["attributes"] for l in textes_de(versions, en_ligne) if l["attributes"]["locale"] == "fr-FR")
+    voulus = {"fr-FR": {k: fr.get(k) for k in ("name", "description") if fr.get(k)}, **voulus}
+    v = next((x for x in toutes if x["attributes"]["state"] == "PREPARE_FOR_SUBMISSION"), None)
+    if not v:
+        v = api("POST", f"/v1/{versions}", {"data": {"type": versions,
+                "relationships": {parent: {"data": {"type": parents, "id": ident}}}}})["data"]
+    la = {l["attributes"]["locale"]: l for l in textes_de(versions, v)}
+    for locale, attributs in voulus.items():
+        l = la.get(locale)
+        if l and all(l["attributes"].get(k) == x for k, x in attributs.items()):
+            continue
+        if l:
+            api("PATCH", f"/v2/{langues}/{l['id']}", {"data": {"type": langues, "id": l["id"], "attributes": attributs}})
+        else:
+            api("POST", f"/v2/{langues}", {"data": {"type": langues, "attributes": {"locale": locale, **attributs},
+                "relationships": {"version": {"data": {"type": versions, "id": v["id"]}}}}})
+    relu = {l["attributes"]["locale"]: l["attributes"] for l in textes_de(versions, v)}
+    faux = [c for c, t in voulus.items() if any((relu.get(c) or {}).get(k) != x for k, x in t.items())]
+    dire_version(versions, v)
+    if faux:
+        sys.exit(f"textes relus différents de ceux demandés : {', '.join(faux)}")
+
+
+if action == "abonnements-langues":
+    for l in MOTS.values():
+        assert all(len(l[k]) <= 30 for k in ("annuel", "mensuel")) and all(len(l[k]) <= 45 for k in ("illimite", "acces"))
+    connus = abonnements()
+    if set(connus) != set(PRODUITS):
+        sys.exit(f"abonnements inattendus : {sorted(set(connus) ^ set(PRODUITS))}")
+    for p, (nom, texte) in PRODUITS.items():
+        dire(f"abonnement {p}")
+        preparer_textes("abonnement", connus[p]["id"], {r: {"name": MOTS[l][nom], "description": MOTS[l][texte]} for r, l in REGIONS.items()})
+    for g in api("GET", f"/v1/apps/{APP}/subscriptionGroups?limit=50")["data"]:
+        dire(f"groupe {g['id']}")
+        preparer_textes("groupe", g["id"], {r: {"name": "Vernelia Plus"} for r in REGIONS})
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
 
