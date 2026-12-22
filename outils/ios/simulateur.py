@@ -19,8 +19,15 @@ runtimes.sort(key=lambda r: [int(x) for x in r["version"].split(".")])
 if not runtimes:
     sys.exit("Aucun runtime iOS sur ce Mac")
 choix = [r for r in runtimes if r["version"].split(".")[0] == str(version)] or runtimes
-runtime = choix[-1]
-types = {t["name"]: t for t in runtime.get("supportedDeviceTypes") or d["devicetypes"]}
+
+
+def types_de(r):
+    return {t["name"]: t for t in r.get("supportedDeviceTypes") or d["devicetypes"]}
+
+
+# un même iOS 27.2 existe deux fois : pour l'iPhone Duo, et pour les autres
+runtime = ([r for r in choix if voulu in types_de(r)] or choix)[-1]
+types = types_de(runtime)
 if voulu in types:
     modele = voulu
 else:
