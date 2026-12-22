@@ -109,6 +109,18 @@ name: 17 Liste, 3D vide et compte
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Sauvegarder mon jardin)([,.] .*)?"
     timeout: 15000
+# La page de connexion, regardée seulement
+- tapOn:
+    text: "J.ai.déjà.un.compte"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: l-8-connexion
+- tapOn:
+    text: "Retour|Fermer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: "(.*[,.] )?(Avec un e-mail)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Sauvegarder.votre.jardin|Créer.votre.compte)([,.] .*)?"
@@ -135,6 +147,14 @@ name: 17 Liste, 3D vide et compte
       - tapOn: "Jeanne"
       - inputText: "Maestro"
 - takeScreenshot: l-9-avant-de-creer
+# 148, iPhone SE : « Créer mon compte » restait sous le clavier, le toucher tapait une lettre
+- swipe:
+    start: 50%, 40%
+    end: 50%, 12%
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: l-9-bouton
 - tapOn: "(.*[,.] )?(Créer mon compte)([,.] .*)?"
 - extendedWaitUntil:
     notVisible: "(.*[,.] )?(Sauvegarder.votre.jardin|Créer.votre.compte)([,.] .*)?"
