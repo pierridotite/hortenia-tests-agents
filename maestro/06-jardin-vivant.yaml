@@ -7,6 +7,7 @@ name: 06 Jardin vivant
     env:
       CONTOUR: "non"
       LIEU: ${LIEU_CHOISI}
+      RECHERCHE: "oui"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: vivant-1-repos
@@ -78,11 +79,31 @@ name: 06 Jardin vivant
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: vivant-7-plan
+- tapOn:
+    text: "(.*[,.] )?(3D)([,.] .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: vivant-7-3d
+- tapOn:
+    text: "(.*[,.] )?(Plan)([,.] .*)?"
+    optional: true
 - tapOn: "Revenir au jardin"
 - extendedWaitUntil:
     visible: "Album des visiteurs.*"
     timeout: 10000
 - takeScreenshot: vivant-8-retour
+# Une plante du jardin dessiné : son nom, puis la page du jardin
+- runFlow:
+    when:
+      visible: "Tomate.*"
+    commands:
+      - tapOn:
+          text: "Tomate.*"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: vivant-8-plante
 # Relance : le jardin revient, sans accueil rejoué
 - stopApp
 - launchApp:

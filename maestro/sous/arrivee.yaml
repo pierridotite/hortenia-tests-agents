@@ -3,7 +3,8 @@
 # saison, « Votre jardin est prêt », paywall fermé sans rien acheter.
 # Accueil de la 2.0.0 (Vernelia) depuis le 13/12 ; contour à coins glissés depuis la 2.1.0 (22/12).
 # L'appelant donne CONTOUR : oui (contour réglé par ses mesures) ou non (« Plus tard »), et
-# LIEU : oui (ville cherchée) ou non (« Je le ferai plus tard »).
+# LIEU : oui (ville cherchée) ou non (« Je le ferai plus tard »), et
+# RECHERCHE : oui (« tomate » tapée au clavier) ou non (plantes de saison proposées).
 appId: com.hortenia.app
 env:
   VILLE: Draveil
@@ -136,22 +137,50 @@ env:
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
     timeout: 20000
-# 1.8.7 (123/160) : « Ajouter Ail, Cresson alénois et Échalote grise » (plantes nommées) ;
-# « Ajouter : Ail » (le + d'une plante) et « Ajouter 3 plantes » ne correspondent pas.
-- extendedWaitUntil:
-    visible: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
-    timeout: 20000
-- tapOn: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
-# Toucher parfois perdu sur iPhone (18/11, B) : le bouton reste, on retouche
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 4000
+- takeScreenshot: jardin-3-plantes
+# PLANTE cherchée au clavier (2.1.0 : le champ perdait le clavier), sinon les suggestions
 - runFlow:
     when:
-      visible: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
+      true: ${RECHERCHE == 'oui'}
     commands:
+      - tapOn: "Rechercher une plante.*"
+      - inputText: "tomate"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: jardin-3-recherche-plante
+      - tapOn:
+          text: "Tomate.*"
+          below: "\\d+ résultats?"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: jardin-3-plante-cochee
+      - pressKey: Enter
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(Continuer)([,.] .*)?"
+          timeout: 10000
+      - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+- runFlow:
+    when:
+      true: ${RECHERCHE != 'oui'}
+    commands:
+      # 1.8.7 (123/160) : « Ajouter Ail, Cresson alénois et Échalote grise » (plantes nommées) ;
+      # « Ajouter : Ail » (le + d'une plante) et « Ajouter 3 plantes » ne correspondent pas.
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
+          timeout: 20000
       - tapOn: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
+      # Toucher parfois perdu sur iPhone (18/11, B) : le bouton reste, on retouche
       - waitForAnimationToEnd:
           timeout: 5000
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
+          commands:
+            - tapOn: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
+            - waitForAnimationToEnd:
+                timeout: 5000
 # B : les plantes ajoutées, « Voir ma saison », la préparation, puis « Votre saison à … »
 - runFlow:
     when:
