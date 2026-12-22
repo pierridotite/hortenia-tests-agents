@@ -28,14 +28,14 @@ name: 06 Jardin vivant
       - waitForAnimationToEnd:
           timeout: 3000
       - takeScreenshot: vivant-1-geste
-      - tapOn: "C.est fait"
+      - tapOn: ".*C.est fait.*"
       - extendedWaitUntil:
-          visible: "Voir mon jardin"
+          visible: ".*Voir mon jardin.*"
           timeout: 10000
       - waitForAnimationToEnd:
           timeout: 3000
       - takeScreenshot: vivant-1-geste-fait
-      - tapOn: "Voir mon jardin"
+      - tapOn: ".*Voir mon jardin.*"
       - extendedWaitUntil:
           visible: "Album des visiteurs.*"
           timeout: 10000
