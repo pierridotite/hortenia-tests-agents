@@ -103,7 +103,7 @@ name: 19 Carnet et deja en place
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: p-13-barre
-- tapOn: "(Ajouter|Terminé).*"
+- tapOn: "Ajouter.\\d+.plantes?"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p-13-ajoutee
