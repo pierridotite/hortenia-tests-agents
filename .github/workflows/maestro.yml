@@ -35,6 +35,10 @@ on:
         required: false
         default: ""
 
+      adresses:
+        description: "coupees : le service d'adresses (nominatim) ne répond jamais"
+        required: false
+        default: ""
       densite:
         description: "Android : densité de l'écran de 1080 de large (480 = 360 points, 420 = 411)"
         required: false
@@ -80,6 +84,11 @@ jobs:
         run: |
           sudo apt-get install -y -qq dnsmasq dnsutils >/dev/null 2>&1 || sudo apt-get update -qq && sudo apt-get install -y -qq dnsmasq dnsutils >/dev/null
           printf 'listen-address=127.0.0.1\nbind-interfaces\nno-resolv\nserver=8.8.8.8\nserver=1.1.1.1\naddress=/posthog.com/0.0.0.0\naddress=/posthog.com/::\naddress=/facebook.com/0.0.0.0\naddress=/facebook.net/0.0.0.0\n' | sudo tee /etc/dnsmasq.d/hortenia.conf
+          # Service d'adresses muet : une adresse où rien ne répond
+          if [ "${{ inputs.adresses }}" = coupees ]; then
+            echo 'address=/nominatim.openstreetmap.org/10.255.255.1' | sudo tee -a /etc/dnsmasq.d/hortenia.conf
+            sudo iptables -I OUTPUT -d 10.255.255.1 -j DROP
+          fi
           sudo systemctl restart dnsmasq
           test "$(dig +short eu.i.posthog.com @127.0.0.1)" = "0.0.0.0"
           for h in eu.i.posthog.com eu-assets.i.posthog.com eu.posthog.com; do
@@ -166,6 +175,11 @@ jobs:
             IPS="$IPS $(dig +short A "$h" @8.8.8.8 | grep -E '^[0-9.]+$' | tr '\n' ' ')"
             printf '0.0.0.0 %s\n:: %s\n' "$h" "$h" | sudo tee -a /etc/hosts >/dev/null
           done
+          # Service d'adresses muet : une adresse où rien ne répond
+          if [ "${{ inputs.adresses }}" = coupees ]; then
+            printf '10.255.255.1 nominatim.openstreetmap.org\n' | sudo tee -a /etc/hosts >/dev/null
+            IPS="$IPS 10.255.255.1"
+          fi
           echo "block drop out quick proto { tcp udp } to { $(echo $IPS | tr ' ' ',') }" | sudo pfctl -a com.apple/hortenia -f - 2>/dev/null
           sudo pfctl -E 2>/dev/null || true
           sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true

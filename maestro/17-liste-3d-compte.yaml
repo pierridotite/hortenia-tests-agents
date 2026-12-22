@@ -1,0 +1,136 @@
+# 2.1.0 (148) : l'accueil après « Plus tard » (à jouer avec `adresses: coupees`), une liste de plantes
+# tapée d'un coup, clavier ouvert, la 3D d'un plan vide, la création de compte.
+appId: com.hortenia.app
+name: 17 Liste, 3D vide et compte
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: l-1-jardin
+# La 3D d'un plan où rien n'est posé
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Dessinez.votre.jardin|Dessiner.mon.jardin|S.approcher"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Je.connais.ses.mesures"
+- extendedWaitUntil:
+    visible: "Ses.mesures"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+- inputText: "8"
+- tapOn:
+    text: "Longueur"
+    index: 1
+- inputText: "5"
+- tapOn: "Appliquer"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: l-2-plan-vide
+- tapOn: "(.*[,.] )?(3D)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: l-3-3d-vide
+- tapOn:
+    text: "Poser.mes.plantes"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: l-3-poser
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+# Toute sa liste d'un coup, sans fermer le clavier
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "Ajouter.une.plante"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Ajouter.une.plante"
+- extendedWaitUntil:
+    visible: "Rechercher.*|.*basilic….*"
+    timeout: 15000
+- takeScreenshot: l-4-ajouter
+- tapOn: "Rechercher.*|.*basilic….*"
+- inputText: "tomates, courgettes, rosier, zzz"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: l-5-liste-clavier-ouvert
+- tapOn: "Ajouter.ces.*plantes"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: l-6-liste-ajoutee
+- tapOn:
+    text: "(Ajouter|Terminé).*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: l-7-carnet
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+# Le compte (adresse du simulateur d'Amazon : aucun courriel, compte marqué « de test »)
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- runFlow: sous/reglages.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Sauvegarder mon jardin)([,.] .*)?"
+    timeout: 15000
+- tapOn: "(.*[,.] )?(Avec un e-mail)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Sauvegarder votre jardin|Créer votre compte)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: l-8-compte
+- tapOn: "vous@exemple.fr"
+- inputText: ${EMAIL}
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: l-9-courriel-clavier
+- tapOn: "6 caractères minimum"
+- inputText: ${MOT_DE_PASSE}
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: l-9-prenom-rempli
+- hideKeyboard:
+    optional: true
+- runFlow:
+    when:
+      visible: "Jeanne"
+    commands:
+      - tapOn: "Jeanne"
+      - inputText: "Maestro"
+- takeScreenshot: l-9-avant-de-creer
+- tapOn: "(.*[,.] )?(Créer mon compte)([,.] .*)?"
+- extendedWaitUntil:
+    notVisible: "(.*[,.] )?(Sauvegarder votre jardin|Créer votre compte)([,.] .*)?"
+    timeout: 30000
+- runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: l-10-compte-cree
