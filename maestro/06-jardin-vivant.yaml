@@ -36,6 +36,18 @@ name: 06 Jardin vivant
           timeout: 3000
       - takeScreenshot: vivant-1-geste-fait
       - tapOn: ".*Voir mon jardin.*"
+      # Le premier geste donne un badge en pleine page
+      - extendedWaitUntil:
+          visible: "Nouveau badge|Album des visiteurs.*"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - runFlow:
+          when:
+            visible: "Nouveau badge"
+          commands:
+            - takeScreenshot: vivant-1-badge
+            - tapOn: "Continuer"
       - extendedWaitUntil:
           visible: "Album des visiteurs.*"
           timeout: 10000
