@@ -196,6 +196,8 @@ name: 30 Un champ après l'autre
     timeout: 4000
 - tapOn:
     text: "Rechercher.une.plante.*"
+# (la recherche du premier tour est gardée)
+- eraseText: 10
 - inputText: "basilic"
 - waitForAnimationToEnd:
     timeout: 4000
