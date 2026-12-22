@@ -94,9 +94,18 @@ name: 24 Confirmations
     timeout: 3000
     optional: true
 - takeScreenshot: f-6-menu
+# iPhone, 150 : tout le menu ne fait qu'un bloc (défaut VoiceOver signalé), le texte seul viserait son milieu
 - tapOn:
-    text: ".*Supprimer.le.jardin.*"
+    text: "Supprimer.le.jardin.*"
     optional: true
+- runFlow:
+    when:
+      platform: iOS
+      visible: ".*Modifier.le.jardin.*Supprimer.le.jardin.*"
+    commands:
+      - takeScreenshot: menu-en-un-bloc
+      - tapOn:
+          point: "50%,84%"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: f-7-supprimer-jardin
@@ -130,7 +139,18 @@ name: 24 Confirmations
     timeout: 3000
     optional: true
 - takeScreenshot: f-8-menu
-- tapOn: ".*Supprimer.le.jardin.*"
+# iPhone, 150 : tout le menu ne fait qu'un bloc (défaut VoiceOver signalé), le texte seul viserait son milieu
+- tapOn:
+    text: "Supprimer.le.jardin.*"
+    optional: true
+- runFlow:
+    when:
+      platform: iOS
+      visible: ".*Modifier.le.jardin.*Supprimer.le.jardin.*"
+    commands:
+      - takeScreenshot: menu-en-un-bloc
+      - tapOn:
+          point: "50%,84%"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: f-8-supprimer-jardin-seul
