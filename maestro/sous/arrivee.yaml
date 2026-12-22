@@ -59,7 +59,7 @@ env:
     direction: DOWN
 - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Où est votre jardin.\\?)([,.] .*)?"
+    visible: "(.*[,.] )?(Où.est.votre.jardin.\\?)([,.] .*)?"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -69,7 +69,7 @@ env:
     when:
       true: ${LIEU == 'non'}
     commands:
-      - tapOn: "(.*[,.] )?(Je le ferai plus tard)([,.] .*)?"
+      - tapOn: "(.*[,.] )?(Je.le.ferai.plus.tard)([,.] .*)?"
 - runFlow:
     when:
       true: ${LIEU != 'non'}
@@ -81,21 +81,21 @@ env:
           timeout: 15000
       - tapOn: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
       - extendedWaitUntil:
-          visible: "(.*[,.] )?(Votre jardin est ici.\\?)([,.] .*)?"
+          visible: "(.*[,.] )?(Votre.jardin.est.ici.\\?)([,.] .*)?"
           timeout: 20000
       # 146 : la photo se place, puis on en fait le tour du doigt (CONTOUR: doigt) ou « Plus tard »
       - waitForAnimationToEnd:
           timeout: 5000
       - runFlow:
           when:
-            visible: "Dessiner mon jardin|S.approcher"
+            visible: "Dessiner.mon.jardin|S.approcher"
           commands:
             - takeScreenshot: jardin-1-viser
             - runFlow:
                 when:
                   true: ${CONTOUR != 'doigt'}
                 commands:
-                  - tapOn: "Plus tard"
+                  - tapOn: "Plus.tard"
             - runFlow:
                 when:
                   true: ${CONTOUR == 'doigt'}
@@ -104,9 +104,9 @@ env:
       - takeScreenshot: jardin-1-lieu
       - runFlow:
           when:
-            visible: "(.*[,.] )?(Oui, il est ici)([,.] .*)?"
+            visible: "(.*[,.] )?(Oui,.il.est.ici)([,.] .*)?"
           commands:
-            - tapOn: "(.*[,.] )?(Oui, il est ici)([,.] .*)?"
+            - tapOn: "(.*[,.] )?(Oui,.il.est.ici)([,.] .*)?"
             - extendedWaitUntil:
                 visible: "(.*[,.] )?(Quel est son contour.*)([,.] .*)?"
                 timeout: 20000
@@ -117,12 +117,12 @@ env:
                 when:
                   true: ${CONTOUR != 'oui'}
                 commands:
-                  - tapOn: "(.*[,.] )?(Plus tard)([,.] .*)?"
+                  - tapOn: "(.*[,.] )?(Plus.tard)([,.] .*)?"
             - runFlow:
                 when:
                   true: ${CONTOUR == 'oui'}
                 commands:
-                  - tapOn: "(.*[,.] )?(Je connais ses mesures)([,.] .*)?"
+                  - tapOn: "(.*[,.] )?(Je.connais.ses.mesures)([,.] .*)?"
                   - extendedWaitUntil:
                       visible: "(.*[,.] )?(Ses mesures)([,.] .*)?"
                       timeout: 10000
@@ -183,7 +183,7 @@ env:
     when:
       true: ${RECHERCHE == 'oui'}
     commands:
-      - tapOn: "Rechercher une plante.*"
+      - tapOn: "Rechercher.une.plante.*"
       - inputText: "tomate"
       - waitForAnimationToEnd:
           timeout: 4000
@@ -226,7 +226,7 @@ env:
     commands:
       - tapOn: "(.*[,.] )?(Voir ma saison)([,.] .*)?"
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Votre jardin est prêt.*|Votre saison.*|Découvrir mon jardin.*)([,.] .*)?"
+    visible: "(.*[,.] )?(Votre.jardin.est.prêt.*|Votre.saison.*|Découvrir.mon.jardin.*)([,.] .*)?"
     timeout: 40000
 - takeScreenshot: jardin-4-pret
 # 2.1.0 (143) : la fin de l'accueil fait voyager le jardin de décembre à la première récolte
@@ -235,10 +235,10 @@ env:
 - takeScreenshot: jardin-4-pret-fin
 - scrollUntilVisible:
     element:
-      text: "(.*[,.] )?(Découvrir mon jardin.*|Continuer)([,.] .*)?"
+      text: "(.*[,.] )?(Découvrir.mon.jardin.*|Continuer)([,.] .*)?"
     direction: DOWN
     timeout: 15000
-- tapOn: "(.*[,.] )?(Découvrir mon jardin.*|Continuer)([,.] .*)?"
+- tapOn: "(.*[,.] )?(Découvrir.mon.jardin.*|Continuer)([,.] .*)?"
 # Version B de T1 : demande de notifications ; version B de T4 : « Essayez tout de suite »
 - runFlow: fenetres.yaml
 - runFlow:
@@ -264,9 +264,9 @@ env:
           optional: true
 - runFlow:
     when:
-      visible: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus tard)([,.] .*)?"
+      visible: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard)([,.] .*)?"
     commands:
-      - tapOn: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus tard)([,.] .*)?"
+      - tapOn: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Profil)([,.] .*)?"
     timeout: 45000

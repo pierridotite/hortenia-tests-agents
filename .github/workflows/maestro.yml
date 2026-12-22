@@ -170,6 +170,7 @@ jobs:
           python3 outils/ios/simulateur.py "$MODELE" 26 > "$RUNNER_TEMP/sim.env"
           cat "$RUNNER_TEMP/sim.env" | tee -a "$GITHUB_ENV"
           UDID=$(grep '^UDID=' "$RUNNER_TEMP/sim.env" | cut -d= -f2)
+          bash outils/ios/apple-muet.sh
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
           d() { xcrun simctl spawn "$UDID" defaults write "$@"; }
           d -g AppleLanguages -array fr-FR

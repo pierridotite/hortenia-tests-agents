@@ -73,7 +73,7 @@ name: 12 Tracé et plan
 # Le contour, repris depuis le plan
 - tapOn: ".*Contour"
 - extendedWaitUntil:
-    visible: "Votre jardin fait.*"
+    visible: "Votre.jardin.fait.*"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000
@@ -84,7 +84,7 @@ name: 12 Tracé et plan
       GESTE: "/tirer?label=^Coin du jardin&i=2&dx=25&dy=30&nom=plan-coin"
       EXIGE: "non"
 - takeScreenshot: plan-6-coin
-- tapOn: "C.est bon"
+- tapOn: "C.est.bon"
 - extendedWaitUntil:
     visible: "Autres actions"
     timeout: 20000
