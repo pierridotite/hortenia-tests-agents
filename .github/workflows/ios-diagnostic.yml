@@ -17,6 +17,10 @@ on:
         description: Version majeure d'iOS
         required: false
         default: "26"
+      parties:
+        description: Parties du banc (Dessins, Controle, accueil)
+        required: false
+        default: "Dessins Controle accueil"
 
 permissions:
   contents: read
@@ -70,11 +74,13 @@ jobs:
           xcrun simctl shutdown "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
           xcrun simctl status_bar "$UDID" override --time 10:09 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
       - name: Banc
+        env:
+          PARTIES: ${{ inputs.parties }}
         run: |
           mkdir -p resultats
           cp "$RUNNER_TEMP/sim.env" resultats/simulateur.txt; date >> resultats/simulateur.txt
           xcrun simctl list runtimes >> resultats/simulateur.txt
-          bash app/Frontend/scripts/banc-widget-ios/banc.sh "$UDID" "$PWD/resultats"
+          bash app/Frontend/scripts/banc-widget-ios/banc.sh "$UDID" "$PWD/resultats" "$PARTIES"
       - name: Chiffrer
         if: always()
         run: bash outils/chiffrer.sh
