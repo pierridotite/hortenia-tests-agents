@@ -11,6 +11,37 @@ name: 06 Jardin vivant
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: vivant-1-repos
+# Le geste du jour (bulle de Vera, « Voir comment »)
+- extendedWaitUntil:
+    visible: ".*Voir comment.*"
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      visible: ".*Voir comment.*"
+    commands:
+      - takeScreenshot: vivant-1-bulle-geste
+      - tapOn: ".*Voir comment.*"
+      - extendedWaitUntil:
+          visible: "Le geste du jour"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: vivant-1-geste
+      - tapOn: "C.est fait"
+      - extendedWaitUntil:
+          visible: "Voir mon jardin"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: vivant-1-geste-fait
+      - tapOn: "Voir mon jardin"
+      - extendedWaitUntil:
+          visible: "Album des visiteurs.*"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: vivant-1-trace-geste
 - startRecording: vivant-defilement
 - swipe:
     start: 50%,75%
