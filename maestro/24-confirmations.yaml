@@ -57,6 +57,15 @@ name: 24 Confirmations
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: f-4-planning
+# Vu sur iPhone (150) : la fenêtre n'arrive qu'une fois « Modifier » refermée. On l'annule pour continuer.
+- runFlow:
+    when:
+      visible: ".*sera.retirée.du.planning.*"
+    commands:
+      - takeScreenshot: f-4-fenetre-en-retard
+      - tapOn: "Annuler"
+      - waitForAnimationToEnd:
+          timeout: 3000
 - tapOn:
     text: "Retour"
     optional: true
@@ -79,6 +88,11 @@ name: 24 Confirmations
     optional: true
 - waitForAnimationToEnd:
     timeout: 3000
+# Le menu glisse encore : un toucher trop tôt tombe sur la ligne d'à côté
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 3000
+    optional: true
 - takeScreenshot: f-6-menu
 - tapOn:
     text: ".*Supprimer.le.jardin.*"
@@ -111,6 +125,11 @@ name: 24 Confirmations
 - tapOn: "Options.du.jardin"
 - waitForAnimationToEnd:
     timeout: 3000
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 3000
+    optional: true
+- takeScreenshot: f-8-menu
 - tapOn: ".*Supprimer.le.jardin.*"
 - waitForAnimationToEnd:
     timeout: 4000
