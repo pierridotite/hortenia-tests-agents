@@ -15,7 +15,7 @@ Un plantage : écris-le tout de suite dans ton journal, avec l'heure et le geste
   puis la fin de l'accueil (le jardin passe de l'hiver à la récolte) jusqu'au Jardin. À la question des lieux, reviens une fois en arrière au niveau puis avance : les lieux restent cochés.
 - JA1 Jardin : touche Vera cinq fois lentement (une autre phrase à chaque fois), puis plusieurs fois vite : elle rit. Touche « Écouter » : le bouton change d'aspect, sans blocage.
 - MS1 Messages : ouvre les messages depuis la Communauté, regarde la page, puis reviens. N'écris à PERSONNE et n'ouvre aucune conversation.
-  Un compte créé par le formulaire de l'appli n'est pas marqué « test » sur le serveur : « Nouveau message » lui montre de vrais membres. L'envoi se vérifie hors production.
+  La liste proposée à l'ouverture de « Nouveau message » montre de vrais membres. La recherche par nom, elle, ne montre que des comptes de test. L'envoi se vérifie hors production.
 - RE1 Une relance : l'appli rouvre sur le Jardin, sans plantage, sans accueil rejoué.
 
 ## Rapport
