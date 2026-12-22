@@ -12,7 +12,11 @@ appId: com.hortenia.app
       - waitForAnimationToEnd:
           timeout: 5000
 - takeScreenshot: trace-1-viser
-- tapOn: "Dessiner.mon.jardin"
+- runFlow:
+    when:
+      visible: "Dessiner.mon.jardin"
+    commands:
+      - tapOn: "Dessiner.mon.jardin"
 - extendedWaitUntil:
     visible: "Dessinez.votre.jardin"
     timeout: 10000

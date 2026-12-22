@@ -13,7 +13,7 @@ name: 16 Android, doigts et retour
 # Retour depuis la photo : on revient au Jardin, l'appli ne se ferme pas
 - tapOn: "Voir le plan de mon jardin"
 - extendedWaitUntil:
-    visible: "Dessiner.mon.jardin|S.approcher"
+    visible: "Dessinez.votre.jardin|Dessiner.mon.jardin|S.approcher"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000
@@ -25,7 +25,7 @@ name: 16 Android, doigts et retour
 - takeScreenshot: r-1-retour-jardin
 - tapOn: "Voir le plan de mon jardin"
 - extendedWaitUntil:
-    visible: "Dessiner.mon.jardin|S.approcher"
+    visible: "Dessinez.votre.jardin|Dessiner.mon.jardin|S.approcher"
     timeout: 20000
 - repeat:
     times: 4
@@ -35,7 +35,11 @@ name: 16 Android, doigts et retour
       - tapOn: "S.approcher"
       - waitForAnimationToEnd:
           timeout: 5000
-- tapOn: "Dessiner.mon.jardin"
+- runFlow:
+    when:
+      visible: "Dessiner.mon.jardin"
+    commands:
+      - tapOn: "Dessiner.mon.jardin"
 - extendedWaitUntil:
     visible: "Dessinez.votre.jardin"
     timeout: 10000
@@ -141,7 +145,11 @@ name: 16 Android, doigts et retour
             - tapOn: "S.approcher"
             - waitForAnimationToEnd:
                 timeout: 5000
-      - tapOn: "Dessiner.mon.jardin"
+      - runFlow:
+          when:
+            visible: "Dessiner.mon.jardin"
+          commands:
+            - tapOn: "Dessiner.mon.jardin"
       - extendedWaitUntil:
           visible: "Dessinez.votre.jardin"
           timeout: 10000
