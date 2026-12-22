@@ -68,6 +68,18 @@ name: 26 Fenêtres corrigées
     timeout: 3000
 - takeScreenshot: h-2-apres
 # La même, confirmée
+# (Android : le clavier revient sur le titre et couvre le bouton)
+- scrollUntilVisible:
+    element:
+      text: ".*Supprimer.la.tâche.*"
+    direction: DOWN
+    timeout: 10000
+    optional: true
+- runFlow:
+    when:
+      notVisible: ".*Supprimer.la.tâche.*"
+    commands:
+      - hideKeyboard
 - tapOn: ".*Supprimer.la.tâche.*"
 - extendedWaitUntil:
     visible: ".*sera.retirée.du.planning.*"
