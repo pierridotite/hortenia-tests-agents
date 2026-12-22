@@ -9,6 +9,7 @@
               traité), écrit les nouveautés fr-FR.
 - age / age-messagerie : lit / coche « Messaging and Chat » du classement par âge.
 - abonnements : lit le nom des abonnements et le délai de grâce ; ne change rien.
+- grace / grace-couper : règle le délai de grâce (16 jours, essais compris) / l'éteint.
 - captures-etat / captures : liste / remplace les captures iPhone en, de, es.
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
@@ -159,6 +160,27 @@ if action == "abonnements":
             f"{l['attributes']['locale']} « {l['attributes']['name']} » ({l['attributes'].get('state')})" for l in locs))
     g = api("GET", f"/v1/apps/{APP}/subscriptionGracePeriod", ok404=True)
     dire("délai de grâce : " + (json.dumps((g.get("data") or {}).get("attributes")) if g else "jamais réglé"))
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0)
+
+
+# « grace » : un paiement refusé laisse Plus ouvert 16 jours, le temps de changer
+# de carte, fins d'essai comprises (oui de Pierre du 22/12/2026 ; déjà actif chez
+# Google). « grace-couper » l'éteint. Apple l'applique aux renouvellements à venir,
+# sous 24 h, et laisse finir les délais déjà ouverts. Le réglage est relu après.
+if action in ("grace", "grace-couper"):
+    chemin = f"/v1/apps/{APP}/subscriptionGracePeriod"
+    g = api("GET", chemin)["data"]
+    dire("avant : " + json.dumps(g["attributes"]))
+    voulu = ({"optIn": True, "sandboxOptIn": True, "duration": "SIXTEEN_DAYS", "renewalType": "ALL_RENEWALS"}
+             if action == "grace" else {"optIn": False, "sandboxOptIn": False})
+    if any(g["attributes"].get(k) != x for k, x in voulu.items()):
+        api("PATCH", f"/v1/subscriptionGracePeriods/{g['id']}",
+            {"data": {"type": "subscriptionGracePeriods", "id": g["id"], "attributes": voulu}})
+    relu = api("GET", chemin)["data"]["attributes"]
+    dire("après : " + json.dumps(relu))
+    if any(relu.get(k) != x for k, x in voulu.items()):
+        sys.exit("le réglage relu n'est pas celui demandé")
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
 
