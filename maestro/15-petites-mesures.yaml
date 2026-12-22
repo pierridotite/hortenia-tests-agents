@@ -101,3 +101,52 @@ name: 15 Petites mesures
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: m-9-rouvert
+# Une jardinière glissée du doigt, puis l'appli relancée : elle doit être où on l'a mise
+- tapOn: "Bacs et pots"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=m-bac"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/glisser?dx=-60&dy=50&nom=m-bac-glisse"
+      EXIGE: "non"
+- takeScreenshot: m-10-bac-glisse
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=m-11-bac-rouvert"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: m-12-bac-relance
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/memes?a=m-11-bac-rouvert&b=m-12-relance"
+      EXIGE: "non"

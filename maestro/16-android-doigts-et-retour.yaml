@@ -1,0 +1,249 @@
+# 2.1.0 (147), Android : le pouce et la paume pendant le tour, la pince à deux doigts, les feuilles
+# avec le clavier du téléphone ouvert, et le bouton retour depuis le contour, le plan et les feuilles.
+appId: com.hortenia.app
+name: 16 Android, doigts et retour
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "oui"
+- takeScreenshot: r-0-jardin
+# Retour depuis la photo : on revient au Jardin, l'appli ne se ferme pas
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Dessiner.mon.jardin|S.approcher"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: r-1-photo
+- back
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 15000
+- takeScreenshot: r-1-retour-jardin
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Dessiner.mon.jardin|S.approcher"
+    timeout: 20000
+- repeat:
+    times: 4
+    while:
+      visible: "S.approcher"
+    commands:
+      - tapOn: "S.approcher"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- tapOn: "Dessiner.mon.jardin"
+- extendedWaitUntil:
+    visible: "Dessinez.votre.jardin"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+# Le pouce qui tient le téléphone est déjà posé
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/dessin?forme=tour&pouce=oui&nom=r-pouce"
+      EXIGE: "non"
+- takeScreenshot: r-2-pouce
+- tapOn:
+    text: "Redessiner"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+# La paume se pose en route
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/dessin?forme=cinq&paume=oui&nom=r-paume"
+      EXIGE: "non"
+- takeScreenshot: r-2-paume
+- runFlow:
+    when:
+      notVisible: "Votre.jardin.fait.*"
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/dessin?forme=tour&nom=r-tour"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 10000
+# Un coin contre un autre : il s'arrête avant l'aiguille
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tirer?label=^Coin du jardin&i=1&dx=-150&dy=5&nom=r-aiguille"
+      EXIGE: "non"
+- takeScreenshot: r-3-aiguille
+- tapOn:
+    text: "Annuler"
+    optional: true
+# La feuille d'une longueur, clavier ouvert ; retour ferme le clavier, puis la feuille
+- tapOn:
+    text: "\\d+([,.]\\d+)?.m"
+    index: 0
+- extendedWaitUntil:
+    visible: "Appliquer"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/ecrire?texte=12&nom=r-4-longueur"
+      EXIGE: "non"
+- takeScreenshot: r-4-longueur
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-4-retour-1
+- runFlow:
+    when:
+      visible: "Appliquer"
+    commands:
+      - back
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: r-4-retour-2
+- assertVisible: "Votre.jardin.fait.*"
+# Retour depuis le contour en cours
+- back
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: r-5-retour-contour
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=r-5-apres-retour"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- tapOn: "Voir le plan de mon jardin"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: r-6-plan-ou-photo
+- runFlow:
+    when:
+      notVisible: "Autres actions"
+    commands:
+      - repeat:
+          times: 4
+          while:
+            visible: "S.approcher"
+          commands:
+            - tapOn: "S.approcher"
+            - waitForAnimationToEnd:
+                timeout: 5000
+      - tapOn: "Dessiner.mon.jardin"
+      - extendedWaitUntil:
+          visible: "Dessinez.votre.jardin"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/dessin?forme=tour&nom=r-tour2"
+      - tapOn: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+# Le plan : la pince, la plante posée puis glissée, retour
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pince?ecart=2.4&nom=r-pince-pres"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/poser?label=^Ajouter\\s:&nom=r-plante"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/glisser?dx=-60&dy=50&nom=r-plante-glisse"
+      EXIGE: "non"
+- takeScreenshot: r-7-plante
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-7-retour-choisie
+- runFlow:
+    when:
+      visible: "Voir le plan de mon jardin"
+    commands:
+      - tapOn: "Voir le plan de mon jardin"
+      - extendedWaitUntil:
+          visible: "Autres actions"
+          timeout: 20000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pince?ecart=0.4&nom=r-pince-loin"
+      EXIGE: "non"
+- tapOn: "Autres actions"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-8-menu
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-8-menu-retour
+- assertVisible: "Autres actions"
+- tapOn: ".*Contour"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- back
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 15000
+- takeScreenshot: r-9-contour-retour-plan
+- back
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 15000
+- takeScreenshot: r-9-plan-retour-jardin
+# Les feuilles du Jardin et du Planning
+- tapOn: "Mon.jardin(,.*)?"
+- extendedWaitUntil:
+    visible: "Partager.mon.jardin"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-10-menu-jardin-retour
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: r-11-planning
+- tapOn: "Ajouter.une.tâche"
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/ecrire?texte=pailler&nom=r-11-tache"
+      EXIGE: "non"
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-11-tache-retour-1
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-11-tache-retour-2

@@ -29,9 +29,15 @@ if [ "$PLATEFORME" = android ]; then
       for i in $(seq 1 100); do [ "$(timeout 10 adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
     fi
   fi
+  # Téléphone étroit (360 points), clavier du téléphone à l'écran, pas de fenêtre du système
+  [ -n "${DENSITE:-}" ] && adb shell wm density "$DENSITE"
+  adb shell "settings put secure show_ime_with_hard_keyboard 1; settings put secure stylus_handwriting_enabled 0; settings put global hide_error_dialogs 1; settings put system screen_off_timeout 1800000; settings put global heads_up_notifications_enabled 0"
+  timeout 60 adb root >/dev/null 2>&1; sleep 3; timeout 60 adb wait-for-device
   [ -n "${POSITION:-}" ] && adb emu geo fix "${POSITION#*,}" "${POSITION%,*}" >/dev/null 2>&1
   timeout 300 adb install -r app.apk >/dev/null || { echo "installation impossible"; exit 1; }
   adb logcat -c
+  python3 outils/android/doigt.py 8765 > resultats/doigt.log 2>&1 &
+  DOIGT=$!; trap 'kill $DOIGT 2>/dev/null' EXIT
   APPAREIL_OPT=()
 else
   ip=$(dscacheutil -q host -a name eu.i.posthog.com | awk '/ip_address/{print $2; exit}')
@@ -57,7 +63,13 @@ maestro "${APPAREIL_OPT[@]}" test "${FLOWS[@]}" \
   > resultats/maestro.log 2>&1
 CODE=$?
 find . -name '*.mp4' -not -path './resultats/*' -exec mv {} resultats/ \; 2>/dev/null
-[ "$PLATEFORME" = android ] && adb logcat -d -s ReactNativeJS AndroidRuntime > resultats/logcat.txt 2>/dev/null
+[ "$PLATEFORME" = android ] && {
+  adb logcat -d -s ReactNativeJS AndroidRuntime > resultats/logcat.txt 2>/dev/null
+  timeout 60 adb logcat -b crash -d > resultats/plantage.log 2>/dev/null
+  timeout 30 adb exec-out screencap -p > resultats/fin.png 2>/dev/null
+  { adb shell "wm size; wm density; getprop ro.build.version.release"; adb shell getevent -pl; } > resultats/telephone.txt 2>/dev/null
+  grep -q com.hortenia.app resultats/plantage.log && echo "PLANTAGE relevé"
+}
 python3 - <<'PY' | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 import xml.etree.ElementTree as ET, os
 plat = os.environ.get("PLATEFORME")

@@ -35,6 +35,11 @@ on:
         required: false
         default: ""
 
+      densite:
+        description: "Android : densité de l'écran de 1080 de large (480 = 360 points, 420 = 411)"
+        required: false
+        default: "480"
+
 permissions:
   contents: read
   actions: read
@@ -46,13 +51,13 @@ jobs:
   android:
     if: ${{ inputs.build_android != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q -r requirements.txt requests
+      - run: pip install -q -r requirements.txt requests grpcio
       - name: Build Android du banc
         id: build
         env:
@@ -93,15 +98,19 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           MAESTRO_FLOWS: ${{ inputs.parcours }}
           LIEU_CHOISI: ${{ inputs.lieu }}
+          DENSITE: ${{ inputs.densite }}
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
           TESTS_JETON: ${{ secrets.TESTS_JETON }}
           TESTS_SITE_MDP: ${{ secrets.TESTS_SITE_MDP }}
           MAESTRO_CLI_NO_ANALYTICS: "1"
         with:
-          api-level: 34
+          api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          ram-size: 4096M
+          cores: 4
+          ram-size: 6144M
+          heap-size: 576M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
           script: bash outils/lancer_maestro.sh

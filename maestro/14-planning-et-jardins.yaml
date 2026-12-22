@@ -13,6 +13,46 @@ name: 14 Planning et jardins
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p-1-jardin
+# D'un jardin à l'autre par le menu : le repère, la mangeoire et la bulle « ? » suivent
+- takeScreenshot: p-8-premier
+- tapOn: "Mon.jardin(,.*)?"
+- extendedWaitUntil:
+    visible: "Partager.mon.jardin"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: p-8-menu
+- tapOn: ".*[Bb]alcon.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-8-second
+- tapOn: ".*[Bb]alcon.*"
+- extendedWaitUntil:
+    visible: "Partager.mon.jardin"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn: "Mon.jardin(,.*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-8-retour-premier
+# Partager : regardé, jamais envoyé ni publié
+- tapOn: "Mon.jardin(,.*)?"
+- extendedWaitUntil:
+    visible: "Partager.mon.jardin"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn: "Partager.mon.jardin"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-9-partage
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
 - tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
 - extendedWaitUntil:
     visible: "Mois.*|(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) .*"
@@ -99,46 +139,6 @@ name: 14 Planning et jardins
 - runFlow: sous/fenetres.yaml
 - waitForAnimationToEnd:
     timeout: 4000
-# D'un jardin à l'autre par le menu : le repère, la mangeoire et la bulle « ? » suivent
-- takeScreenshot: p-8-premier
-- tapOn: "Mon.jardin(,.*)?"
-- extendedWaitUntil:
-    visible: "Partager.mon.jardin"
-    timeout: 8000
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: p-8-menu
-- tapOn: ".*[Bb]alcon.*"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: p-8-second
-- tapOn: ".*[Bb]alcon.*"
-- extendedWaitUntil:
-    visible: "Partager.mon.jardin"
-    timeout: 8000
-- waitForAnimationToEnd:
-    timeout: 2000
-- tapOn: "Mon.jardin(,.*)?"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: p-8-retour-premier
-# Partager : regardé, jamais envoyé ni publié
-- tapOn: "Mon.jardin(,.*)?"
-- extendedWaitUntil:
-    visible: "Partager.mon.jardin"
-    timeout: 8000
-- waitForAnimationToEnd:
-    timeout: 2000
-- tapOn: "Partager.mon.jardin"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: p-9-partage
-- launchApp:
-    stopApp: true
-- extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
-    timeout: 60000
-- runFlow: sous/fenetres.yaml
 # Le carnet : une note avec une étoile, rouverte ensuite
 - tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
 - waitForAnimationToEnd:
@@ -180,3 +180,67 @@ name: 14 Planning et jardins
     text: ".*3.*4 rangs.*"
     optional: true
 - takeScreenshot: p-12-toujours-vivante
+# « Déjà en place » à l'ajout d'une plante
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "Ajouter.une.plante"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Ajouter.une.plante"
+- extendedWaitUntil:
+    visible: "Rechercher.*"
+    timeout: 15000
+- tapOn: "Rechercher.*"
+- inputText: "tomate"
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Tomate.*"
+    below: "\\d+.résultats?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-13-plante-cochee
+- tapOn: ".*voir.la.liste.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-13-feuille
+- tapOn:
+    text: ".*(mise en terre|en place|Pas encore|planter).*Tomate.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: p-13-etiquette
+- tapOn:
+    text: "Déjà.en.place"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: p-13-deja-en-place
+- tapOn: "OK"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: p-13-barre
+- tapOn: "(Ajouter|Terminé).*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-13-ajoutee
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-14-planning-sans-la-tomate
