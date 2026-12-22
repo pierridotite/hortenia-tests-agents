@@ -81,6 +81,7 @@ jobs:
             [ "$SCRIPT_NEUF" = 1 ] || exit 0
             cd "$RUNNER_TEMP/code/Frontend"
             npm ci --no-audit --no-fund
+            [ ! -f ../tools/banc-messagerie/avant-paquet.sh ] || bash ../tools/banc-messagerie/avant-paquet.sh "$PWD"
             mkdir -p "$RUNNER_TEMP/script"
             NODE_ENV=production npx expo export:embed --platform ios --dev false --minify false --reset-cache \
               --entry-file index.js --bundle-output "$RUNNER_TEMP/script/main.js" --assets-dest "$RUNNER_TEMP/script/fichiers"
