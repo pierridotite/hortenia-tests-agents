@@ -32,6 +32,12 @@ env:
     visible: "(.*[,.] )?(Jardin)([,.] .*)?"
     timeout: 15000
 - tapOn: "(.*[,.] )?(Jardin)([,.] .*)?"
+# DEUX: "oui" : un balcon en plus, pour glisser d'un espace à l'autre
+- runFlow:
+    when:
+      true: ${typeof DEUX !== 'undefined' && DEUX == 'oui'}
+    commands:
+      - tapOn: "(.*[,.] )?(Balcon.*)([,.] .*)?"
 - scrollUntilVisible:
     element:
       text: "(.*[,.] )?(Continuer)([,.] .*)?"
@@ -191,6 +197,10 @@ env:
     visible: "(.*[,.] )?(Votre jardin est prêt.*|Votre saison.*|Découvrir mon jardin.*)([,.] .*)?"
     timeout: 40000
 - takeScreenshot: jardin-4-pret
+# 2.1.0 (143) : la fin de l'accueil fait voyager le jardin de décembre à la première récolte
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: jardin-4-pret-fin
 - scrollUntilVisible:
     element:
       text: "(.*[,.] )?(Découvrir mon jardin.*|Continuer)([,.] .*)?"
