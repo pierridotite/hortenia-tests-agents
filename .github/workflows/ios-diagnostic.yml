@@ -17,6 +17,10 @@ on:
         description: Version majeure d'iOS
         required: false
         default: "26"
+      machine:
+        description: Mac (macos-15 pour iOS 26, xcode-27 pour iOS 27)
+        required: false
+        default: macos-15
       parties:
         description: Parties du banc (Dessins, Controle, accueil)
         required: false
@@ -27,7 +31,7 @@ permissions:
 
 jobs:
   widgets:
-    runs-on: macos-15
+    runs-on: ${{ inputs.machine }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -42,9 +46,9 @@ jobs:
           sparse-checkout: |
             Frontend
             Backend/Database-server/data
-      - name: Xcode 26
+      - name: Xcode
         run: |
-          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          XC=$(ls -d /Applications/Xcode_2[67]*.app | sort -V | tail -1)
           sudo xcode-select -s "$XC"
           xcodebuild -version
           xcrun simctl list runtimes | grep iOS
