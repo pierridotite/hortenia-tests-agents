@@ -143,6 +143,16 @@ name: 22 Compte et gros texte
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: g-7-tout-rempli
+# iPhone : le panneau « mot de passe sécurisé » du téléphone couvre le bouton et ne se voit pas sur
+# les captures. Un toucher sur le prénom ramène le clavier ordinaire.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Maestro"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: g-7-retour-au-prenom
 - tapOn: "(.*[,.] )?(Créer mon compte)([,.] .*)?"
 - extendedWaitUntil:
     notVisible: "(.*[,.] )?(Sauvegarder.votre.jardin|Créer.votre.compte)([,.] .*)?"

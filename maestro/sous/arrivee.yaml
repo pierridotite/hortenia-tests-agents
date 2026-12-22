@@ -198,6 +198,16 @@ env:
       - inputText: "tomate"
       - waitForAnimationToEnd:
           timeout: 4000
+      # iPhone SE en très gros texte (150) : le premier toucher n'ouvrait pas le clavier
+      - runFlow:
+          when:
+            notVisible: "\\d+.résultats?"
+          commands:
+            - takeScreenshot: jardin-3-toucher-perdu
+            - tapOn: "Rechercher.une.plante.*"
+            - inputText: "tomate"
+            - waitForAnimationToEnd:
+                timeout: 4000
       - takeScreenshot: jardin-3-recherche-plante
       - tapOn:
           # pas « Tomate » : le clavier d'Android la propose aussi, et c'est lui qu'on touchait
