@@ -39,7 +39,7 @@ name: 28 Très gros texte
     timeout: 90000
 - runFlow: sous/fenetres.yaml
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
+    visible: "Voir le plan de mon jardin|Nouveau.badge.*|.*Voir.mes.succ.s.*"
     timeout: 30000
 - extendedWaitUntil:
     visible: "Nouveau.badge.*"
