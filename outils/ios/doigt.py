@@ -10,9 +10,12 @@ AXe sur le simulateur. Petit serveur local ; un parcours Maestro l'appelle par
   /glisser?dx=40&dy=30&nom=X                           tire ce que /poser a repéré
   /memes?a=X&b=Y                                       deux captures : part de pixels différents sur le plan
   /etat?nom=X                                          les textes de l'écran, écrits dans X.json
+  /widget?nom=X&taille=petite                          l'icône de l'appli changée en widget, le doigt gardé dessus (iOS 18 et après)
+  /toucher?label=REGEX&nom=X&dx=0&dy=0&temps=0.3,1,4   touche un élément visible, puis une capture à chacun de ces temps
+  /depot?nom=X                                         ce que l'appli et ses widgets se sont laissé (groupe d'applis)
 
 Captures : resultats/doigt/X-*.png. Réponse JSON, « ok » vrai ou faux."""
-import json, math, os, re, subprocess, sys, threading, time
+import json, math, os, plistlib, re, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -270,7 +273,91 @@ def etat(q):
     return {"textes": [n["label"] for n in l][:80]}
 
 
-ROUTES = {"/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
+def a_lecran(motif):
+    """Ce que l'on voit sous ce nom : l'écran d'accueil garde aussi ses autres pages, à côté."""
+    l = noeuds()
+    largeur, hauteur = l[0]["l"], l[0]["h"]
+    return [n for n in l if re.search(motif, n["label"], re.I) and n["l"] > 0
+            and 0 < n["x"] + n["l"] / 2 < largeur and 0 < n["y"] + n["h"] / 2 < hauteur]
+
+
+def rentrer():
+    for _ in range(2):  # le premier ferme un menu ouvert, le second ramène à la première page
+        axe("button", "home")
+        time.sleep(1.2)
+
+
+def aller_a_l_icone(nom):
+    ecran = noeuds()[0]
+    for _ in range(5):
+        l = a_lecran(rf"^{nom}")
+        if l:
+            return l[0]
+        axe("swipe", "--start-x", round(ecran["l"] * .85), "--start-y", round(ecran["h"] * .6),
+            "--end-x", round(ecran["l"] * .15), "--end-y", round(ecran["h"] * .6), "--duration", .25)
+        time.sleep(1.5)
+    raise RuntimeError(f"icône introuvable : {nom}")
+
+
+def widget(q):
+    """Comme l'appli le montre : le doigt gardé sur son icône, puis une taille.
+    Juste après l'installation, iOS n'a pas toujours encore lu les widgets : les
+    tailles manquent au menu, on le rouvre un peu plus tard."""
+    taille = {"petite": "petite taille|^small", "moyenne": "taille moyenne|^medium"}[q.get("taille", "petite")]
+    for essai in range(6):
+        rentrer()
+        n = aller_a_l_icone(q.get("icone", "Vernelia"))
+        x, y = round(n["x"] + n["l"] / 2), round(n["y"] + n["h"] * .4)
+        axe("touch", "-x", x, "-y", y, "--down", "--up", "--delay", 1)  # plus long, iOS passe au rangement des icônes
+        time.sleep(1.5)
+        photo(f"{q['nom']}-{essai + 1}-menu")
+        l = a_lecran(taille)
+        if l:
+            axe("tap", "-x", round(l[0]["x"] + l[0]["l"] / 2), "-y", round(l[0]["y"] + l[0]["h"] / 2))
+            time.sleep(3)
+            photo(f"{q['nom']}-{essai + 1}-pose")
+            return {"menus": essai + 1, "taille": l[0]["label"]}
+        brut(f"{q['nom']}-{essai + 1}")
+        time.sleep(6)
+    raise RuntimeError("aucune taille de widget au menu de l'icône")
+
+
+def toucher(q):
+    """Un seul toucher, sans rejouer : on regarde ce qu'il fait, seconde par seconde."""
+    l = a_lecran(q["label"])
+    if len(l) <= int(q.get("i", 0)):
+        photo(f"{q['nom']}-introuvable")
+        raise RuntimeError(f"introuvable à l'écran : {q['label']}")
+    n = l[int(q.get("i", 0))]
+    x, y = n["x"] + n["l"] / 2 + float(q.get("dx", 0)), n["y"] + n["h"] / 2 + float(q.get("dy", 0))
+    photo(f"{q['nom']}-0")
+    axe("tap", "-x", round(x), "-y", round(y))
+    debut, prises = time.time(), []
+    for t in [float(v) for v in q.get("temps", "1").split(",")]:
+        time.sleep(max(0, t - (time.time() - debut)))
+        prises.append(round(time.time() - debut, 1))
+        photo(f"{q['nom']}-{len(prises)}")
+    return {"touche": n["label"], "cadre": [n["x"], n["y"], n["l"], n["h"]], "prises": prises,
+            "ensuite": [m["label"] for m in a_lecran(q["label"])]}
+
+
+def depot(q):
+    """Les gestes cochés dans un widget, et s'ils sont partis au serveur. La
+    session que l'appli confie à ses widgets n'est pas recopiée."""
+    groupes = subprocess.run(["xcrun", "simctl", "get_app_container", UDID, "com.hortenia.app", "groups"], capture_output=True, text=True, timeout=30).stdout
+    dossier = next((l.split("\t", 1)[1].strip() for l in groupes.splitlines() if l.startswith("group.com.hortenia.app\t")), None)
+    if not dossier:
+        raise RuntimeError(f"groupe d'applis introuvable : {groupes[:200]}")
+    fichier = f"{dossier}/Library/Preferences/group.com.hortenia.app"
+    r = subprocess.run(["xcrun", "simctl", "spawn", UDID, "defaults", "export", fichier, "-"], capture_output=True, timeout=30)
+    p = plistlib.loads(r.stdout)
+    lu = {c: json.loads(p[c]) for c in ("widget_faits", "widget_poses", "widget_semaine", "widget_humeurs", "widget_rappels") if c in p}
+    json.dump(lu, open(f"{SORTIE}/{q['nom']}.json", "w"), ensure_ascii=False, indent=1)
+    return {"cles": sorted(p), "faits": lu.get("widget_faits"), "poses": lu.get("widget_poses")}
+
+
+ROUTES = {"/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat,
+          "/widget": widget, "/toucher": toucher, "/depot": depot}
 
 
 class Doigt(BaseHTTPRequestHandler):
