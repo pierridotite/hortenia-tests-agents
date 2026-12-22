@@ -28,7 +28,6 @@ name: 12 Tracé et plan
 - waitForAnimationToEnd:
     timeout: 6000
 # Une plante posée puis tirée
-- startRecording: plan-plante
 - runScript:
     file: js/doigt.js
     env:
@@ -40,7 +39,6 @@ name: 12 Tracé et plan
     env:
       GESTE: "/glisser?dx=-50&dy=45&nom=plan-glisse"
       EXIGE: "non"
-- stopRecording
 - takeScreenshot: plan-4-glisse
 - tapOn:
     text: "Annuler le dernier changement"

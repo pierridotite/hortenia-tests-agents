@@ -39,12 +39,10 @@ appId: com.hortenia.app
     optional: true
 - takeScreenshot: trace-3-pas-referme
 # Le tour entier
-- startRecording: trace-tour
 - runScript:
     file: ../js/doigt.js
     env:
       GESTE: "/dessin?forme=tour&nom=trace-tour"
-- stopRecording
 - extendedWaitUntil:
     visible: "Votre.jardin.fait.*"
     timeout: 10000
@@ -55,12 +53,10 @@ appId: com.hortenia.app
     text: "\\d+([,.]\\d+)?.m"
     optional: true
 # Un coin tiré, la loupe pendant le geste
-- startRecording: trace-coin
 - runScript:
     file: ../js/doigt.js
     env:
       GESTE: "/tirer?label=^Coin du jardin&i=1&dx=-45&dy=40&nom=trace-coin"
-- stopRecording
 - takeScreenshot: trace-5-coin
 - assertVisible:
     text: "Annuler"

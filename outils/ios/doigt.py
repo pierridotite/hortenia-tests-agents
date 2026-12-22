@@ -23,7 +23,12 @@ repere = {}
 
 
 def axe(*a, delai=60):
-    r = subprocess.run(["axe", *map(str, a), "--udid", UDID], capture_output=True, text=True, timeout=delai)
+    # Machine chargée : AXe refuse parfois un geste sans rien envoyer, on le rejoue
+    for essai in range(6):
+        r = subprocess.run(["axe", *map(str, a), "--udid", UDID], capture_output=True, text=True, timeout=delai)
+        if r.returncode == 0 or "No input was sent" not in r.stderr + r.stdout:
+            break
+        time.sleep(2 + essai)
     if r.returncode:
         raise RuntimeError(f"axe {a[0]} : {(r.stderr or r.stdout).strip()[:160]} | {' '.join(map(str, a))[:120]}")
     return r.stdout
@@ -114,7 +119,7 @@ def pendant(pts, duree, nom):
     f = threading.Thread(target=jouer)
     f.start()
     n = 0
-    while f.is_alive() and n < 8:
+    while f.is_alive() and n < 14:
         time.sleep(0.6)
         if f.is_alive():
             n += 1
