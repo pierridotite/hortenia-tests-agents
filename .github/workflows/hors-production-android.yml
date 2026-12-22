@@ -16,7 +16,7 @@ name: Android - parcours hors production
 
 on:
   push:
-    branches: [claude/project-thread-abgff7]
+    branches: [claude/project-thread-gmtp9z]
     paths: [hors-production-android.env, .github/workflows/hors-production-android.yml]
 
 permissions:
