@@ -2,7 +2,8 @@
 # (compte invité) : niveau, Jardin, ville, tracé de 4 coins, plantes de
 # saison, « Votre jardin est prêt », paywall fermé sans rien acheter.
 # Accueil de la 2.0.0 (Vernelia) depuis le 13/12 ; contour à coins glissés depuis la 2.1.0 (22/12).
-# L'appelant donne CONTOUR : oui (contour réglé par ses mesures) ou non (« Plus tard »).
+# L'appelant donne CONTOUR : oui (contour réglé par ses mesures) ou non (« Plus tard »), et
+# LIEU : oui (ville cherchée) ou non (« Je le ferai plus tard »).
 appId: com.hortenia.app
 env:
   VILLE: Draveil
@@ -38,87 +39,100 @@ env:
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Où est votre jardin.\\?)([,.] .*)?"
     timeout: 15000
-- tapOn: "(.*[,.] )?(Ville, code postal ou adresse)([,.] .*)?"
-- inputText: ${VILLE}
-- extendedWaitUntil:
-    visible: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
-    timeout: 15000
-- tapOn: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
-- extendedWaitUntil:
-    visible: "(.*[,.] )?(Votre jardin est ici.\\?)([,.] .*)?"
-    timeout: 20000
-# 2.1.0 : « Oui, il est ici » pose un contour, réglé par ses mesures ou laissé pour plus tard
-- takeScreenshot: jardin-1-lieu
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: jardin-1-ou
+# LIEU: "non" : « Je le ferai plus tard » (jardin sans lieu)
 - runFlow:
     when:
-      visible: "(.*[,.] )?(Oui, il est ici)([,.] .*)?"
+      true: ${LIEU == 'non'}
     commands:
-      - tapOn: "(.*[,.] )?(Oui, il est ici)([,.] .*)?"
+      - tapOn: "(.*[,.] )?(Je le ferai plus tard)([,.] .*)?"
+- runFlow:
+    when:
+      true: ${LIEU != 'non'}
+    commands:
+      - tapOn: "(.*[,.] )?(Ville, code postal ou adresse)([,.] .*)?"
+      - inputText: ${VILLE}
       - extendedWaitUntil:
-          visible: "(.*[,.] )?(Quel est son contour.*)([,.] .*)?"
+          visible: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
+          timeout: 15000
+      - tapOn: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(Votre jardin est ici.\\?)([,.] .*)?"
           timeout: 20000
-      - waitForAnimationToEnd:
-          timeout: 5000
-      - takeScreenshot: jardin-1-contour-pose
+      # 2.1.0 : « Oui, il est ici » pose un contour, réglé par ses mesures ou laissé pour plus tard
+      - takeScreenshot: jardin-1-lieu
       - runFlow:
           when:
-            true: ${CONTOUR != 'oui'}
+            visible: "(.*[,.] )?(Oui, il est ici)([,.] .*)?"
           commands:
-            - tapOn: "(.*[,.] )?(Plus tard)([,.] .*)?"
+            - tapOn: "(.*[,.] )?(Oui, il est ici)([,.] .*)?"
+            - extendedWaitUntil:
+                visible: "(.*[,.] )?(Quel est son contour.*)([,.] .*)?"
+                timeout: 20000
+            - waitForAnimationToEnd:
+                timeout: 5000
+            - takeScreenshot: jardin-1-contour-pose
+            - runFlow:
+                when:
+                  true: ${CONTOUR != 'oui'}
+                commands:
+                  - tapOn: "(.*[,.] )?(Plus tard)([,.] .*)?"
+            - runFlow:
+                when:
+                  true: ${CONTOUR == 'oui'}
+                commands:
+                  - tapOn: "(.*[,.] )?(Je connais ses mesures)([,.] .*)?"
+                  - extendedWaitUntil:
+                      visible: "(.*[,.] )?(Ses mesures)([,.] .*)?"
+                      timeout: 10000
+                  - waitForAnimationToEnd:
+                      timeout: 3000
+                  - inputText: "8"
+                  - tapOn:
+                      text: "Longueur"
+                      index: 1
+                      optional: true
+                  - inputText: "12"
+                  - takeScreenshot: jardin-2-mesures
+                  - tapOn: "(.*[,.] )?(Appliquer)([,.] .*)?"
+                  - waitForAnimationToEnd:
+                      timeout: 4000
+                  - takeScreenshot: jardin-2-contour-regle
+                  - tapOn: "(.*[,.] )?(Valider le contour)([,.] .*)?"
+                  - extendedWaitUntil:
+                      visible: "(.*[,.] )?(Contour dessiné.*)([,.] .*)?"
+                      timeout: 15000
+                  - takeScreenshot: jardin-3-contour-valide
+                  - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+      # Avant la 2.1.0 : quatre coins à toucher
       - runFlow:
           when:
-            true: ${CONTOUR == 'oui'}
+            visible: "(.*[,.] )?(Tracer la zone, pour la surface|Tracer mon jardin)([,.] .*)?"
           commands:
-            - tapOn: "(.*[,.] )?(Je connais ses mesures)([,.] .*)?"
+            - tapOn: "(.*[,.] )?(Tracer la zone, pour la surface|Tracer mon jardin)([,.] .*)?"
             - extendedWaitUntil:
-                visible: "(.*[,.] )?(Ses mesures)([,.] .*)?"
-                timeout: 10000
-            - waitForAnimationToEnd:
-                timeout: 3000
-            - inputText: "8"
-            - tapOn:
-                text: "Longueur"
-                index: 1
-                optional: true
-            - inputText: "12"
-            - takeScreenshot: jardin-2-mesures
-            - tapOn: "(.*[,.] )?(Appliquer)([,.] .*)?"
-            - waitForAnimationToEnd:
-                timeout: 4000
-            - takeScreenshot: jardin-2-contour-regle
-            - tapOn: "(.*[,.] )?(Valider le contour)([,.] .*)?"
-            - extendedWaitUntil:
-                visible: "(.*[,.] )?(Contour dessiné.*)([,.] .*)?"
+                visible: "(.*[,.] )?(Tracez votre zone)([,.] .*)?"
                 timeout: 15000
-            - takeScreenshot: jardin-3-contour-valide
-            - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
-# Avant la 2.1.0 : quatre coins à toucher
-- runFlow:
-    when:
-      visible: "(.*[,.] )?(Tracer la zone, pour la surface|Tracer mon jardin)([,.] .*)?"
-    commands:
-      - tapOn: "(.*[,.] )?(Tracer la zone, pour la surface|Tracer mon jardin)([,.] .*)?"
-      - extendedWaitUntil:
-          visible: "(.*[,.] )?(Tracez votre zone)([,.] .*)?"
-          timeout: 15000
-      - waitForAnimationToEnd:
-          timeout: 5000
-      - takeScreenshot: jardin-1-trace-vide
-      - tapOn:
-          point: "38%,38%"
-      - tapOn:
-          point: "62%,38%"
-      - tapOn:
-          point: "62%,55%"
-      - tapOn:
-          point: "38%,55%"
-      - takeScreenshot: jardin-2-quatre-coins
-      - tapOn: "(.*[,.] )?(Valider la zone)([,.] .*)?"
-      - extendedWaitUntil:
-          visible: "(.*[,.] )?(Zone tracée · \\d{1,4} m²)([,.] .*)?"
-          timeout: 15000
-      - takeScreenshot: jardin-3-zone-tracee
-      - tapOn: "(.*[,.] )?(Placer mon jardin ici)([,.] .*)?"
+            - waitForAnimationToEnd:
+                timeout: 5000
+            - takeScreenshot: jardin-1-trace-vide
+            - tapOn:
+                point: "38%,38%"
+            - tapOn:
+                point: "62%,38%"
+            - tapOn:
+                point: "62%,55%"
+            - tapOn:
+                point: "38%,55%"
+            - takeScreenshot: jardin-2-quatre-coins
+            - tapOn: "(.*[,.] )?(Valider la zone)([,.] .*)?"
+            - extendedWaitUntil:
+                visible: "(.*[,.] )?(Zone tracée · \\d{1,4} m²)([,.] .*)?"
+                timeout: 15000
+            - takeScreenshot: jardin-3-zone-tracee
+            - tapOn: "(.*[,.] )?(Placer mon jardin ici)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
     timeout: 20000

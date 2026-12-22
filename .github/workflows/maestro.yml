@@ -26,6 +26,10 @@ on:
         description: "iPhone simulé (ex. iPhone SE (3rd generation))"
         required: false
         default: "iPhone 16"
+      lieu:
+        description: "oui : ville cherchée à l'accueil ; non : « Je le ferai plus tard »"
+        required: false
+        default: "oui"
       fuseau:
         description: "Fuseau horaire du Mac et du simulateur (ex. Asia/Tokyo pour voir le jour la nuit)"
         required: false
@@ -88,6 +92,7 @@ jobs:
           PLATEFORME: android
           RUN_ID: ${{ github.run_id }}
           MAESTRO_FLOWS: ${{ inputs.parcours }}
+          LIEU_CHOISI: ${{ inputs.lieu }}
           TESTS_JETON: ${{ secrets.TESTS_JETON }}
           TESTS_SITE_MDP: ${{ secrets.TESTS_SITE_MDP }}
           MAESTRO_CLI_NO_ANALYTICS: "1"
@@ -177,6 +182,7 @@ jobs:
           PLATEFORME: ios
           RUN_ID: ${{ github.run_id }}
           MAESTRO_FLOWS: ${{ inputs.parcours }}
+          LIEU_CHOISI: ${{ inputs.lieu }}
           TESTS_JETON: ${{ secrets.TESTS_JETON }}
           TESTS_SITE_MDP: ${{ secrets.TESTS_SITE_MDP }}
           MAESTRO_CLI_NO_ANALYTICS: "1"

@@ -6,6 +6,7 @@ name: 06 Jardin vivant
     file: sous/arrivee.yaml
     env:
       CONTOUR: "non"
+      LIEU: ${LIEU_CHOISI}
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: vivant-1-repos

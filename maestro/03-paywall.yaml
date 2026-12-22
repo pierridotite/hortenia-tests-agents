@@ -7,6 +7,7 @@ name: 03 Paywall sans achat
     file: sous/arrivee.yaml
     env:
       CONTOUR: "non"
+      LIEU: ${LIEU_CHOISI}
 - tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
 - runFlow: sous/reglages.yaml
 - scrollUntilVisible:

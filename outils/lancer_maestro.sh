@@ -49,7 +49,7 @@ for f in ${MAESTRO_FLOWS//,/ }; do FLOWS+=("maestro/$f.yaml"); done
 [ ${#FLOWS[@]} -eq 0 ] && FLOWS=(maestro/)
 maestro "${APPAREIL_OPT[@]}" test "${FLOWS[@]}" \
   -e EMAIL="success+maestro-${PLATEFORME}-${RUN_ID:-0}@simulator.amazonses.com" \
-  -e MOT_DE_PASSE="$MDP" -e TEXTE_POST="$TEXTE_POST" \
+  -e LIEU_CHOISI="${LIEU_CHOISI:-oui}" -e MOT_DE_PASSE="$MDP" -e TEXTE_POST="$TEXTE_POST" \
   --format junit --output resultats/rapport.xml --test-output-dir resultats/sortie \
   > resultats/maestro.log 2>&1
 CODE=$?

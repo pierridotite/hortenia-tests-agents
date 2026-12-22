@@ -6,6 +6,7 @@ name: 01 Création du jardin
     file: sous/arrivee.yaml
     env:
       CONTOUR: "oui"
+      LIEU: ${LIEU_CHOISI}
 - assertVisible: "(.*[,.] )?(Jardin)([,.] .*)?"
 - assertVisible: "(.*[,.] )?(Communauté)([,.] .*)?"
 - scrollUntilVisible:

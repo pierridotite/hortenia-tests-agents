@@ -6,6 +6,7 @@ name: 05 Écran Calculer
     file: sous/arrivee.yaml
     env:
       CONTOUR: "non"
+      LIEU: ${LIEU_CHOISI}
 - scrollUntilVisible:
     element:
       text: "(.*[,.] )?(Calculer)([,.] .*)?"
