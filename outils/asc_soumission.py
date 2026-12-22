@@ -263,6 +263,50 @@ if action == "abonnements-langues":
     sys.exit(0)
 
 
+# « abonnements-envoyer » : les versions préparées par « abonnements-langues »
+# partent en revue, toutes dans un même envoi, sans version de l'appli. Rien ne
+# part si une langue manque, si un autre envoi est ouvert, ou si Apple refuse
+# une seule d'entre elles (l'envoi reste alors ouvert, vide ou incomplet, et le
+# journal le dit).
+OUVERTS = "READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES"
+if action == "abonnements-envoyer":
+    connus = abonnements()
+    if set(connus) != set(PRODUITS):
+        sys.exit(f"abonnements inattendus : {sorted(set(connus) ^ set(PRODUITS))}")
+    a_envoyer = []
+    parents_ids = [("abonnement", p, s["id"]) for p, s in sorted(connus.items())]
+    parents_ids += [("groupe", g["id"], g["id"]) for g in api("GET", f"/v1/apps/{APP}/subscriptionGroups?limit=50")["data"]]
+    for genre, nom, ident in parents_ids:
+        parents, _, versions, un, _ = VERSIONS[genre]
+        prete = [x for x in api("GET", f"/v1/{parents}/{ident}/versions?limit=20")["data"]
+                 if x["attributes"]["state"] == "PREPARE_FOR_SUBMISSION"]
+        dire(f"{genre} {nom} : " + (f"version {prete[0]['id']} prête" if prete else "rien à envoyer"))
+        if not prete:
+            continue
+        langues = {l["attributes"]["locale"] for l in textes_de(versions, prete[0])}
+        if langues != {"fr-FR", *REGIONS}:
+            sys.exit(f"langues inattendues : {sorted(langues)}")
+        a_envoyer.append((versions, un, prete[0]["id"]))
+    if not a_envoyer:
+        sys.exit("rien à envoyer : lancer « abonnements-langues » d'abord")
+    ouverts = api("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]={OUVERTS}")["data"]
+    if ouverts:
+        sys.exit("un envoi est déjà ouvert : " + ", ".join(f"{r['id']} ({r['attributes']['state']})" for r in ouverts))
+    sub = api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+              "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]
+    dire(f"envoi en revue {sub['id']} ouvert")
+    for versions, un, ident in a_envoyer:
+        api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
+            "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
+                              un: {"data": {"type": versions, "id": ident}}}}})
+    api("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
+    dire(f"envoi en revue {sub['id']} : " + str(api("GET", f"/v1/reviewSubmissions/{sub['id']}")["data"]["attributes"].get("state")))
+    for versions, _, ident in a_envoyer:
+        dire(f"    {versions} {ident} : " + str(api("GET", f"/v1/{versions}/{ident}")["data"]["attributes"].get("state")))
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0)
+
+
 # « grace » : un paiement refusé laisse Plus ouvert 16 jours, le temps de changer
 # de carte, fins d'essai comprises (oui de Pierre du 22/12/2026 ; déjà actif chez
 # Google). « grace-couper » l'éteint. Apple l'applique aux renouvellements à venir,
