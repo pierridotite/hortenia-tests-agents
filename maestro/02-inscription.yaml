@@ -7,7 +7,10 @@ name: 02 Inscription par e-mail
 env:
   NOM: Maestro Banc
 ---
-- runFlow: sous/arrivee.yaml
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
 - tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
 - runFlow: sous/reglages.yaml
 - extendedWaitUntil:

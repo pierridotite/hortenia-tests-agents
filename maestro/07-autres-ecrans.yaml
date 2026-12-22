@@ -1,0 +1,55 @@
+# 2.1.0 : Apprendre et une leçon, Planning, Communauté (lecture seule, rien n'est publié), Profil.
+appId: com.hortenia.app
+name: 07 Autres écrans
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: autres-1-planning
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: autres-2-apprendre
+- tapOn: "Commencer : .*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: autres-3-lecon-debut
+- tapOn:
+    text: "Commencer( le cours)?"
+    optional: true
+- repeat:
+    times: 6
+    while:
+      visible: "Suivant"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - evalScript: ${output.n = (output.n || 0) + 1}
+      - takeScreenshot: autres-3-lecon-${output.n}
+      - tapOn: "Suivant"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: autres-4-lecon-jeu
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    timeout: 60000
+- tapOn: "(.*[,.] )?(Communauté)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: autres-5-communaute
+- tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: autres-6-profil

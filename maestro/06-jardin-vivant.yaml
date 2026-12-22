@@ -1,0 +1,94 @@
+# Écran Jardin dessiné (2.1.0) : au repos, défilement, album, visiteur, Plan et retour, relance.
+appId: com.hortenia.app
+name: 06 Jardin vivant
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: vivant-1-repos
+- startRecording: vivant-defilement
+- swipe:
+    start: 50%,75%
+    end: 50%,35%
+    duration: 500
+- takeScreenshot: vivant-2-bas
+- swipe:
+    start: 50%,75%
+    end: 50%,25%
+    duration: 300
+- takeScreenshot: vivant-2-tout-en-bas
+- swipe:
+    start: 50%,35%
+    end: 50%,80%
+    duration: 300
+- swipe:
+    start: 50%,35%
+    end: 50%,80%
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: vivant-3-remonte
+- swipe:
+    start: 80%,35%
+    end: 20%,35%
+    duration: 400
+- takeScreenshot: vivant-4-cote
+- swipe:
+    start: 20%,35%
+    end: 80%,35%
+    duration: 400
+- stopRecording
+- assertVisible: "Album des visiteurs.*"
+- tapOn: "Album des visiteurs.*"
+- extendedWaitUntil:
+    visible: "Les visiteurs"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: vivant-5-album
+- swipe:
+    direction: UP
+- takeScreenshot: vivant-5-album-bas
+- tapOn: "Fermer"
+- extendedWaitUntil:
+    visible: "Album des visiteurs.*"
+    timeout: 10000
+# Un visiteur passe selon la saison, l'heure et la météo
+- runFlow:
+    when:
+      visible: "(Le rouge-gorge|La mésange charbonnière|La mésange bleue|Le merle|Le troglodyte mignon|Le chardonneret|Le pic-vert|L.écureuil roux|La chouette hulotte|L.hirondelle|La coccinelle|L.abeille|Le bourdon|Le citron|Le paon-du-jour|Le machaon|La libellule|Le lézard des murailles|L.escargot|Le ver de terre|Le crapaud|Le hérisson|La pipistrelle|Le ver luisant)"
+    commands:
+      - takeScreenshot: vivant-6-visiteur
+      - tapOn: "(Le rouge-gorge|La mésange charbonnière|La mésange bleue|Le merle|Le troglodyte mignon|Le chardonneret|Le pic-vert|L.écureuil roux|La chouette hulotte|L.hirondelle|La coccinelle|L.abeille|Le bourdon|Le citron|Le paon-du-jour|Le machaon|La libellule|Le lézard des murailles|L.escargot|Le ver de terre|Le crapaud|Le hérisson|La pipistrelle|Le ver luisant)"
+      - extendedWaitUntil:
+          visible: "Première rencontre.*|Croisé.*"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: vivant-6-carte
+      - tapOn: "Continuer"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: vivant-6-apres
+- tapOn: "Voir la photo satellite, le plan et la 3D"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: vivant-7-plan
+- tapOn: "Revenir au jardin"
+- extendedWaitUntil:
+    visible: "Album des visiteurs.*"
+    timeout: 10000
+- takeScreenshot: vivant-8-retour
+# Relance : le jardin revient, sans accueil rejoué
+- stopApp
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Album des visiteurs.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: vivant-9-relance

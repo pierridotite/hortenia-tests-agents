@@ -53,6 +53,7 @@ maestro "${APPAREIL_OPT[@]}" test "${FLOWS[@]}" \
   --format junit --output resultats/rapport.xml --test-output-dir resultats/sortie \
   > resultats/maestro.log 2>&1
 CODE=$?
+find . -name '*.mp4' -not -path './resultats/*' -exec mv {} resultats/ \; 2>/dev/null
 [ "$PLATEFORME" = android ] && adb logcat -d -s ReactNativeJS AndroidRuntime > resultats/logcat.txt 2>/dev/null
 python3 - <<'PY' | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 import xml.etree.ElementTree as ET, os

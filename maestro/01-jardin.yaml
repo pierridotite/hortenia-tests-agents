@@ -2,7 +2,10 @@
 appId: com.hortenia.app
 name: 01 Création du jardin
 ---
-- runFlow: sous/arrivee.yaml
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "oui"
 - assertVisible: "(.*[,.] )?(Jardin)([,.] .*)?"
 - assertVisible: "(.*[,.] )?(Communauté)([,.] .*)?"
 - scrollUntilVisible:

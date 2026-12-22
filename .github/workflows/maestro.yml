@@ -22,6 +22,14 @@ on:
         description: "Parcours à rejouer, sans .yaml, séparés par des virgules (vide = les cinq)"
         required: false
         default: ""
+      appareil:
+        description: "iPhone simulé (ex. iPhone SE (3rd generation))"
+        required: false
+        default: "iPhone 16"
+      fuseau:
+        description: "Fuseau horaire du Mac et du simulateur (ex. Asia/Tokyo pour voir le jour la nuit)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -147,9 +155,13 @@ jobs:
           sudo pfctl -E 2>/dev/null || true
           sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
       - name: Simulateur en français
+        env:
+          MODELE: ${{ inputs.appareil }}
+          FUSEAU: ${{ inputs.fuseau }}
         run: |
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-          python3 outils/ios/simulateur.py "iPhone 16" 26 > "$RUNNER_TEMP/sim.env"
+          if [ -n "$FUSEAU" ]; then sudo systemsetup -settimezone "$FUSEAU" >/dev/null 2>&1 || sudo ln -sf "/usr/share/zoneinfo/$FUSEAU" /etc/localtime; date; fi
+          python3 outils/ios/simulateur.py "$MODELE" 26 > "$RUNNER_TEMP/sim.env"
           cat "$RUNNER_TEMP/sim.env" | tee -a "$GITHUB_ENV"
           UDID=$(grep '^UDID=' "$RUNNER_TEMP/sim.env" | cut -d= -f2)
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null

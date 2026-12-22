@@ -3,7 +3,10 @@
 appId: com.hortenia.app
 name: 03 Paywall sans achat
 ---
-- runFlow: sous/arrivee.yaml
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
 - tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
 - runFlow: sous/reglages.yaml
 - scrollUntilVisible:

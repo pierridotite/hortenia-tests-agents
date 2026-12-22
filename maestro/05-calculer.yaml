@@ -2,7 +2,10 @@
 appId: com.hortenia.app
 name: 05 Écran Calculer
 ---
-- runFlow: sous/arrivee.yaml
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
 - scrollUntilVisible:
     element:
       text: "(.*[,.] )?(Calculer)([,.] .*)?"
