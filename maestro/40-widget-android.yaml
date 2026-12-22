@@ -1,0 +1,158 @@
+# 2.1.0 : le widget Android, du premier geste coché à l'écran d'accueil. L'appli
+# le propose, le téléphone le pose, « Fait » coche sans ouvrir l'appli, et le
+# geste est coché dans le Planning. Android seulement.
+appId: com.hortenia.app
+name: 40 Widget Android
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w-1-jardin
+# Un premier geste, dans le Planning
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Marquer comme fait.*"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: w-2-planning
+- tapOn:
+    text: "Marquer comme fait.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: w-3-coche
+# Une fenêtre au plus après une coche : badges, puis rappels ou widget
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "widget-ajouter"
+    commands:
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Continuer)([,.] .*)?"
+          commands:
+            - takeScreenshot: w-3-badge
+            - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: w-4-apres
+# Les rappels sont passés devant : un second geste ramène la proposition
+- runFlow:
+    when:
+      notVisible:
+        id: "widget-ajouter"
+    commands:
+      - tapOn:
+          text: "Plus.tard|Non.merci"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "Marquer comme fait.*"
+          index: 0
+          optional: true
+      - extendedWaitUntil:
+          visible: "Continuer|Ajouter le widget"
+          timeout: 15000
+          optional: true
+      - tapOn:
+          text: "Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+- extendedWaitUntil:
+    visible: "Ajouter le widget"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: w-5-invitation
+- tapOn: "Ajouter le widget"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: w-6-fenetre-du-telephone
+- tapOn:
+    text: "(Ajouter|Add).*(automatiquement|automatically|écran d.accueil|home screen).*|Ajouter|ADD|Add"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w-7-retour-appli
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: w-8-accueil
+# Le widget peut s'être posé sur la page d'à côté
+- runFlow:
+    when:
+      notVisible: "Marquer comme fait.*"
+    commands:
+      - swipe:
+          start: 85%, 45%
+          end: 15%, 45%
+          duration: 300
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: w-8-accueil-page-2
+- tapOn:
+    text: "Marquer comme fait.*"
+    index: 0
+    waitToSettleTimeoutMs: 50
+- takeScreenshot: w-9-touche
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: w-9-touche-apres
+# Un second, tout de suite derrière
+- tapOn:
+    text: "Marquer comme fait.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w-10-second
+# Toucher ailleurs ouvre le jardin
+- tapOn:
+    point: "50%, 90%"
+    optional: true
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Planning)([,.] .*)?|Marquer comme fait.*|Ajouter.une.tâche"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: w-11-planning-apres
+# La liste des widgets du téléphone : nom, description, image
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 4000
+- longPressOn:
+    point: "50%, 72%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: w-12-menu-accueil
+- tapOn:
+    text: "Widgets"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Rechercher.*|Search.*"
+    optional: true
+- inputText: "Vernelia"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w-13-liste
+- tapOn:
+    text: "Vernelia"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w-14-liste-ouverte
