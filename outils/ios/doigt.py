@@ -141,7 +141,7 @@ def dessin(q):
     brut(q["nom"])
     # Le cadre donné par AXe pour la photo est parfois vide ou hors de l'écran :
     # on garde le plus grand, sinon la place relevée par Maestro.
-    ecran = max((n["l"], n["h"]) for n in noeuds())
+    ecran = (noeuds()[0]["l"], noeuds()[0]["h"])
     l = [n for n in noeuds() if n["label"].startswith("Photo de votre jardin") and n["x"] >= 0 and n["y"] > 60 and n["h"] > 150]
     z = max(l, key=lambda n: n["l"] * n["h"]) if l else {"x": 0, "l": ecran[0], "secours": True,
         **({"y": 172, "h": 365} if ecran[1] < 700 else {"y": 211, "h": 511})}
@@ -176,7 +176,7 @@ def zone_plan():
 def ecart(a, b, zone=None):
     from PIL import Image, ImageChops
     A, B = Image.open(a).convert("RGB"), Image.open(b).convert("RGB")
-    k = A.width / max(n["l"] for n in noeuds())
+    k = A.width / noeuds()[0]["l"]  # l'appli : la largeur de l'écran
     if zone:
         c = (0, int(zone[0] * k), A.width, int(zone[1] * k))
         A, B = A.crop(c), B.crop(c)

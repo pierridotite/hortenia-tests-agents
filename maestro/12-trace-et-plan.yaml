@@ -61,22 +61,8 @@ name: 12 Tracé et plan
       GESTE: "/glisser?dx=-45&dy=-40&nom=plan-bac-glisse"
       EXIGE: "non"
 - takeScreenshot: plan-5-bac
-- tapOn: "Autres actions"
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: plan-5-menu
-- tapOn:
-    text: "Fermer"
-    optional: true
 # Le contour, repris depuis le plan
 - tapOn: ".*Contour"
-- waitForAnimationToEnd:
-    timeout: 5000
-- runFlow:
-    when:
-      visible: "Autres actions"
-    commands:
-      - tapOn: ".*Contour"
 - extendedWaitUntil:
     visible: "Votre.jardin.fait.*"
     timeout: 20000
@@ -156,3 +142,8 @@ name: 12 Tracé et plan
     env:
       GESTE: "/memes?a=plan-7-avant-de-quitter&b=plan-9-relance"
       EXIGE: "non"
+# Le menu en dernier : ouvert, il couvre « Contour »
+- tapOn: "Autres actions"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: plan-9-menu
