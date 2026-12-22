@@ -204,9 +204,18 @@ def centre(d, k, haut):
     r = int(9 * k)
     f = np.asarray(d.filter(ImageFilter.BoxBlur(r))).astype(int)
     y, x = np.unravel_index(f.argmax(), f.shape)
-    y0, x0 = max(0, y - 2 * r), max(0, x - 2 * r)
-    ys, xs = np.nonzero(M[y0:y + 2 * r, x0:x + 2 * r])
-    return {"x": float((x0 + xs.mean()) / k), "y": float((y0 + ys.mean()) / k + haut),
+    # Le cadre entier de l'élément, pas son coin : le rond blanc des mesures, plus
+    # dense que le reste, attirait le doigt, qui agrandissait au lieu de déplacer.
+    from PIL import ImageDraw
+    g = d.filter(ImageFilter.MaxFilter(2 * max(1, int(1.5 * k)) + 1)).point(lambda v: 255 if v else 0)
+    G = np.asarray(g) > 0
+    if not G[y, x]:
+        ys, xs = np.nonzero(G)
+        i = ((ys - y) ** 2 + (xs - x) ** 2).argmin()
+        y, x = ys[i], xs[i]
+    ImageDraw.floodfill(g, (int(x), int(y)), 128)
+    ys, xs = np.nonzero(np.asarray(g) == 128)
+    return {"x": float((xs.min() + xs.max()) / 2 / k), "y": float((ys.min() + ys.max()) / 2 / k + haut),
             "l": float((xs.max() - xs.min()) / k), "h": float((ys.max() - ys.min()) / k)}
 
 
@@ -214,7 +223,15 @@ def poser(q):
     zone = zone_plan()
     n = trouver(q["label"], int(q.get("i", 0)))
     a = photo(f"{q['nom']}-0-avant")
-    axe("tap", "-x", n["x"] + n["l"] / 2, "-y", n["y"] + n["h"] / 2)
+    x, y = n["x"] + n["l"] / 2, n["y"] + n["h"] / 2
+    for essai in range(4):  # AXe refuse parfois un appui quand le Mac est chargé
+        try:
+            axe("tap", "-x", x, "-y", y)
+            break
+        except RuntimeError as e:
+            if "refused" not in str(e) or essai == 3:
+                raise
+            time.sleep(3)
     time.sleep(1.5)
     b = photo(f"{q['nom']}-1-pose")
     d, k = ecart(a, b, zone)
