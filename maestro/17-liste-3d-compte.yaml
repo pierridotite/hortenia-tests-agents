@@ -111,7 +111,7 @@ name: 17 Liste, 3D vide et compte
     timeout: 15000
 - tapOn: "(.*[,.] )?(Avec un e-mail)([,.] .*)?"
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Sauvegarder votre jardin|Créer votre compte)([,.] .*)?"
+    visible: "(.*[,.] )?(Sauvegarder.votre.jardin|Créer.votre.compte)([,.] .*)?"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -137,7 +137,7 @@ name: 17 Liste, 3D vide et compte
 - takeScreenshot: l-9-avant-de-creer
 - tapOn: "(.*[,.] )?(Créer mon compte)([,.] .*)?"
 - extendedWaitUntil:
-    notVisible: "(.*[,.] )?(Sauvegarder votre jardin|Créer votre compte)([,.] .*)?"
+    notVisible: "(.*[,.] )?(Sauvegarder.votre.jardin|Créer.votre.compte)([,.] .*)?"
     timeout: 30000
 - runFlow: sous/fenetres.yaml
 - waitForAnimationToEnd:
