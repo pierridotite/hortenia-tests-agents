@@ -1,0 +1,75 @@
+# 2.1.0 (151), iPhone : un jardin dessiné au doigt, une deuxième partie ajoutée depuis le plan, puis le contour repris.
+appId: com.hortenia.app
+name: 32 Deux parties
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "doigt"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: y-1-plan
+- tapOn: "Autres actions"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Ajouter.une.partie"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: y-2-partie
+- runFlow:
+    when:
+      visible: "Dessiner.*"
+    commands:
+      - tapOn:
+          text: "Dessiner.*"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: y-2-avant-dessin
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/dessin?forme=petit&nom=y-partie"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: y-3-dessinee
+- tapOn: "C.est.bon|Enregistrer|Garder"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: y-4-deux-parties
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 15000
+- tapOn: ".*Contour"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: y-5-contour
+- tapOn: "C.est.bon|Retour"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: y-6-retour-plan
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: y-7-relance
+- assertVisible: ".*2.parties.*"
