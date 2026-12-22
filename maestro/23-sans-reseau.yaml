@@ -134,6 +134,12 @@ name: 23 Sans réseau
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: a-10-messages-revenus
+# Sur le 149, le rond tournait encore : on laisse trente secondes de plus
+- extendedWaitUntil:
+    visible: "Écrivez.à.un.jardinier"
+    timeout: 30000
+    optional: true
+- takeScreenshot: a-10-messages-plus-tard
 # Les autres pages, sans réseau : aucune ne doit tourner sans fin ni rester blanche
 - setAirplaneMode: enabled
 - launchApp:
@@ -159,6 +165,15 @@ name: 23 Sans réseau
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: a-13-vera-coupee
+# Sur le 149, ce toucher se perdait (page Fiches blanche)
+- runFlow:
+    when:
+      visible: "Parcours"
+    commands:
+      - tapOn: "(.*[,.] )?(Vera)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - takeScreenshot: a-13-vera-second-toucher
 - tapOn: "(.*[,.] )?(Profil)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000
