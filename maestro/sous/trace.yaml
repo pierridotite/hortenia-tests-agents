@@ -2,8 +2,10 @@
 # Commence sur la photo à placer, finit sur « C'est bon ».
 appId: com.hortenia.app
 ---
-- runFlow:
-    when:
+# « S'approcher » avance de trois niveaux : deux touches depuis une commune
+- repeat:
+    times: 4
+    while:
       visible: "S.approcher"
     commands:
       - tapOn: "S.approcher"

@@ -41,7 +41,18 @@ env:
     when:
       visible: "Je débute.*"
     commands:
-      - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Continuer)([,.] .*)?"
+          commands:
+            - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+      # Machine chargée : la première touche peut se perdre
+      - runFlow:
+          when:
+            visible: "Où.en.êtes.vous.*"
+          commands:
+            - takeScreenshot: jardin-0-touche-perdue
+            - tapOn: "(.*[,.] )?(Je débute)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Jardin)([,.] .*)?"
     timeout: 15000
