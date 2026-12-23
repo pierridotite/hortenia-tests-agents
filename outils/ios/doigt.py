@@ -25,16 +25,27 @@ os.makedirs(SORTIE, exist_ok=True)
 repere = {}
 
 
+def lever_quarantaine(texte):
+    """Après un geste refusé, AXe met parfois le simulateur à part, sans rien envoyer
+    de plus, jusqu'à ce qu'on efface le fichier qu'il nomme."""
+    m = re.search(r"delete (/\S*/axe-hid-\d+/[\w.-]*\w)", texte)
+    if not m or not os.path.isfile(m[1]):
+        return False
+    os.remove(m[1])
+    return True
+
+
 def axe(*a, delai=60):
     # Machine chargée : AXe refuse parfois un geste sans rien envoyer, on le rejoue
     for essai in range(6):
         if essai == 3 and a[0] == "tap":  # trois refus : le même appui, demandé autrement
             a = ("touch", *a[1:], "--down", "--up", "--delay", .08)
         r = subprocess.run(["axe", *map(str, a), "--udid", UDID], capture_output=True, text=True, timeout=delai)
-        if r.returncode == 0 or "No input was sent" not in r.stderr + r.stdout:
+        dit = r.stderr + r.stdout
+        if r.returncode == 0 or not ("No input was sent" in dit or ("nothing was sent" in dit and lever_quarantaine(dit))):
             break
         with open(f"{SORTIE}/refus.txt", "a") as f:
-            f.write(f"{time.strftime('%H:%M:%S')} {a[0]} essai {essai + 1} : {(r.stderr + r.stdout).strip()}\n")
+            f.write(f"{time.strftime('%H:%M:%S')} {a[0]} essai {essai + 1} : {dit.strip()}\n")
         time.sleep(2 + essai)
     if r.returncode:
         if "No input was sent" in r.stderr + r.stdout:  # refusé à chaque fois : ce qu'AXe en dit

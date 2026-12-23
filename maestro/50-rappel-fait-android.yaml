@@ -21,6 +21,11 @@ name: 50 Fait sur un rappel, Android
       GESTE: "/autoriser"
 - launchApp:
     stopApp: true
+# Au deuxième lancement, l'appli demande l'accord pour la mesure des publicités
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Planning|Refuser)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Planning)([,.] .*)?"
     timeout: 60000
@@ -125,11 +130,20 @@ name: 50 Fait sur un rappel, Android
     text: "Pailler les fraisiers.*"
     index: 0
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Planning)([,.] .*)?|Marquer comme fait.*"
+    visible: "(.*[,.] )?(Planning|Continuer)([,.] .*)?|Marquer comme fait.*"
     timeout: 60000
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: r-3-ouverte
+# Un premier geste coché depuis le rappel : l'appli fête le badge à l'ouverture
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Continuer)([,.] .*)?"
+    commands:
+      - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: r-3-apres-badge
 - runScript:
     file: js/doigt.js
     env:
