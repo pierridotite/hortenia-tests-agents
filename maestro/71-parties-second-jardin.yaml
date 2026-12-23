@@ -38,7 +38,7 @@ name: 71 Parties du second jardin
 - tapOn:
     text: "Continuer"
 - extendedWaitUntil:
-    visible: "Où.est.ce.jardin.*"
+    visible: "Où.est.ce.jardin.*|Votre.jardin.est.ici.*"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 6000

@@ -22,7 +22,40 @@ name: 72 Premier toucher
     text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000
+- tapOn:
+    text: "Ajouter.une.plante"
+- extendedWaitUntil:
+    visible: "Rechercher.*|.*basilic….*"
+    timeout: 15000
+- tapOn:
+    text: "Rechercher.*|.*basilic….*"
+- inputText: "tomates, courgettes, carottes, radis"
+- waitForAnimationToEnd:
+    timeout: 5000
+- hideKeyboard:
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Ajouter.*\\d+.*plantes?.*"
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow:
+    when:
+      notVisible: "Ajouter.une.plante"
+    commands:
+      - tapOn:
+          text: "Retour|Fermer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
 - takeScreenshot: t-1-carnet
+- scrollUntilVisible:
+    element:
+      text: "Rechercher.une.plante.*"
+    direction: DOWN
+    timeout: 30000
+    optional: true
 - tapOn:
     text: "Rechercher.une.plante.*"
 - inputText: "ail"
