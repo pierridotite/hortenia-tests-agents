@@ -88,17 +88,11 @@ name: 77 Mise à jour depuis la 2.0.1
       platform: iOS
     commands:
       - tapOn:
-          point: "90%,9.8%"
+          point: "90%,10%"
 - waitForAnimationToEnd:
     timeout: 6000
-- runFlow:
-    when:
-      visible: "Nouvelle.note"
-    commands:
-      - tapOn:
-          point: "90%,9.8%"
-      - waitForAnimationToEnd:
-          timeout: 6000
+- waitForAnimationToEnd:
+    timeout: 4000
 - runFlow:
     when:
       visible: "Nouveau.badge.*"
@@ -575,17 +569,11 @@ name: 77 Mise à jour depuis la 2.0.1
       platform: iOS
     commands:
       - tapOn:
-          point: "90%,9.8%"
+          point: "90%,10%"
 - waitForAnimationToEnd:
     timeout: 6000
-- runFlow:
-    when:
-      visible: "Nouvelle.note"
-    commands:
-      - tapOn:
-          point: "90%,9.8%"
-      - waitForAnimationToEnd:
-          timeout: 6000
+- waitForAnimationToEnd:
+    timeout: 4000
 - runFlow:
     when:
       visible: "Nouveau.badge.*"
