@@ -139,6 +139,20 @@ name: 69 Partie dans Modifier le jardin
     text: "Quitter.sans.enregistrer"
 - waitForAnimationToEnd:
     timeout: 4000
+- runFlow:
+    when:
+      notVisible: "Voir le plan de mon jardin"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Jardin)([,.] .*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          text: "Retour"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
 - tapOn:
     text: "Voir le plan de mon jardin"
 - extendedWaitUntil:

@@ -54,28 +54,18 @@ name: 74 Lune et fraisier
     timeout: 15000
 - tapOn:
     text: "Rechercher.*|.*basilic….*"
-- inputText: "fraisier"
+- inputText: "fraisiers, tomates"
 - waitForAnimationToEnd:
-    timeout: 4000
-- tapOn:
-    text: "Fraisier.*"
-    index: 0
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: l-3-fraisier
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard:
-          optional: true
-- waitForAnimationToEnd:
-    timeout: 2000
-- tapOn:
-    text: "Ajouter.*\\d+.*plantes?.*|Ajouter.*Fraisier.*|Ajouter"
+    timeout: 5000
+- takeScreenshot: l-3-liste
+- hideKeyboard:
     optional: true
 - waitForAnimationToEnd:
-    timeout: 6000
+    timeout: 2000
+- tapOn:
+    text: "Ajouter.*\\d+.*plantes?.*"
+- waitForAnimationToEnd:
+    timeout: 8000
 - takeScreenshot: l-3-ajoute
 - launchApp:
     stopApp: true
@@ -95,11 +85,11 @@ name: 74 Lune et fraisier
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 4000
-- takeScreenshot: l-4-jardin
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 4000
+    timeout: 3000
     optional: true
+- takeScreenshot: l-4-jardin
 - scrollUntilVisible:
     element:
       text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
@@ -109,6 +99,11 @@ name: 74 Lune et fraisier
     text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "Fraisier.*"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     text: "Fraisier.*"
     index: 0
