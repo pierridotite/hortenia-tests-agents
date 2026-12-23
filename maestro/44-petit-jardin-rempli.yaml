@@ -29,7 +29,7 @@ name: 44 Petit jardin rempli
 - takeScreenshot: p-1-cassissiers
 - tapOn:
     text: "Ajouter.:.Ail.*"
-    repeat: 9
+    repeat: 15
     delay: 90
     retryTapIfNoChange: false
     waitToSettleTimeoutMs: 50
@@ -37,7 +37,7 @@ name: 44 Petit jardin rempli
     timeout: 3000
 - tapOn:
     text: "Ajouter.:.Cresson.*"
-    repeat: 9
+    repeat: 15
     delay: 90
     retryTapIfNoChange: false
     waitToSettleTimeoutMs: 50

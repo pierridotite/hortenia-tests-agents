@@ -44,6 +44,11 @@ name: 45 Accueil refait
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: a-3-deconnecte
+- tapOn:
+    text: ".*Créer.mon.jardin.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-4-accueil
 - runFlow:
     file: sous/arrivee.yaml
     env:
