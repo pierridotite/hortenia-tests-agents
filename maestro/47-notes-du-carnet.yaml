@@ -295,6 +295,22 @@ name: 47 Notes du carnet
           direction: DOWN
           timeout: 20000
       - takeScreenshot: n-9-clavier-defile
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: "50%,45%"
+          end: "50%,15%"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: n-9-clavier-glisse
+      - tapOn:
+          text: "Note"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: n-9-clavier-ferme
 - assertVisible: "Supprimer.la.note"
 - tapOn:
     text: "Supprimer.la.note"

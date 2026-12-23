@@ -1,0 +1,247 @@
+# 2.1.0 : une feuille prise de trop près. « Quelle est cette plante ? », on touche une plante du jardin et le diagnostic reprend
+# avec la même photo. Vrai diagnostic, depuis un compte de test (demande du 23/12). Photo CC0. Rien n'est publié ni gardé au carnet.
+appId: com.hortenia.app
+name: 56 Diagnostic, plante du jardin
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    commands:
+      - tapOn:
+          text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: y-0-diagnostic
+- tapOn:
+    text: "(.*[,.] )?(Plante.malade|Diagnostiquer|Elle.est.malade|Malade)([,.] .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-0-malade
+- addMedia:
+    - media/feuille-pres-1.jpg
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-1-appareil
+- tapOn:
+    text: ".*galerie.*"
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: y-1-galerie
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          point: "16%,38%"
+      - waitForAnimationToEnd:
+          timeout: 6000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "(Photo|Image),.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "Lancer.le.diagnostic.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-1-verifier
+- tapOn:
+    text: "Lancer.le.diagnostic.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- takeScreenshot: y-1-envoi
+- extendedWaitUntil:
+    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+    timeout: 90000
+- takeScreenshot: y-1-reponse
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: y-1-reponse-posee
+- runFlow:
+    when:
+      visible: ".*Quelle.est.cette.plante.*"
+    commands:
+      - assertVisible: "Une.autre.plante"
+      - assertVisible: "Cresson.alénois([,.] .*)?"
+      - tapOn:
+          text: "Cassissier([,.] .*)?"
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 1000
+          optional: true
+      - takeScreenshot: y-2-reprise
+      - extendedWaitUntil:
+          visible: "Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+          timeout: 90000
+      - takeScreenshot: y-2-resultat
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: y-2-resultat-pose
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-2-bas-1
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-2-bas-2
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-2-bas-3
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-2-bas-4
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-2-bas-5
+      - tapOn:
+          text: "Retour"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: y-3-quota-apres
+      - addMedia:
+          - media/feuille-pres-1.jpg
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-4-appareil
+      - tapOn:
+          text: ".*galerie.*"
+      - waitForAnimationToEnd:
+          timeout: 8000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: y-4-galerie
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - tapOn:
+                point: "16%,38%"
+            - waitForAnimationToEnd:
+                timeout: 6000
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - tapOn:
+                text: "(Photo|Image),.*"
+                index: 0
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+      - extendedWaitUntil:
+          visible: "Lancer.le.diagnostic.*"
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-4-verifier
+      - tapOn:
+          text: "Lancer.le.diagnostic.*"
+          index: 0
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 1000
+          optional: true
+      - takeScreenshot: y-4-envoi
+      - extendedWaitUntil:
+          visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+          timeout: 90000
+      - takeScreenshot: y-4-reponse
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: y-4-reponse-posee
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-4-bas-1
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-4-bas-2
+- runFlow:
+    when:
+      notVisible: ".*Quelle.est.cette.plante.*"
+    commands:
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-1-bas-1
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-1-bas-2
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-1-bas-3
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-1-bas-4
