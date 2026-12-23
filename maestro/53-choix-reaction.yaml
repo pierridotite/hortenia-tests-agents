@@ -1,0 +1,53 @@
+# 2.1.0 (155), PR 226 : un toucher ouvre les six réactions. On ferme à côté : aucune réaction n'est posée, rien n'est publié
+# (règle de Pierre). Un seul toucher, jamais répété : deux au même endroit poseraient un « J'aime ».
+appId: com.hortenia.app
+name: 53 Choix des réactions
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: w-1-fil
+- scrollUntilVisible:
+    element:
+      text: "Réagir.*|.*[Rr]éaction.*"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: w-2-publication
+- tapOn:
+    text: "Réagir.*|.*[Rr]éaction.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: w-3-choix
+- assertVisible: "Bravo.*"
+- assertVisible: "Drôle.*"
+- tapOn:
+    point: "50%,7%"
+    retryTapIfNoChange: false
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: w-4-ferme
+- assertNotVisible: "Bravo.*"
+- scrollUntilVisible:
+    element:
+      text: ".*partages?([,.].*)?"
+    direction: DOWN
+    timeout: 40000
+    optional: true
+- takeScreenshot: w-5-partages

@@ -1,0 +1,189 @@
+# 2.1.0 (155), PR 223 : « Organiser » sur le plan. Aperçu et score, « Avant » et « Après », « Garder ce rangement » ouvre
+# l'offre sans Plus, « Annuler » et la flèche retour rendent le plan d'avant. Rien n'est acheté.
+appId: com.hortenia.app
+name: 51 Organiser
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: sous/plan-mesures.yaml
+    env:
+      LARG: "${typeof LARG === 'undefined' ? 10 : LARG}"
+      LONG: "${typeof LONG === 'undefined' ? 8 : LONG}"
+- tapOn:
+    text: "Ajouter.:.Ail.*"
+    repeat: 6
+    delay: 90
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.Cresson.*"
+    repeat: 6
+    delay: 90
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.Cassis.*"
+    repeat: 2
+    delay: 90
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Bacs.*|Contenants.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-1-contenants
+- tapOn:
+    text: "Ajouter.:.(Planche|Bac|Carré).*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "Ajouter.:.Serre.*"
+    commands:
+      - tapOn:
+          text: "Ajouter.:.Serre.*"
+- scrollUntilVisible:
+    element:
+      text: "Ajouter.:.Serre.*"
+    direction: RIGHT
+    timeout: 10000
+    optional: true
+- tapOn:
+    text: "Ajouter.:.Serre.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Plantes"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=t-2-avant"
+      EXIGE: "non"
+- takeScreenshot: t-2-avant
+- scrollUntilVisible:
+    element:
+      text: "Organiser mon jardin"
+    direction: RIGHT
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "Organiser mon jardin"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- takeScreenshot: t-3-calcul
+- extendedWaitUntil:
+    visible: "Garder.ce.rangement.*|.*déjà.bien.organisé.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t-3-apres
+- tapOn:
+    text: "Avant, .*"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-4-avant
+- tapOn:
+    text: "Après, .*"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Garder.ce.rangement.*"
+- extendedWaitUntil:
+    visible: ".*jours.offerts.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t-5-offre
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t-5-ferme
+- tapOn:
+    text: "Annuler"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=t-6-annule"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/memes?a=t-2-avant&b=t-6-annule"
+      EXIGE: "non"
+- takeScreenshot: t-6-annule
+- tapOn:
+    text: "Organiser mon jardin"
+- extendedWaitUntil:
+    visible: "Garder.ce.rangement.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Retour"
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=t-7-retour"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/memes?a=t-2-avant&b=t-7-retour"
+      EXIGE: "non"
+- takeScreenshot: t-7-retour
+- runFlow:
+    when:
+      visible: "Autres actions"
+    commands:
+      - tapOn:
+          text: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: t-8-rouvert

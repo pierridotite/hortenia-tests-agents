@@ -15,11 +15,24 @@ name: 47 Notes du carnet
       DEUX: "non"
 - waitForAnimationToEnd:
     timeout: 5000
-- tapOn: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000
 - tapOn:
     text: "Ail([,.] .*)?"
+    index: 0
 - waitForAnimationToEnd:
     timeout: 4000
 - tapOn:
@@ -51,35 +64,28 @@ name: 47 Notes du carnet
     text: "(.*[,.] )?(Choisir.une.photo|Depuis.la.galerie)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 8000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
 - takeScreenshot: n-2-galerie
 - runFlow:
     when:
       platform: Android
     commands:
       - tapOn:
-          text: "(Photo|Photo prise|Photo taken|Image|Media item).*"
-          index: 0
-          optional: true
-- runFlow:
-    when:
-      platform: iOS
-    commands:
+          point: "16%,38%"
+      - waitForAnimationToEnd:
+          timeout: 4000
       - tapOn:
-          text: "(Photo|Image),.*"
-          index: 0
+          text: "(?i)(Ajouter|Terminé|OK|Add|Done)( \\(1\\))?"
           optional: true
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: n-2-choisie
-- tapOn:
-    text: "(?i)(Ajouter|Terminé|OK|Add|Done)( \\(1\\))?"
-    optional: true
 - extendedWaitUntil:
     visible: "Photo.1.*"
     timeout: 40000
     optional: true
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 4000
 - runFlow:
     when:
       visible: "Nouveau.badge.*"
@@ -89,6 +95,48 @@ name: 47 Notes du carnet
           optional: true
       - waitForAnimationToEnd:
           timeout: 4000
+- takeScreenshot: n-2-apres-galerie
+- runFlow:
+    when:
+      notVisible: "Photo.1.*"
+    commands:
+      - runScript:
+          file: js/photo.js
+          env:
+            NOTE: "Premiers bouts verts"
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+          timeout: 90000
+      - runFlow: sous/fenetres.yaml
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer|Super.*|Merci.*"
+                optional: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin"
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - scrollUntilVisible:
+          element:
+            text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+          direction: DOWN
+          timeout: 60000
+      - tapOn:
+          text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - tapOn:
+          text: "Ail([,.] .*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 4000
+- assertVisible: "Photo.1.*"
 - takeScreenshot: n-3-journal
 - tapOn:
     text: "Ail([,.] .*)?"
@@ -127,17 +175,35 @@ name: 47 Notes du carnet
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: n-5-longue-ouverte
+- scrollUntilVisible:
+    element:
+      text: "Cresson.alénois([,.] .*)?"
+    direction: UP
+    timeout: 30000
+    optional: true
 - tapOn:
     text: "Cresson.alénois([,.] .*)?"
     index: 0
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: n-6-liste-longue
+- scrollUntilVisible:
+    element:
+      text: "Ail([,.] .*)?"
+    direction: UP
+    timeout: 30000
+    optional: true
 - tapOn:
     text: "Ail([,.] .*)?"
     index: 0
 - waitForAnimationToEnd:
     timeout: 3000
+- scrollUntilVisible:
+    element:
+      text: "Photo.1.*"
+    direction: DOWN
+    timeout: 30000
+    optional: true
 - tapOn:
     text: "Photo.1.*"
     index: 0
@@ -168,6 +234,8 @@ name: 47 Notes du carnet
 - extendedWaitUntil:
     visible: "Voulez-vous.vraiment.supprimer.cette.photo.*"
     timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 1000
 - tapOn:
     text: "(?i)supprimer"
 - waitForAnimationToEnd:
@@ -208,6 +276,8 @@ name: 47 Notes du carnet
 - extendedWaitUntil:
     visible: "Voulez-vous.vraiment.supprimer.cette.note.*"
     timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 1000
 - tapOn:
     text: "(?i)supprimer"
 - waitForAnimationToEnd:
@@ -232,7 +302,13 @@ name: 47 Notes du carnet
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 4000
-- tapOn: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: n-12-relance

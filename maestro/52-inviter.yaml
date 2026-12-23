@@ -1,0 +1,89 @@
+# 2.1.0 (155), PR 227 : inviter un jardinier est gratuit avec un compte. Adresse du simulateur d'Amazon, sans compte :
+# la fenêtre propose le lien, on annule. Rien n'est envoyé à un vrai membre.
+appId: com.hortenia.app
+name: 52 Inviter un jardinier
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: u-1-invite
+- tapOn:
+    text: "Inviter.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: u-1-compte
+- tapOn:
+    text: "Plus.tard|Fermer|Annuler|Non.merci"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: u-2-avec-compte
+- tapOn:
+    text: "Inviter.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: u-3-champ
+- tapOn:
+    text: "E-mail.de.la.personne"
+- inputText: "personne-hortenia-essai@simulator.amazonses.com"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: u-4-rempli
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Inviter|Envoyer.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: u-5-reponse
+- extendedWaitUntil:
+    visible: "Pas.encore.de.compte.*"
+    timeout: 10000
+    optional: true
+- takeScreenshot: u-6-pas-de-compte
+- tapOn:
+    text: "Annuler"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: u-7-fin

@@ -13,11 +13,18 @@ name: 48 Note sans réseau
       DEUX: "non"
 - waitForAnimationToEnd:
     timeout: 5000
-- tapOn: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000
 - tapOn:
     text: "Ail([,.] .*)?"
+    index: 0
 - waitForAnimationToEnd:
     timeout: 4000
 - setAirplaneMode: enabled
@@ -68,7 +75,13 @@ name: 48 Note sans réseau
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 4000
-- tapOn: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000
 - tapOn:
@@ -98,7 +111,13 @@ name: 48 Note sans réseau
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 4000
-- tapOn: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: o-4-relance

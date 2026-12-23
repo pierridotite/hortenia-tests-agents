@@ -1,0 +1,157 @@
+# 2.1.0 (155) : sans Plus, « 3D » (Jardin, page du plan) et les quatre calculs réservés ouvrent l'offre au toucher, avec le
+# titre du calcul ; « Mon sol » reste gratuit. L'offre est fermée à la croix, rien n'est acheté.
+appId: com.hortenia.app
+name: 49 Offre au toucher
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-0-jardin
+- tapOn:
+    text: "Voir.votre.jardin.en.3D"
+- extendedWaitUntil:
+    visible: ".*jours.offerts.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-1-3d-jardin
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 10000
+- takeScreenshot: q-1-ferme
+- runFlow:
+    file: sous/plan-mesures.yaml
+    env:
+      LARG: "6"
+      LONG: "4"
+- tapOn:
+    text: "Ajouter.:.Ail.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-2-plan
+- tapOn:
+    text: "3D"
+- extendedWaitUntil:
+    visible: ".*jours.offerts.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-2-3d-plan
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: q-2-ferme
+- assertVisible: "Autres actions"
+- tapOn:
+    text: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Calculer)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Calculer)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: q-3-calculs
+- scrollUntilVisible:
+    element:
+      text: "Amendement.organique[.] .*"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    text: "Amendement.organique[.] .*"
+- extendedWaitUntil:
+    visible: "La.juste.dose.de.compost.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-4-1
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "Correction.de.pH[.] .*"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    text: "Correction.de.pH[.] .*"
+- extendedWaitUntil:
+    visible: "Le.bon.pH.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-4-2
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "Engrais[.] .*"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    text: "Engrais[.] .*"
+- extendedWaitUntil:
+    visible: "La.juste.dose.d.engrais.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-4-3
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "Besoin.en.eau[.] .*"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    text: "Besoin.en.eau[.] .*"
+- extendedWaitUntil:
+    visible: "Arrosez.juste.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-4-4
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: q-5-liste
+- scrollUntilVisible:
+    element:
+      text: "Mon.sol[.] .*"
+    direction: UP
+    timeout: 30000
+- tapOn:
+    text: "Mon.sol[.] .*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-5-mon-sol
+- assertNotVisible: ".*jours.offerts.*"
