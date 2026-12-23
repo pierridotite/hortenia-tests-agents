@@ -56,17 +56,14 @@ name: 79 Boutons des leçons
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
-    id: "lecteur-ordre-1"
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    id: "lecteur-ordre-2"
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
     id: "lecteur-ordre-0"
 - waitForAnimationToEnd:
     timeout: 1000
+- tapOn:
+    id: "lecteur-ordre-1"
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: b-1-sol-ordre
 - tapOn:
     id: "lecteur-verifier"
     optional: true
@@ -89,6 +86,26 @@ name: 79 Boutons des leçons
     id: "lecteur-continuer"
 - waitForAnimationToEnd:
     timeout: 3000
+- runFlow:
+    when:
+      visible: "On.la.revoit.*|ON.LA.REVOIT.*"
+    commands:
+      - tapOn:
+          id: "lecteur-ordre-0"
+      - waitForAnimationToEnd:
+          timeout: 1000
+      - tapOn:
+          id: "lecteur-ordre-1"
+      - waitForAnimationToEnd:
+          timeout: 1000
+      - tapOn:
+          id: "lecteur-verifier"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          id: "lecteur-continuer"
+      - waitForAnimationToEnd:
+          timeout: 3000
 - takeScreenshot: b-1-sol-fin
 - runFlow:
     when:
