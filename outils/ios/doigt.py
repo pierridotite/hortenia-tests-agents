@@ -383,16 +383,26 @@ def toucher(q):
             "ensuite": [m["label"] for m in a_lecran(q["label"])]}
 
 
+def simctl(*a, delai=60, essais=3):
+    """Sur un Mac chargé, simctl ne répond parfois jamais : on redemande."""
+    for i in range(essais):
+        try:
+            return subprocess.run(["xcrun", "simctl", *a], capture_output=True, timeout=delai).stdout
+        except subprocess.TimeoutExpired:
+            if i == essais - 1:
+                raise
+            time.sleep(3)
+
+
 def depot(q):
     """Les gestes cochés dans un widget, et s'ils sont partis au serveur. La
     session que l'appli confie à ses widgets n'est pas recopiée."""
-    groupes = subprocess.run(["xcrun", "simctl", "get_app_container", UDID, "com.hortenia.app", "groups"], capture_output=True, text=True, timeout=30).stdout
+    groupes = simctl("get_app_container", UDID, "com.hortenia.app", "groups").decode()
     dossier = next((l.split("\t", 1)[1].strip() for l in groupes.splitlines() if l.startswith("group.com.hortenia.app\t")), None)
     if not dossier:
         raise RuntimeError(f"groupe d'applis introuvable : {groupes[:200]}")
     fichier = f"{dossier}/Library/Preferences/group.com.hortenia.app"
-    r = subprocess.run(["xcrun", "simctl", "spawn", UDID, "defaults", "export", fichier, "-"], capture_output=True, timeout=30)
-    p = plistlib.loads(r.stdout)
+    p = plistlib.loads(simctl("spawn", UDID, "defaults", "export", fichier, "-"))
     lu = {c: json.loads(p[c]) for c in ("widget_faits", "widget_poses", "widget_semaine", "widget_humeurs", "widget_rappels") if c in p}
     json.dump(lu, open(f"{SORTIE}/{q['nom']}.json", "w"), ensure_ascii=False, indent=1)
     return {"cles": sorted(p), "faits": lu.get("widget_faits"), "poses": lu.get("widget_poses")}
