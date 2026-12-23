@@ -53,22 +53,6 @@ name: 46 Petit widget
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/suite?nom=w-ios&pas=home;tenir:200,560;^(Modifier|Edit|Ajouter)$;^(Ajouter.un.widget|Add.Widget);(Rechercher|Search);ecrire:Vernelia;^Vernelia;(Ajouter.le.widget|Add.Widget);^(OK|Terminé|Done)$;attendre:6"
+      GESTE: "/suite?nom=w-ios&pas=home;home;tenir:200,560;^Modifier$;attendre:3;point:161,92;attendre:4;(Rechercher|Search);attendre:2;^Continuer$;ecrire:Vernelia;attendre:3;^Vernelia;attendre:3;(Ajouter.le.widget|Add.Widget);attendre:3;^(OK|Terminé|Done)$;attendre:8"
       EXIGE: "non"
 - takeScreenshot: w-9-pose
-# Second chemin : l'appui long sur l'icône de l'appli propose les tailles du widget
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/suite?nom=w-icone&pas=home;home;attendre:2"
-      EXIGE: "non"
-- longPressOn:
-    text: "Vernelia"
-    optional: true
-- takeScreenshot: w-11-icone
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/suite?nom=w-icone-menu&pas=attendre:1;(Petit|Small|widget|Widget);attendre:6"
-      EXIGE: "non"
-- takeScreenshot: w-12-icone
