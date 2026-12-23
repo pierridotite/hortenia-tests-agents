@@ -106,31 +106,36 @@ name: 56 Diagnostic, plante du jardin
           timeout: 3000
       - takeScreenshot: y-2-resultat-pose
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: y-2-bas-1
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: y-2-bas-2
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: y-2-bas-3
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: y-2-bas-4
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
@@ -207,31 +212,36 @@ name: 56 Diagnostic, plante du jardin
           timeout: 3000
       - takeScreenshot: y-5-resultat-pose
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: y-5-bas-1
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: y-5-bas-2
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: y-5-bas-3
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: y-5-bas-4
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
@@ -241,25 +251,29 @@ name: 56 Diagnostic, plante du jardin
       notVisible: ".*Quelle.est.cette.plante.*"
     commands:
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: y-1-bas-1
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: y-1-bas-2
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
       - takeScreenshot: y-1-bas-3
       - swipe:
-          direction: UP
+          start: "50%,70%"
+          end: "50%,25%"
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000

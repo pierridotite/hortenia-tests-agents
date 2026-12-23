@@ -76,13 +76,15 @@ name: 59 Diagnostic, appli des stores
     timeout: 3000
 - takeScreenshot: z-3-reponse-posee
 - swipe:
-    direction: UP
+    start: "50%,70%"
+    end: "50%,25%"
     duration: 700
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: z-3-bas-1
 - swipe:
-    direction: UP
+    start: "50%,70%"
+    end: "50%,25%"
     duration: 700
 - waitForAnimationToEnd:
     timeout: 2000
