@@ -1,0 +1,148 @@
+# 2.1.0 (161) : le seul jardin d'un compte de test supprimé, le jardin dessiné et « Votre jardin commence ici » ;
+# relancé, puis sans réseau, puis le réseau rendu.
+appId: com.hortenia.app
+name: 86 Compte sans jardin
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Options.du.jardin"
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: s-1-menu
+- tapOn:
+    text: "Supprimer.le.jardin.*"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: s-1-question
+- tapOn:
+    text: "(?i)supprimer"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: s-1-supprime
+- runFlow:
+    when:
+      notVisible: ".*Créer.mon.jardin.*"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Jardin)([,.] .*)?"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+- takeScreenshot: s-2-sans-jardin
+- assertVisible: ".*Votre.jardin.commence.ici.*"
+- tapOn:
+    text: "(.*[,.] )?(Vera)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: s-2-revenu
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: s-3-relance-3s
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- runFlow:
+    when:
+      visible: "Refuser|Plus.tard|Non.merci"
+    commands:
+      - runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: s-3-relance
+- assertVisible: ".*Votre.jardin.commence.ici.*"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=coupe"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: s-4-coupe-ouverte
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: s-4-sans-reseau-3s
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- runFlow:
+    when:
+      visible: "Refuser|Plus.tard|Non.merci"
+    commands:
+      - runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: s-4-sans-reseau
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=s-4"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 10000
+    optional: true
+- takeScreenshot: s-4-plus-tard
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=rendu"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 15000
+    optional: true
+- takeScreenshot: s-5-rendu
+- tapOn:
+    text: "Réessayer.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: s-5-reessaye
+- tapOn:
+    text: ".*Créer.mon.jardin.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: s-6-creer

@@ -1,0 +1,255 @@
+# 2.1.0 (161) : fiche « Ail », « Quand planter l'ail » : le tableau glisse et sa première colonne reste ; une plante et un guide cités
+# s'ouvrent dans l'appli, la flèche ramène au guide.
+appId: com.hortenia.app
+name: 85 Guide depuis une fiche
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Voir.la.fiche.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: g-0-fiche
+- scrollUntilVisible:
+    element:
+      text: "Quand.planter.l.ail.*"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-1-liste
+- tapOn:
+    text: "Quand.planter.l.ail.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 7000
+- takeScreenshot: g-2-guide
+- scrollUntilVisible:
+    element:
+      text: ".*Type.d.ail.*"
+    direction: DOWN
+    timeout: 40000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-3-tableau
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=g-3"
+- swipe:
+    start: "85%,50%"
+    end: "25%,50%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: g-3-glisse-1
+- swipe:
+    start: "85%,50%"
+    end: "25%,50%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: g-3-glisse-2
+- swipe:
+    start: "85%,50%"
+    end: "25%,50%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: g-3-glisse-3
+- swipe:
+    start: "50%,65%"
+    end: "50%,40%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: g-3-puis-bas
+- swipe:
+    start: "30%,40%"
+    end: "85%,40%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: g-3-retour-gauche
+- scrollUntilVisible:
+    element:
+      text: ".*Région.*Point.de.vigilance.*|Point.de.vigilance"
+    direction: DOWN
+    timeout: 40000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-4-regions
+- swipe:
+    start: "85%,55%"
+    end: "15%,55%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: g-4-regions-glisse
+- scrollUntilVisible:
+    element:
+      text: ".*[ÉE]chalote.*grise.*"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-5-plantes
+- tapOn:
+    text: ".*[ÉE]chalote.*grise.*"
+    point: "9%,18%"
+    retryTapIfNoChange: false
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: g-5-fiche-echalote
+- assertVisible: ".*[ÉE]chalote.*"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Retour"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-5-revenu
+- assertVisible: ".*[ÉE]chalote.*grise.*"
+- scrollUntilVisible:
+    element:
+      text: "Pour.le.reste.du.potager.*"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-6-guides
+- runFlow:
+    when:
+      visible: "Pour.le.reste.du.potager.*"
+    commands:
+      - tapOn:
+          text: "Pour.le.reste.du.potager.*"
+          point: "30%,50%"
+          retryTapIfNoChange: false
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Pour.le.reste.du.potager.*"
+    commands:
+      - tapOn:
+          text: "Pour.le.reste.du.potager.*"
+          point: "50%,50%"
+          retryTapIfNoChange: false
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Pour.le.reste.du.potager.*"
+    commands:
+      - tapOn:
+          text: "Pour.le.reste.du.potager.*"
+          point: "70%,50%"
+          retryTapIfNoChange: false
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Pour.le.reste.du.potager.*"
+    commands:
+      - tapOn:
+          text: "Pour.le.reste.du.potager.*"
+          point: "30%,72%"
+          retryTapIfNoChange: false
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Pour.le.reste.du.potager.*"
+    commands:
+      - tapOn:
+          text: "Pour.le.reste.du.potager.*"
+          point: "60%,72%"
+          retryTapIfNoChange: false
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Pour.le.reste.du.potager.*"
+    commands:
+      - tapOn:
+          text: "Pour.le.reste.du.potager.*"
+          point: "30%,30%"
+          retryTapIfNoChange: false
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-6-autre-guide
+- assertNotVisible: "Pour.le.reste.du.potager.*"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Retour"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-6-revenu
+- assertVisible: "Pour.le.reste.du.potager.*"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Retour"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-7-fiche-ail

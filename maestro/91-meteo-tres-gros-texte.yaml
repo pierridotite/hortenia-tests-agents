@@ -1,0 +1,79 @@
+# 2.1.0 (161), entrée « texte » : la pluie de chaque jour de la semaine, lisible, sous son jour.
+appId: com.hortenia.app
+name: 91 Météo en très gros texte
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: ".*(degrés|°).*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: v-1-meteo
+- scrollUntilVisible:
+    element:
+      text: ".*(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche).*"
+    direction: DOWN
+    timeout: 20000
+    optional: true
+- swipe:
+    start: "50%,70%"
+    end: "50%,45%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v-2-semaine
+- swipe:
+    start: "50%,70%"
+    end: "50%,45%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v-3-semaine
+- swipe:
+    start: "50%,70%"
+    end: "50%,45%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v-4-semaine
+- swipe:
+    start: "50%,70%"
+    end: "50%,45%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v-5-suite
+- tapOn:
+    text: "Retour|Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Calculer)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: v-6-calculer
+- scrollUntilVisible:
+    element:
+      text: "Correction.de.pH.*"
+    direction: DOWN
+    timeout: 20000
+    optional: true
+- tapOn:
+    text: "Correction.de.pH.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: v-7-ph

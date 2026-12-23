@@ -83,10 +83,3 @@ name: 80 Carte postale et profil
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: e-5-public-bas
-- swipe:
-    start: "50%,75%"
-    end: "50%,30%"
-    duration: 700
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: e-6-paysage

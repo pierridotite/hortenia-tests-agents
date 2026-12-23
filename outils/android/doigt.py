@@ -212,6 +212,14 @@ def lendemain(q):
     return {"ok": True, "jour": adb("shell", "date +%F").strip()}
 
 
+def heure(q):
+    """Avance l'horloge de quelques heures : il fait jour ailleurs. ?avance=15"""
+    adb("shell", "settings put global auto_time 0")
+    adb("shell", f"date @{int(adb('shell', 'date +%s').strip()) + 3600 * int(q['avance'])}")
+    adb("shell", "am broadcast -a android.intent.action.TIME_SET")
+    return {"ok": True, "heure": adb("shell", "date").strip()}
+
+
 def rappels(q):
     """Ce qu'expo-notifications garde pour plus tard, et les alarmes du système."""
     x = adb("shell", f"cat /data/data/{d.APPLI}/shared_prefs/expo.modules.notifications.SharedPreferencesNotificationsStore.xml")
@@ -222,7 +230,7 @@ def rappels(q):
 
 
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
-d.ROUTES.update({"/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain})
+d.ROUTES.update({"/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure})
 
 if __name__ == "__main__":
     HTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8765), d.Doigt).serve_forever()
