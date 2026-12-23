@@ -1,0 +1,324 @@
+# 2.1.0 (158) : un balcon, un intérieur, des arbres ou une plante seule ne se placent plus sur la photo. « Dans quelle ville ? »,
+# puis les plantes ; le retour ; et un jardin, inchangé.
+appId: com.hortenia.app
+name: 63 Ville sans carte
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Je débute)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Jardin, potager|Balcon)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(.*[,.] )?(Balcon)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: k-1-balcon
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Dans.quelle.ville.\\?)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-2-ville
+- assertNotVisible: "(.*[,.] )?(Position.précise|Ma.position.précise)([,.] .*)?"
+- tapOn:
+    text: "(.*[,.] )?(Retour)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-3-retour
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Dans.quelle.ville.\\?)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+- inputText: "Draveil"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Essonne, France)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: k-lignes-Draveil
+- tapOn:
+    text: "(.*[,.] )?(Essonne, France)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-4-plantes
+- tapOn:
+    text: "(.*[,.] )?(Retour)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-5-retour-ville
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Dans.quelle.ville.\\?)([,.] .*)?"
+    timeout: 10000
+- tapOn:
+    text: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+- inputText: "Lyon"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Métropole de Lyon.*|Rhône.*|Auvergne-Rhône-Alpes.*)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: k-lignes-Lyon
+- tapOn:
+    text: "(.*[,.] )?(Métropole de Lyon.*|Rhône.*|Auvergne-Rhône-Alpes.*)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-6-plantes-lyon
+- tapOn:
+    text: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter [A-ZÉÈ][\\s\\S]*)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "(.*[,.] )?(Voir ma saison|Continuer)([,.] .*)?"
+    optional: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Votre.jardin.est.prêt.*|Votre.balcon.*prêt.*|Découvrir.mon.*)([,.] .*)?"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: k-7-pret
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Je débute)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Jardin, potager|Balcon)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(.*[,.] )?(Intérieur)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 1000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Dans.quelle.ville.\\?)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-8-interieur
+- tapOn:
+    text: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+- inputText: "Draveil"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Essonne, France)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: k-lignes-Draveil
+- tapOn:
+    text: "(.*[,.] )?(Essonne, France)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-9-interieur
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Je débute)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Jardin, potager|Balcon)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(.*[,.] )?(Arbres)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 1000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Dans.quelle.ville.\\?)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-8-arbres
+- tapOn:
+    text: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+- inputText: "Draveil"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Essonne, France)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: k-lignes-Draveil
+- tapOn:
+    text: "(.*[,.] )?(Essonne, France)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-9-arbres
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Je débute)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Jardin, potager|Balcon)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(.*[,.] )?(Plante seule)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 1000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Dans.quelle.ville.\\?)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-8-seule
+- tapOn:
+    text: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+- inputText: "Draveil"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Essonne, France)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: k-lignes-Draveil
+- tapOn:
+    text: "(.*[,.] )?(Essonne, France)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-9-seule
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Je débute)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Jardin, potager|Balcon)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(.*[,.] )?(Jardin, potager)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "(.*[,.] )?(Balcon)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 1000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Où.est.votre.jardin.\\?)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-10-jardin-et-balcon

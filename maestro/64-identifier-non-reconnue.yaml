@@ -1,0 +1,133 @@
+# 2.1.0 (158) : « Identifier » avec une feuille prise de trop près. « Chercher son nom », puis la fiche ; pas de fête de badge.
+# Vraie identification, compte de test, photo CC0. Rien n'est publié.
+appId: com.hortenia.app
+name: 64 Identifier, non reconnue
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    commands:
+      - tapOn:
+          text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+      - waitForAnimationToEnd:
+          timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Identifier)([,.] .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: i-0-identifier
+- addMedia:
+    - media/feuille-pres-1.jpg
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: i-1-appareil
+- tapOn:
+    text: "Choisir.dans.la.galerie"
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: i-1-galerie
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Photo.prise.*"
+          index: 0
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "(Photo|Image),.*"
+          index: 0
+          optional: true
+- extendedWaitUntil:
+    visible: "Plante.non.reconnue.*|.*Voir.sa.fiche.*|Reconnaissance.*sûre.*|Confiance.*|Nouvelle.photo"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: i-1-resultat
+- swipe:
+    start: "50%,70%"
+    end: "50%,25%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: i-1-bas-1
+- swipe:
+    start: "50%,70%"
+    end: "50%,25%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: i-1-bas-2
+- runFlow:
+    when:
+      visible: "Plante.non.reconnue.*|Chercher.son.nom.*"
+    commands:
+      - tapOn:
+          text: "Chercher.son.nom.*"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: i-2-liste
+      - tapOn:
+          text: "Rechercher.une.plante.*"
+          optional: true
+      - inputText: "cassis"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: i-3-tape
+      - tapOn:
+          text: "Cassissier.*"
+          index: 0
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 6000
+          optional: true
+      - takeScreenshot: i-4-fiche
+      - tapOn:
+          text: "Retour"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: i-5-revenu
+- tapOn:
+    text: "Retour"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: i-6-pas-de-fete
+- assertNotVisible: "Nouveau.badge.*"

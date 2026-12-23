@@ -1,0 +1,188 @@
+# 2.1.0 (158), PR 234 : un autre jardinier corrige la note pendant qu'on l'écrit. La question, « Garder la mienne »,
+# « Garder l'autre », la suppression, et la page qui répond encore. Compte de test, rien n'est publié.
+appId: com.hortenia.app
+name: 61 Cette note a changé
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Ajouter.:.Note.*"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "Premiers bouts verts"
+- tapOn:
+    text: "Enregistrer"
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: c-1-note
+- tapOn:
+    text: "Premiers.bouts.verts.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Supprimer.la.note"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Premiers.bouts.verts.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 2000
+- inputText: " vus le matin"
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: c-2-ecrite
+- runScript:
+    file: js/autre-note.js
+    env:
+      NOTE: "Premiers bouts verts"
+      TEXTE: "Bouts verts, et deux limaces"
+- tapOn:
+    text: "Enregistrer"
+- extendedWaitUntil:
+    visible: "Cette.note.a.changé.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: c-3-question
+- tapOn:
+    text: "(?i)Garder.la.mienne"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: c-4-la-mienne
+- assertNotVisible: "Cette.note.a.changé.*"
+- assertVisible: ".*vus.le.matin.*|.*matin.*"
+- tapOn:
+    text: "Cresson.alénois([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.Note.*"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "Semis du jour"
+- tapOn:
+    text: "Enregistrer"
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: c-5-page-vivante
+- tapOn:
+    text: "Semis.du.jour.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Supprimer.la.note"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Semis.du.jour.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 2000
+- inputText: " sous abri"
+- waitForAnimationToEnd:
+    timeout: 1000
+- runScript:
+    file: js/autre-note.js
+    env:
+      NOTE: "Semis du jour"
+      TEXTE: "Semis refait dehors"
+- tapOn:
+    text: "Enregistrer"
+- extendedWaitUntil:
+    visible: "Cette.note.a.changé.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: c-6-question
+- tapOn:
+    text: "(?i)Garder.l.autre"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: c-7-l-autre
+- assertNotVisible: "Cette.note.a.changé.*"
+- assertVisible: ".*Semis.refait.dehors.*"
+- tapOn:
+    text: ".*Semis.refait.dehors.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Supprimer.la.note"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/autre-note.js
+    env:
+      NOTE: "Semis refait dehors"
+      TEXTE: "Semis refait, dix graines"
+- tapOn:
+    text: "Supprimer.la.note"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(?i)supprimer"
+- extendedWaitUntil:
+    visible: "Cette.note.a.changé.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: c-8-suppression
+- tapOn:
+    text: "(?i)Garder.la.note"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: c-9-gardee
+- tapOn:
+    text: "(.*[,.] )?(Vera)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: c-10-onglet
