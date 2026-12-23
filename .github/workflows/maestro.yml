@@ -282,6 +282,11 @@ jobs:
           MAESTRO_CLI_NO_ANALYTICS: "1"
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "600000"
         run: bash outils/lancer_maestro.sh
+      - name: Widgets à travers la mise à jour
+        if: ${{ always() && inputs.dessus != '' && contains(inputs.parcours, 'widgets') }}
+        timeout-minutes: 15
+        continue-on-error: true
+        run: python3 outils/ios/widgets.py 2> resultats/widgets-erreur.txt
       - name: Chiffrer les résultats
         if: always()
         run: bash outils/chiffrer.sh
