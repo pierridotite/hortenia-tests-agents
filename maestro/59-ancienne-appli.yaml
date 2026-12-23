@@ -1,0 +1,96 @@
+# 2.0.1 (appli des stores) avec le serveur du 23/12 : une feuille de trop près donne toujours « Plante non reconnue ».
+appId: com.hortenia.app
+name: 59 Diagnostic, appli des stores
+---
+- runFlow: sous/arrivee-2-0.yaml
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: z-0-accueil
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Analyser|Diagnostiquer|Diagnostic)([,.] .*)?"
+    direction: DOWN
+    timeout: 40000
+- tapOn:
+    text: "(.*[,.] )?(Analyser|Diagnostiquer|Diagnostic)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: z-1-page
+- tapOn:
+    text: "Ouvrir.l.appareil.photo"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    commands:
+      - tapOn:
+          text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: z-2-appareil
+- tapOn:
+    text: "(.*[,.] )?(Plante.malade|Diagnostiquer|Elle.est.malade|Malade)([,.] .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- addMedia:
+    - media/feuille-pres-1.jpg
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: z-3-appareil
+- tapOn:
+    text: ".*galerie.*"
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: z-3-galerie
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          point: "16%,38%"
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "(Photo|Image),.*"
+          index: 0
+          optional: true
+- takeScreenshot: z-3-envoi
+- extendedWaitUntil:
+    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+    timeout: 90000
+- takeScreenshot: z-3-reponse
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: z-3-reponse-posee
+- swipe:
+    direction: UP
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: z-3-bas-1
+- swipe:
+    direction: UP
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: z-3-bas-2
+- assertVisible: ".*Plante.non.reconnue.*"
+- assertNotVisible: ".*Quelle.est.cette.plante.*"
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: z-4-quota
