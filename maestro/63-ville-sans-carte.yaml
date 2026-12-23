@@ -59,6 +59,15 @@ name: 63 Ville sans carte
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 2000
+- runFlow:
+    when:
+      visible: "Effacer.*"
+    commands:
+      - tapOn:
+          text: "Effacer.*"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn:
     text: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
 - inputText: "Draveil"
@@ -85,6 +94,15 @@ name: 63 Ville sans carte
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Dans.quelle.ville.\\?)([,.] .*)?"
     timeout: 10000
+- runFlow:
+    when:
+      visible: "Effacer.*"
+    commands:
+      - tapOn:
+          text: "Effacer.*"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn:
     text: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
 - inputText: "Lyon"
@@ -153,6 +171,15 @@ name: 63 Ville sans carte
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: k-8-interieur
+- runFlow:
+    when:
+      visible: "Effacer.*"
+    commands:
+      - tapOn:
+          text: "Effacer.*"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn:
     text: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
 - inputText: "Draveil"
@@ -208,6 +235,15 @@ name: 63 Ville sans carte
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: k-8-arbres
+- runFlow:
+    when:
+      visible: "Effacer.*"
+    commands:
+      - tapOn:
+          text: "Effacer.*"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn:
     text: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
 - inputText: "Draveil"
@@ -263,6 +299,15 @@ name: 63 Ville sans carte
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: k-8-seule
+- runFlow:
+    when:
+      visible: "Effacer.*"
+    commands:
+      - tapOn:
+          text: "Effacer.*"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn:
     text: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
 - inputText: "Draveil"

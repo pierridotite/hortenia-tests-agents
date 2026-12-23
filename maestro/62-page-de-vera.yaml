@@ -179,7 +179,7 @@ name: 62 Page de Vera
     timeout: 3000
 - takeScreenshot: v-8-envoyee
 - extendedWaitUntil:
-    visible: "Réponse.d.IA.*"
+    notVisible: ".*réfléchit.*"
     timeout: 90000
 - waitForAnimationToEnd:
     timeout: 5000

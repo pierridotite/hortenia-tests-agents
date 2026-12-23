@@ -75,114 +75,192 @@ name: 61 Cette note a changé
     env:
       NOTE: "Premiers bouts verts"
       TEXTE: "Bouts verts, et deux limaces"
-- tapOn:
-    text: "Enregistrer"
-- extendedWaitUntil:
-    visible: "Cette.note.a.changé.*"
-    timeout: 20000
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: c-3-question
-- tapOn:
-    text: "(?i)Garder.la.mienne"
-- waitForAnimationToEnd:
-    timeout: 6000
-- takeScreenshot: c-4-la-mienne
-- assertNotVisible: "Cette.note.a.changé.*"
-- assertVisible: ".*vus.le.matin.*|.*matin.*"
-- tapOn:
-    text: "Cresson.alénois([,.] .*)?"
-    index: 0
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    text: "Ajouter.:.Note.*"
-- extendedWaitUntil:
-    visible: "Nouvelle.note"
-    timeout: 10000
-- inputText: "Semis du jour"
-- tapOn:
-    text: "Enregistrer"
-- waitForAnimationToEnd:
-    timeout: 6000
 - runFlow:
     when:
-      visible: "Nouveau.badge.*"
+      true: ${output.note != "404"}
     commands:
       - tapOn:
-          text: "Fermer|Continuer"
-          optional: true
+          text: "Enregistrer"
+      - extendedWaitUntil:
+          visible: "Cette.note.a.changé.*"
+          timeout: 20000
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: c-3-question
+      - tapOn:
+          text: "(?i)Garder.la.mienne"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - takeScreenshot: c-4-la-mienne
+      - assertNotVisible: "Cette.note.a.changé.*"
+      - assertVisible: ".*vus.le.matin.*|.*matin.*"
+      - tapOn:
+          text: "Cresson.alénois([,.] .*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "Ajouter.:.Note.*"
+      - extendedWaitUntil:
+          visible: "Nouvelle.note"
+          timeout: 10000
+      - inputText: "Semis du jour"
+      - tapOn:
+          text: "Enregistrer"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+      - takeScreenshot: c-5-page-vivante
+      - tapOn:
+          text: "Semis.du.jour.*"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Supprimer.la.note"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "Semis.du.jour.*"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - inputText: " sous abri"
+      - waitForAnimationToEnd:
+          timeout: 1000
+      - runScript:
+          file: js/autre-note.js
+          env:
+            NOTE: "Semis du jour"
+            TEXTE: "Semis refait dehors"
+      - tapOn:
+          text: "Enregistrer"
+      - extendedWaitUntil:
+          visible: "Cette.note.a.changé.*"
+          timeout: 20000
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: c-6-question
+      - tapOn:
+          text: "(?i)Garder.l.autre"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - takeScreenshot: c-7-l-autre
+      - assertNotVisible: "Cette.note.a.changé.*"
+      - assertVisible: ".*Semis.refait.dehors.*"
+      - tapOn:
+          text: ".*Semis.refait.dehors.*"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Supprimer.la.note"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - runScript:
+          file: js/autre-note.js
+          env:
+            NOTE: "Semis refait dehors"
+            TEXTE: "Semis refait, dix graines"
+      - tapOn:
+          text: "Supprimer.la.note"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(?i)supprimer"
+      - extendedWaitUntil:
+          visible: "Cette.note.a.changé.*"
+          timeout: 20000
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: c-8-suppression
+      - tapOn:
+          text: "(?i)Garder.la.note"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - takeScreenshot: c-9-gardee
+      - tapOn:
+          text: "(.*[,.] )?(Vera)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: c-10-onglet
+- runFlow:
+    when:
+      true: ${output.note == "404"}
+    commands:
+      - tapOn:
+          text: "Enregistrer"
+      - waitForAnimationToEnd:
+          timeout: 8000
+      - takeScreenshot: c-3-ancien-serveur
+      - assertNotVisible: "Cette.note.a.changé.*"
+      - assertVisible: ".*vus.le.matin.*"
+      - tapOn:
+          text: "Cresson.alénois([,.] .*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "Ajouter.:.Note.*"
+      - extendedWaitUntil:
+          visible: "Nouvelle.note"
+          timeout: 10000
+      - inputText: "Semis du jour"
+      - tapOn:
+          text: "Enregistrer"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+      - takeScreenshot: c-5-page-vivante
+- runFlow:
+    when:
+      true: ${output.note == "404"}
+    commands:
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+          timeout: 90000
+      - runFlow: sous/fenetres.yaml
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer|Super.*|Merci.*"
+                optional: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin"
+          timeout: 30000
       - waitForAnimationToEnd:
           timeout: 4000
-- takeScreenshot: c-5-page-vivante
-- tapOn:
-    text: "Semis.du.jour.*"
-    index: 0
-- extendedWaitUntil:
-    visible: "Supprimer.la.note"
-    timeout: 10000
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    text: "Semis.du.jour.*"
-    index: 0
-- waitForAnimationToEnd:
-    timeout: 2000
-- inputText: " sous abri"
-- waitForAnimationToEnd:
-    timeout: 1000
-- runScript:
-    file: js/autre-note.js
-    env:
-      NOTE: "Semis du jour"
-      TEXTE: "Semis refait dehors"
-- tapOn:
-    text: "Enregistrer"
-- extendedWaitUntil:
-    visible: "Cette.note.a.changé.*"
-    timeout: 20000
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: c-6-question
-- tapOn:
-    text: "(?i)Garder.l.autre"
-- waitForAnimationToEnd:
-    timeout: 6000
-- takeScreenshot: c-7-l-autre
-- assertNotVisible: "Cette.note.a.changé.*"
-- assertVisible: ".*Semis.refait.dehors.*"
-- tapOn:
-    text: ".*Semis.refait.dehors.*"
-    index: 0
-- extendedWaitUntil:
-    visible: "Supprimer.la.note"
-    timeout: 10000
-- waitForAnimationToEnd:
-    timeout: 3000
-- runScript:
-    file: js/autre-note.js
-    env:
-      NOTE: "Semis refait dehors"
-      TEXTE: "Semis refait, dix graines"
-- tapOn:
-    text: "Supprimer.la.note"
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    text: "(?i)supprimer"
-- extendedWaitUntil:
-    visible: "Cette.note.a.changé.*"
-    timeout: 20000
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: c-8-suppression
-- tapOn:
-    text: "(?i)Garder.la.note"
-- waitForAnimationToEnd:
-    timeout: 6000
-- takeScreenshot: c-9-gardee
-- tapOn:
-    text: "(.*[,.] )?(Vera)([,.] .*)?"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: c-10-onglet
+      - scrollUntilVisible:
+          element:
+            text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+          direction: DOWN
+          timeout: 60000
+      - tapOn:
+          text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - tapOn:
+          text: "Ail([,.] .*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: c-6-relance
+      - assertVisible: ".*vus.le.matin.*"

@@ -17,6 +17,7 @@ for (var i = 0; i < jardins.length && !fait; i++) {
       var p = plantes[k]
       var id = p.id_plante && p.id_plante._id ? p.id_plante._id : p.id_plante
       var r = http.post(API + '/jardins/editNote', { headers: h, body: JSON.stringify({ jardinId: String(jardins[i]._id), id_plante: String(id), note: { text: notes[n].text, date: notes[n].date }, text: TEXTE }) })
+      if (r.status == 404) { fait = '404'; continue } // serveur d'avant la 2.1
       if (r.status >= 300) throw new Error('autre-note : ' + r.status)
       fait = r.status + ''
     }

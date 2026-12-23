@@ -120,8 +120,9 @@ name: 09 Leçon jusqu'à la médaille
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    visible: "(.*[,.] )?(Profil)([,.] .*)?|Refuser"
     timeout: 60000
+- runFlow: sous/fenetres.yaml
 - tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 6000
