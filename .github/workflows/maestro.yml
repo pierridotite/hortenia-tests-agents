@@ -18,6 +18,10 @@ on:
         description: "Build simulateur iOS du banc (gh:<run>) ; vide = pas d'iPhone"
         required: false
         default: ""
+      dessus:
+        description: "Build du banc (gh:<run>) que le parcours installe par-dessus le premier, sans désinstaller (/installer du doigt)"
+        required: false
+        default: ""
       parcours:
         description: "Parcours à rejouer, sans .yaml, séparés par des virgules (vide = les cinq)"
         required: false
@@ -104,6 +108,17 @@ jobs:
           java-version: "17"
       - name: APK pour l'émulateur
         run: bash outils/apk_universel.sh app.bin app.apk "${{ steps.build.outputs.extension }}"
+      - name: Second build, la mise à jour
+        id: dessus
+        if: ${{ inputs.dessus != '' }}
+        env:
+          BUILD_ID: ${{ inputs.dessus }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TESTS_JETON: ${{ secrets.TESTS_JETON }}
+        run: python outils/telecharger_build.py android dessus.bin
+      - name: APK de la mise à jour
+        if: ${{ inputs.dessus != '' }}
+        run: bash outils/apk_universel.sh dessus.bin dessus.apk "${{ steps.dessus.outputs.extension }}"
       - name: Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
@@ -199,6 +214,15 @@ jobs:
         run: |
           python3 outils/telecharger_build.py ios-simulateur app.tar.gz
           mkdir -p app && tar xzf app.tar.gz -C app && rm app.tar.gz
+      - name: Second build, la mise à jour
+        if: ${{ inputs.dessus != '' }}
+        env:
+          BUILD_ID: ${{ inputs.dessus }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TESTS_JETON: ${{ secrets.TESTS_JETON }}
+        run: |
+          python3 outils/telecharger_build.py ios-simulateur dessus.tar.gz
+          mkdir -p dessus && tar xzf dessus.tar.gz -C dessus && rm dessus.tar.gz
       - name: Couper PostHog
         run: |
           IPS=""

@@ -178,8 +178,41 @@ def ecrire(q):
     return {"clavier": "mInputShown=true" in adb("shell", "dumpsys input_method")}
 
 
+def installer(q):
+    """La mise à jour, comme le fait le store : par-dessus, les données gardées. « -d » : le banc porte un versionCode plus bas."""
+    def fiche():
+        t = adb("shell", "dumpsys", "package", d.APPLI)
+        lire = lambda c: (re.findall(rf"{c}=(.*)", t) or ["?"])[0].split(" ")[0].strip()
+        return f"{lire('versionName')} ({lire('versionCode')})", (re.findall(r"firstInstallTime=(.*)", t) or ["?"])[0].strip()
+    (avant, ne), r = fiche(), subprocess.run(["adb", "install", "-r", "-d", "dessus.apk"], capture_output=True, text=True, timeout=300)
+    if "Success" not in r.stdout:
+        raise RuntimeError(f"installation refusée : {(r.stdout + r.stderr).strip()[:250]}")
+    apres, ne2 = fiche()
+    return {"avant": avant, "apres": apres, "memes_donnees": ne == ne2}
+
+
+def reseau(q):
+    coupe = q["etat"] == "coupe"
+    adb("shell", "cmd", "connectivity", "airplane-mode", "enable" if coupe else "disable")
+    fin = time.time() + 40
+    while True:
+        time.sleep(2)
+        joint = "1 received" in adb("shell", "ping -c 1 -W 3 8.8.8.8")
+        if joint != coupe or time.time() > fin:
+            return {"joint": joint, "ok": joint != coupe}
+
+
+def rappels(q):
+    """Ce qu'expo-notifications garde pour plus tard, et les alarmes du système."""
+    x = adb("shell", f"cat /data/data/{d.APPLI}/shared_prefs/expo.modules.notifications.SharedPreferencesNotificationsStore.xml")
+    a = adb("shell", "dumpsys", "alarm")
+    open(f"{d.SORTIE}/{q['nom']}-rappels.xml", "w").write(x)
+    open(f"{d.SORTIE}/{q['nom']}-alarmes.txt", "w").write("\n".join(b for b in re.split(r"\n(?=\s+(?:RTC|ELAPSED))", a) if d.APPLI in b[:400]))
+    return {"programmees": len(re.findall(r'<string name="request-', x)) or len(re.findall("<string ", x))}
+
+
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
-d.ROUTES.update({"/dessin": dessin, "/pince": pince, "/ecrire": ecrire})
+d.ROUTES.update({"/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels})
 
 if __name__ == "__main__":
     HTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8765), d.Doigt).serve_forever()

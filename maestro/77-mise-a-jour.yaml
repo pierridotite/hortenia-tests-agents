@@ -1,0 +1,787 @@
+# De la 2.0.1 des stores au nouveau build, sans désinstaller (entrée « dessus » de maestro.yml). Jardin, trois plantes, un geste,
+# une leçon, un réglage, deux widgets, une note en ligne et une hors réseau ; puis les widgets avant d'ouvrir, et tout le reste.
+appId: com.hortenia.app
+name: 77 Mise à jour depuis la 2.0.1
+---
+- runFlow: sous/arrivee-2-0-rappels.yaml
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: m-a0-jardin
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: m-a1-planning
+- tapOn:
+    text: "Marquer.comme.fait.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: m-a1-fait
+- tapOn:
+    text: "Fermer|Continuer|Super.*|Merci.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Ajouter.:.Note.*"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "Note en ligne"
+- tapOn:
+    text: "Enregistrer"
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: m-a2-note
+- assertVisible: "Note.en.ligne.*"
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: m-a3-chemin
+- tapOn:
+    text: "Commencer.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: m-a3-lecon
+- repeat:
+    times: 14
+    while:
+      notVisible:
+        id: "lecteur-fete-.*"
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-commencer"
+          commands:
+            - tapOn:
+                id: "lecteur-commencer"
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-suivant"
+          commands:
+            - tapOn:
+                id: "lecteur-suivant"
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-verifier"
+          commands:
+            - tapOn:
+                id: "lecteur-option-1"
+                optional: true
+            - tapOn:
+                id: "lecteur-verifier"
+            - waitForAnimationToEnd:
+                timeout: 2000
+            - tapOn:
+                id: "lecteur-continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-plus-tard"
+          commands:
+            - tapOn:
+                id: "lecteur-plus-tard"
+            - waitForAnimationToEnd:
+                timeout: 3000
+- takeScreenshot: m-a3-fete
+- tapOn:
+    id: "lecteur-fete-fermer"
+    optional: true
+- tapOn:
+    id: "lecteur-fete-continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: m-a3-apres
+- tapOn:
+    text: "Continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      notVisible: "(.*[,.] )?(Profil)([,.] .*)?"
+    commands:
+      - tapOn:
+          text: "Fermer|Retour|Plus tard"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- takeScreenshot: m-a3-chemin-apres
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Paramètres|Réglages"
+    commands:
+      - tapOn:
+          text: "Paramètres|Réglages"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "Notifications.et.sons.*|Notifications"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "Notifications.et.sons.*|Notifications"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m-a4-reglages
+- tapOn:
+    text: "Météo"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m-a4-meteo-coupee
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=m-a4"
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: m-a5-jardin
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - longPressOn:
+          point: "50%,62%"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: m-w-semaine-long
+      - tapOn:
+          text: "(?i)(edit|modifier)"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(?i)(add widget|ajouter (un|le) widget|ajouter widget)"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: m-w-semaine-galerie
+      - tapOn:
+          text: "(?i)(rechercher.*|search.*)"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - inputText: "Vernelia"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: m-w-semaine-recherche
+      - tapOn:
+          text: "Vernelia.*"
+          index: 1
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - swipe:
+          start: "85%,55%"
+          end: "15%,55%"
+          duration: 300
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: m-w-semaine-format
+      - tapOn:
+          text: "(?i)\\s*(add widget|ajouter le widget|ajouter un widget)\\s*"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: m-w-semaine-pose
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - longPressOn:
+          point: "50%,62%"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: m-w-chemin-long
+      - tapOn:
+          text: "(?i)(edit|modifier)"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(?i)(add widget|ajouter (un|le) widget|ajouter widget)"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: m-w-chemin-galerie
+      - tapOn:
+          text: "(?i)(rechercher.*|search.*)"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - inputText: "Vernelia"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: m-w-chemin-recherche
+      - tapOn:
+          text: "Vernelia.*"
+          index: 1
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - swipe:
+          start: "85%,55%"
+          end: "15%,55%"
+          duration: 300
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - swipe:
+          start: "85%,55%"
+          end: "15%,55%"
+          duration: 300
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - swipe:
+          start: "85%,55%"
+          end: "15%,55%"
+          duration: 300
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: m-w-chemin-format
+      - tapOn:
+          text: "(?i)\\s*(add widget|ajouter le widget|ajouter un widget)\\s*"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: m-w-chemin-pose
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 3000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - longPressOn:
+          point: "50%,45%"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: m-w-semaine-long
+      - tapOn:
+          text: "Widgets"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: m-w-semaine-galerie
+      - tapOn:
+          text: "(?i)rechercher.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - inputText: "Vernelia"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: m-w-semaine-recherche
+      - tapOn:
+          text: "(?i)Vernelia.*"
+          index: 1
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - scrollUntilVisible:
+          element:
+            text: "À.faire.cette.semaine.*"
+          direction: DOWN
+          timeout: 10000
+          optional: true
+      - tapOn:
+          text: "À.faire.cette.semaine.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: m-w-semaine-choisi
+      - tapOn:
+          text: "(?i)ajouter.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: m-w-semaine-pose
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - longPressOn:
+          point: "50%,45%"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: m-w-chemin-long
+      - tapOn:
+          text: "Widgets"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: m-w-chemin-galerie
+      - tapOn:
+          text: "(?i)rechercher.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - inputText: "Vernelia"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: m-w-chemin-recherche
+      - tapOn:
+          text: "(?i)Vernelia.*"
+          index: 1
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - scrollUntilVisible:
+          element:
+            text: "Votre.chemin.*"
+          direction: DOWN
+          timeout: 10000
+          optional: true
+      - tapOn:
+          text: "Votre.chemin.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: m-w-chemin-choisi
+      - tapOn:
+          text: "(?i)ajouter.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: m-w-chemin-pose
+      - pressKey: Home
+      - waitForAnimationToEnd:
+          timeout: 3000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: m-w-les-deux
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      notVisible: "Ajouter.:.Note.*"
+    commands:
+      - tapOn:
+          text: "Ail([,.] .*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=coupe"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.Note.*"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "Note sans reseau"
+- tapOn:
+    text: "Enregistrer"
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: m-a6-hors-ligne
+- assertVisible: "Note.sans.reseau.*"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/rappels?nom=avant"
+- pressKey: Home
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- takeScreenshot: m-b0-accueil-201
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/installer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m-b1-accueil-aussitot
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 20000
+    optional: true
+- takeScreenshot: m-b1-accueil-20s
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Home
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 60000
+    optional: true
+- takeScreenshot: m-b1-accueil-80s
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=rendu"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: m-b2-ouverture
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|.*nouveau.*|Je débute"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m-b2-premier-ecran
+- assertNotVisible: "Je débute"
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- takeScreenshot: m-b2-apres-fenetres
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m-b3-jardin
+- tapOn:
+    text: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: m-b4-plan
+- tapOn:
+    text: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: m-b5-carnet
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m-b5-notes
+- assertVisible: "Note.en.ligne.*"
+- assertVisible: "Note.sans.reseau.*"
+- extendedWaitUntil:
+    notVisible: "[\\s\\S]*En.attente.de.connexion[\\s\\S]*"
+    timeout: 40000
+- takeScreenshot: m-b5-parties
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: m-b6-chemin
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Paramètres|Réglages"
+    commands:
+      - tapOn:
+          text: "Paramètres|Réglages"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "Notifications.et.sons.*|Notifications"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "Notifications.et.sons.*|Notifications"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m-b7-reglages
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=m-b7"
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: m-b8-planning
+- tapOn:
+    text: "Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/rappels?nom=apres"
+- pressKey: Home
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: m-c1-accueil-apres
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m-c2-relance
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m-c3-notes
+- assertVisible: "Note.sans.reseau.*"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/rappels?nom=relance"

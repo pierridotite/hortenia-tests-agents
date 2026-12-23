@@ -11,15 +11,19 @@ AXe sur le simulateur. Petit serveur local ; un parcours Maestro l'appelle par
   /glisser?dx=40&dy=30&nom=X                           tire ce que /poser a repéré
   /memes?a=X&b=Y                                       deux captures : part de pixels différents sur le plan
   /couper                                              le serveur de l'appli injoignable jusqu'à la fin
+  /installer                                           la mise à jour par-dessus, sans désinstaller (dessus/ ou dessus.apk)
+  /reseau?etat=coupe|rendu                             le serveur de l'appli injoignable, puis rendu (Android : mode avion)
+  /rappels?nom=X                                       les notifications programmées sur ce téléphone, rangées dans X-rappels
   /etat?nom=X                                          les textes de l'écran, écrits dans X.json
 
 Captures : resultats/doigt/X-*.png. Réponse JSON, « ok » vrai ou faux."""
-import json, math, os, re, subprocess, sys, threading, time
+import glob, json, math, os, re, shutil, socket, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
 UDID = os.environ["UDID"]
 SORTIE = "resultats/doigt"
+APPLI = "com.hortenia.app"
 os.makedirs(SORTIE, exist_ok=True)
 repere = {}
 
@@ -363,7 +367,45 @@ def couper(q):
     return {"ips": len(ips), "avant": avant, "apres": apres, "ok": avant != "000" and apres == ["000", "000"]}
 
 
-ROUTES = {"/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
+def installer(q):
+    """La mise à jour, comme le fait un store : le nouveau build par-dessus l'ancien, les données gardées."""
+    def version():
+        d = subprocess.run(["xcrun", "simctl", "get_app_container", UDID, APPLI, "app"], capture_output=True, text=True).stdout.strip()
+        lire = lambda c: subprocess.run(["/usr/libexec/PlistBuddy", "-c", f"Print :{c}", f"{d}/Info.plist"], capture_output=True, text=True).stdout.strip()
+        return f"{lire('CFBundleShortVersionString')} ({lire('CFBundleVersion')})"
+    donnees = lambda: subprocess.run(["xcrun", "simctl", "get_app_container", UDID, APPLI, "data"], capture_output=True, text=True).stdout.strip()[-36:]
+    avant, chez = version(), donnees()
+    subprocess.run(["xcrun", "simctl", "terminate", UDID, APPLI], capture_output=True)
+    app = next(p for p in glob.glob("dessus/**/*.app", recursive=True) if "/PlugIns/" not in p)
+    r = subprocess.run(["xcrun", "simctl", "install", UDID, app], capture_output=True, text=True, timeout=300)
+    if r.returncode:
+        raise RuntimeError(f"installation refusée : {r.stderr.strip()[:250]}")
+    return {"avant": avant, "apres": version(), "memes_donnees": chez == donnees()}
+
+
+def reseau(q):
+    """Le serveur de l'appli injoignable (refus immédiat), puis rendu."""
+    h, coupe = "admin.hortenia.com", q["etat"] == "coupe"
+    ips = sorted({a[4][0] for a in socket.getaddrinfo(h, 443)})
+    r = f"block return out quick proto {{ tcp udp }} to {{ {', '.join(ips)} }}\n" if coupe else ""
+    subprocess.run(["sudo", "pfctl", "-a", "com.apple/reseau", "-f", "-"], input=r, text=True, capture_output=True)
+    subprocess.run(["sudo", "pfctl", "-E"], capture_output=True)
+    if coupe:
+        for ip in ips:
+            subprocess.run(["sudo", "pfctl", "-k", "0.0.0.0/0", "-k", ip], capture_output=True)
+    code = subprocess.run(["curl", "-s", "-o", "/dev/null", "-m", "8", "-w", "%{http_code}", f"https://{h}/"], capture_output=True, text=True).stdout
+    return {"repond": code, "ok": (code == "000") == coupe}
+
+
+def rappels(q):
+    """Les notifications programmées, telles qu'iOS les garde : relues hors ligne."""
+    d = f"{SORTIE}/{q['nom']}-rappels"
+    shutil.copytree(os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{UDID}/data/Library/UserNotifications"), d,
+                    dirs_exist_ok=True, ignore_dangling_symlinks=True)
+    return {"fichiers": [f"{os.path.relpath(p, d)} {os.path.getsize(p)}" for p in glob.glob(d + "/**/*", recursive=True) if os.path.isfile(p)][:40]}
+
+
+ROUTES = {"/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
 
 
 class Doigt(BaseHTTPRequestHandler):
