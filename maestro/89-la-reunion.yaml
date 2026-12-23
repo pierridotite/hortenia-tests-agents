@@ -48,12 +48,19 @@ name: 89 La Réunion
 - waitForAnimationToEnd:
     timeout: 4000
 - swipe:
-    start: "60%,47%"
-    end: "8%,47%"
-    duration: 400
+    start: "70%,54%"
+    end: "8%,54%"
+    duration: 300
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: u-3-balcon
+- swipe:
+    start: "70%,54%"
+    end: "8%,54%"
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: u-3-balcon-2
 - tapOn:
     text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
     index: 0
