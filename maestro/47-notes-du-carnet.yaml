@@ -76,10 +76,7 @@ name: 47 Notes du carnet
       - tapOn:
           point: "16%,38%"
       - waitForAnimationToEnd:
-          timeout: 4000
-      - tapOn:
-          text: "(?i)(Ajouter|Terminé|OK|Add|Done)( \\(1\\))?"
-          optional: true
+          timeout: 6000
 - runFlow:
     when:
       platform: iOS
@@ -179,7 +176,13 @@ name: 47 Notes du carnet
 - extendedWaitUntil:
     visible: "Nouvelle.note"
     timeout: 10000
-- inputText: "Trois rangs de dix le long de l'allee, a la place des haricots de l'ete. J'ai mis du compost et du paillis, puis arrose tous les deux jours pendant deux semaines. Les limaces en ont mange quatre, il faudra en remettre au printemps."
+- inputText: "Trois rangs de dix le long de l'allee, a "
+- inputText: "la place des haricots de l'ete. J'ai mis "
+- inputText: "du compost et du paillis, puis arrose "
+- inputText: "tous les deux jours pendant deux "
+- inputText: "semaines. Les limaces en ont mange "
+- inputText: "quatre, il faudra en remettre au "
+- inputText: "printemps."
 - tapOn:
     text: "Enregistrer"
 - waitForAnimationToEnd:

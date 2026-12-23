@@ -14,22 +14,6 @@ name: 49 Offre au toucher
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: q-0-jardin
-- tapOn:
-    text: "Voir.votre.jardin.en.3D"
-- extendedWaitUntil:
-    visible: ".*jours.offerts.*"
-    timeout: 15000
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: q-1-3d-jardin
-- tapOn:
-    text: "Fermer"
-- waitForAnimationToEnd:
-    timeout: 4000
-- extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
-    timeout: 10000
-- takeScreenshot: q-1-ferme
 - runFlow:
     file: sous/plan-mesures.yaml
     env:
@@ -61,6 +45,32 @@ name: 49 Offre au toucher
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: q-1-jardin
+- tapOn:
+    text: "Voir.votre.jardin.en.3D"
+- extendedWaitUntil:
+    visible: ".*jours.offerts.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-1-3d-jardin
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 10000
+- takeScreenshot: q-1-ferme
 - scrollUntilVisible:
     element:
       text: "(.*[,.] )?(Calculer)([,.] .*)?"

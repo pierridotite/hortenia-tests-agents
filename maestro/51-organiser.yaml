@@ -13,6 +13,77 @@ name: 51 Organiser
       DEUX: "non"
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ajouter.une.plante"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: t-0-choix
+- tapOn:
+    text: "Tomate.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Courgette.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Carotte.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Basilic.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Fraisier.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: t-0-choisies
+- tapOn:
+    text: "(.*[,.] )?(Ajouter (ces \\d+ plantes|\\d+ plantes) ?.*|Ajouter ces.*)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: t-0-ajoutees
+- tapOn:
+    text: "Plus.tard|Pas.encore.*|Terminé|Continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t-0-carnet
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
 - runFlow:
     file: sous/plan-mesures.yaml
     env:
@@ -42,6 +113,7 @@ name: 51 Organiser
     waitToSettleTimeoutMs: 50
 - waitForAnimationToEnd:
     timeout: 3000
+- takeScreenshot: t-1-plantes
 - tapOn:
     text: "Bacs.*|Contenants.*"
     optional: true
@@ -51,23 +123,6 @@ name: 51 Organiser
 - tapOn:
     text: "Ajouter.:.(Planche|Bac|Carré).*"
     index: 0
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 3000
-- runFlow:
-    when:
-      visible: "Ajouter.:.Serre.*"
-    commands:
-      - tapOn:
-          text: "Ajouter.:.Serre.*"
-- scrollUntilVisible:
-    element:
-      text: "Ajouter.:.Serre.*"
-    direction: RIGHT
-    timeout: 10000
-    optional: true
-- tapOn:
-    text: "Ajouter.:.Serre.*"
     optional: true
 - waitForAnimationToEnd:
     timeout: 3000
@@ -81,18 +136,10 @@ name: 51 Organiser
       GESTE: "/etat?nom=t-2-avant"
       EXIGE: "non"
 - takeScreenshot: t-2-avant
-- scrollUntilVisible:
-    element:
-      text: "Organiser mon jardin"
-    direction: RIGHT
-    timeout: 8000
-    optional: true
 - tapOn:
     text: "Organiser mon jardin"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 1000
-    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
 - takeScreenshot: t-3-calcul
 - extendedWaitUntil:
     visible: "Garder.ce.rangement.*|.*déjà.bien.organisé.*"

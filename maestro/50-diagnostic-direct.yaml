@@ -29,11 +29,11 @@ name: 50 Diagnostic direct
     timeout: 4000
 - scrollUntilVisible:
     element:
-      text: "(.*[,.] )?(Diagnostic|Diagnostiquer.*|Identifier.*)([,.] .*)?"
+      text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
     direction: DOWN
     timeout: 60000
 - tapOn:
-    text: "(.*[,.] )?(Diagnostic|Diagnostiquer.*|Identifier.*)([,.] .*)?"
+    text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
     index: 0
 - waitForAnimationToEnd:
     timeout: 4000
@@ -83,11 +83,11 @@ name: 50 Diagnostic direct
           timeout: 4000
       - scrollUntilVisible:
           element:
-            text: "(.*[,.] )?(Diagnostic|Diagnostiquer.*|Identifier.*)([,.] .*)?"
+            text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
           direction: DOWN
           timeout: 60000
       - tapOn:
-          text: "(.*[,.] )?(Diagnostic|Diagnostiquer.*|Identifier.*)([,.] .*)?"
+          text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
           index: 0
       - waitForAnimationToEnd:
           timeout: 5000
@@ -129,11 +129,11 @@ name: 50 Diagnostic direct
           timeout: 4000
       - scrollUntilVisible:
           element:
-            text: "(.*[,.] )?(Diagnostic|Diagnostiquer.*|Identifier.*)([,.] .*)?"
+            text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
           direction: DOWN
           timeout: 60000
       - tapOn:
-          text: "(.*[,.] )?(Diagnostic|Diagnostiquer.*|Identifier.*)([,.] .*)?"
+          text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
           index: 0
       - waitForAnimationToEnd:
           timeout: 6000
