@@ -26,8 +26,15 @@ def photo(nom):
 
 
 def accueil():
-    subprocess.run(["axe", "button", "home", "--udid", UDID], capture_output=True, timeout=60)
-    time.sleep(4)
+    """La première page : un appui sort de l'appli, le suivant ramène à la page 1. AXe refuse parfois un appui."""
+    bons = 0
+    for _ in range(12):
+        r = subprocess.run(["axe", "button", "home", "--udid", UDID], capture_output=True, text=True, timeout=60)
+        bons += r.returncode == 0
+        dire("home", r.returncode, (r.stderr or "").strip()[:90])
+        time.sleep(4)
+        if bons == 3:
+            return
 
 
 def relancer():
@@ -47,7 +54,7 @@ def remplacer(o, change):
     return [remplacer(x, change) for x in o] if isinstance(o, list) else o
 
 
-accueil(); accueil(); photo("0-accueil")
+accueil(); photo("0-accueil")
 etat = plistlib.load(open(ETAT, "rb"))
 open(f"{D}/avant.json", "w").write(json.dumps(etat, default=str, indent=1, ensure_ascii=False))
 pages = etat["iconLists"]
@@ -62,7 +69,8 @@ def le_notre(kind, taille):
     w = next(x for x in m["elements"] if x.get("elementType") == "widget")
     m["elements"] = [w]
     m = remplacer(m, {"containerBundleIdentifier": lambda v: APPLI, "bundleIdentifier": lambda v: APPLI + ".widget",
-                      "widgetIdentifier": lambda v: kind, "uniqueIdentifier": lambda v: str(uuid.uuid4()).upper(), "gridSize": lambda v: taille})
+                      "widgetIdentifier": lambda v: kind, "uniqueIdentifier": lambda v: str(uuid.uuid4()).upper(),
+                      "displayIdentifier": lambda v: str(uuid.uuid4()).upper(), "gridSize": lambda v: taille})
     m["gridSize"] = taille
     return m
 
@@ -74,10 +82,10 @@ if isinstance(etat.get("listUniqueIdentifiers"), list):
 plistlib.dump(etat, open(ETAT, "wb"), fmt=plistlib.FMT_BINARY)
 relancer()
 open(f"{D}/apres.json", "w").write(json.dumps(plistlib.load(open(ETAT, "rb")), default=str, indent=1, ensure_ascii=False))
-photo("1-relance"); accueil(); accueil(); photo("1-widgets")
+photo("1-relance"); accueil(); photo("1-widgets")
 sim("launch", UDID, APPLI); time.sleep(25); photo("2-appli-201"); accueil(); time.sleep(20); photo("3-widgets-201")
 app = next(p for p in glob.glob("dessus/**/*.app", recursive=True) if "/PlugIns/" not in p)
 sim("install", UDID, app, delai=300)
-photo("4-maj-aussitot"); time.sleep(20); photo("4-maj-20s"); time.sleep(60); photo("4-maj-80s")
+photo("4-maj-aussitot"); accueil(); photo("4-maj-page1"); time.sleep(20); photo("4-maj-20s"); time.sleep(60); photo("4-maj-80s")
 sim("launch", UDID, APPLI); time.sleep(40); photo("5-appli"); accueil(); time.sleep(15); photo("6-apres-ouverture")
 dire("fini")
