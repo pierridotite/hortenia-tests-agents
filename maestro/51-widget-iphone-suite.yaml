@@ -1,0 +1,236 @@
+# 2.1.0 : le widget iPhone, la suite du parcours 41 (qui montre la proposition de l'appli).
+# Rien de posé sur le plan : le petit garde Vera, sans photo vide. Une plante posée : il montre
+# le jardin. Le moyen coche un geste, l'appli fermée ; ce geste est fait dans le Planning, et
+# celui coché dans l'appli quitte le widget. iPhone seulement, iOS 18 et après. Le doigt de
+# Maestro touche les cases : celui d'AXe ne voit pas l'intérieur d'un widget sur iOS 27.
+# De nuit, Vera dort : donner un fuseau où il fait jour (Asia/Tokyo).
+appId: com.hortenia.app
+name: 51 Widget iPhone, la suite
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: p-1-jardin
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/depot?nom=p-1-depot"
+- evalScript: ${output.sansPlan = output.doigt.cles.indexOf('widget_plan') < 0}
+# Le petit, l'appli fermée : le geste du jour et sa case
+- pressKey: Home
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/widget?nom=p-2-petit"
+- stopApp
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-2-petit
+# « Prendre une photo de mon jardin » (test T17, version B) : une photo se prend
+# dans l'appli, donc aucune case, et ce geste reste là
+- evalScript: ${output.photo = false}
+- runFlow:
+    when:
+      visible: "Prendre.une.photo.*"
+    commands:
+      - evalScript: ${output.photo = true}
+      - takeScreenshot: p-2-photo-sans-case
+- repeat:
+    times: 5
+    while:
+      visible: "Marquer.comme.fait.*"
+    commands:
+      - tapOn:
+          text: "Marquer.comme.fait.*"
+          index: 0
+          waitToSettleTimeoutMs: 50
+      - takeScreenshot: p-3-coche
+      - waitForAnimationToEnd:
+          timeout: 6000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-3-tout-fait
+# Une plante posée sur le plan
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|(.*[,.] )?(Continuer)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Continuer)([,.] .*)?"
+    commands:
+      - takeScreenshot: p-4-fete
+      - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- takeScreenshot: p-4-retour
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Dessinez.votre.jardin|Dessiner.mon.jardin|S.approcher|Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Je.connais.ses.mesures"
+    commands:
+      - tapOn: "Je.connais.ses.mesures"
+      - extendedWaitUntil:
+          visible: "Ses.mesures"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - inputText: "8"
+      - tapOn:
+          text: "Longueur"
+          index: 1
+      - inputText: "5"
+      - tapOn: "Appliquer"
+      - extendedWaitUntil:
+          visible: "Votre.jardin.fait.*"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          text: "Ajouter.:.*"
+          index: 0
+          waitToSettleTimeoutMs: 100
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-5-plan
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: p-5-jardin
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/depot?nom=p-5-depot"
+- evalScript: ${output.avecPlan = output.doigt.cles.indexOf('widget_plan') >= 0}
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-6-petit-jardin
+- runFlow:
+    when:
+      true: ${!output.photo}
+    commands:
+      - extendedWaitUntil:
+          visible: "Votre.jardin"
+          timeout: 20000
+      - takeScreenshot: p-6-petit-jardin
+# Le moyen montre toute la semaine : le petit s'agrandit par son menu
+- stopApp
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/widget?nom=p-7-moyen&taille=moyenne"
+- extendedWaitUntil:
+    visible: "Marquer.comme.fait.*"
+    timeout: 20000
+- takeScreenshot: p-7-moyen
+- tapOn:
+    text: "Marquer.comme.fait.*"
+    index: 0
+    waitToSettleTimeoutMs: 50
+- takeScreenshot: p-7-coche-1
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: p-7-coche-2
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: p-7-coche-3
+# Le serveur a ce geste, l'appli toujours fermée ; ceux d'avant sont partis pareil, ou l'appli s'en est chargée
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/depot?nom=p-7-depot"
+- evalScript: ${output.faits = output.doigt.faits || []}
+- evalScript: ${output.envoyes = output.faits.filter(function (f) { return f.envoye }).length}
+- evalScript: ${output.partis = output.faits.filter(function (f) { return f.envoye || f.repris }).length}
+# Le reste du widget ouvre l'appli
+- evalScript: ${output.ouvert = false}
+- tapOn:
+    text: "Semaine.gagn.*|Rien.à.faire.*|Vera.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    timeout: 25000
+    optional: true
+- takeScreenshot: p-8-ouvert
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    commands:
+      - evalScript: ${output.ouvert = true}
+- runFlow:
+    when:
+      true: ${!output.ouvert}
+    commands:
+      - launchApp:
+          stopApp: false
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Profil)([,.] .*)?|(.*[,.] )?(Continuer)([,.] .*)?"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Continuer)([,.] .*)?"
+    commands:
+      - takeScreenshot: p-8-fete
+      - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 4000
+# Faits dans le Planning aussi
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Marquer.comme.non.fait.*"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-9-planning
+# Dans l'autre sens : un geste coché dans l'appli quitte le widget
+- tapOn:
+    text: "Marquer.comme.fait.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-9-coche-dans-l-appli
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-10-accueil
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/depot?nom=p-10-depot"
+- evalScript: ${console.log('sans plan ' + output.sansPlan + ', avec plan ' + output.avecPlan + ', faits ' + output.faits.length + ', envoyés ' + output.envoyes + ', partis ' + output.partis + ', ouvert par le widget ' + output.ouvert + ', photo ' + output.photo)}
+- assertTrue: ${output.sansPlan}
+- assertTrue: ${output.avecPlan}
+- assertTrue: ${output.faits.length > 0 && !!output.faits[0].envoye && output.partis === output.faits.length}
+- assertTrue: ${output.ouvert}
