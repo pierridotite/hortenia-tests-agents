@@ -141,6 +141,11 @@ name: 68 Partie sur la photo
     timeout: 6000
 - takeScreenshot: p-9-plan
 - assertVisible: ".*2.parties.*"
+- pressKey: Home
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
@@ -209,6 +214,11 @@ name: 68 Partie sur la photo
     timeout: 6000
 - takeScreenshot: p-13-plan
 - assertNotVisible: ".*2.parties.*"
+- pressKey: Home
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
 - launchApp:
     stopApp: true
 - extendedWaitUntil:

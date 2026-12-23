@@ -63,7 +63,7 @@ name: 72 Premier toucher
     timeout: 3000
 - takeScreenshot: t-1-tape
 - tapOn:
-    text: "Ail([,.] .*)?"
+    text: ".*Allium.sativum.*"
     index: 0
     retryTapIfNoChange: false
     waitToSettleTimeoutMs: 50
@@ -169,7 +169,7 @@ name: 72 Premier toucher
     timeout: 2000
 - takeScreenshot: t-3-rempli
 - tapOn:
-    text: "Inviter|Envoyer.*"
+    text: "Envoyer"
     index: 0
     retryTapIfNoChange: false
     waitToSettleTimeoutMs: 50

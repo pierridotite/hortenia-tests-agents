@@ -270,12 +270,17 @@ name: 76 Scènes au doigt
     timeout: 2000
 - takeScreenshot: h-6-loupe
 - swipe:
-    start: "82%,46%"
-    end: "54%,50%"
+    start: "88%,49%"
+    end: "60%,54%"
     duration: 900
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: h-6-tache
+- tapOn:
+    point: "66%,46%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-6-coccinelle
 - tapOn:
     id: "scene-loupe-retourner"
     optional: true
