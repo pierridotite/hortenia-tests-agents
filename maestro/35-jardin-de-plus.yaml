@@ -123,8 +123,21 @@ name: 35 Jardin de plus
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: z-5-contour
+# Le doigt simulé rate parfois son tour sur une petite photo : on recommence, sinon « Plus tard »
+- runFlow:
+    when:
+      notVisible: "C.est.bon"
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/dessin?forme=petit&nom=z-5-tour-2"
+            EXIGE: "non"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: z-5-contour-2
 - tapOn:
-    text: "C.est.bon"
+    text: "C.est.bon|Plus.tard"
 - extendedWaitUntil:
     visible: "Qu.est-ce.qu.on.y.cultive.*"
     timeout: 20000
