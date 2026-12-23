@@ -4,8 +4,13 @@ jouées en événements bruts de l'écran tactile (plusieurs doigts possibles). 
 est lu par le pilote de Maestro : `uiautomator dump` lui prendrait la main.
 
 En plus : /dessin?…&pouce=oui (posé au bord avant le tour) ou &paume=oui (posée pendant),
-/pince?ecart=2&nom=X (deux doigts au milieu du plan), /ecrire?texte=X (clavier du téléphone)."""
-import os, re, struct, subprocess, sys, tempfile, time
+/pince?ecart=2&nom=X (deux doigts au milieu du plan), /ecrire?texte=X (clavier du téléphone).
+
+Les vraies notifications (serveur, Google, téléphone) : /autoriser (la permission, sans la
+fenêtre du système), /banc?args=imposer T10=B (outils/site_tests.py), /pousser?args=rappel_jour geste=un,
+/volet?nom=X&attendre=90 (celle qui vient d'arriver : son titre, ses boutons, qui l'a posée),
+/tuer (l'appli fermée par le système, comme après une nuit), /ranger (le volet refermé)."""
+import json, os, re, struct, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as ET
 from http.server import HTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ios"))
@@ -178,8 +183,82 @@ def ecrire(q):
     return {"clavier": "mInputShown=true" in adb("shell", "dumpsys input_method")}
 
 
+APPLI = "com.hortenia.app"
+connues = set()
+
+
+def notifications():
+    """Celles de l'appli, dans l'ordre du volet. `posee_par` : l'appli, ou Google
+    (com.google.android.gms) quand il l'affiche à sa place sans la réveiller."""
+    out = {}
+    for bloc in re.split(r"\n(?= *NotificationRecord\()", adb("shell", "dumpsys", "notification", "--noredact"))[1:]:
+        if f"pkg={APPLI} " not in bloc.split("\n", 1)[0]:
+            continue
+        lu = lambda motif: (re.search(motif, bloc) or [None, None])[1]
+        n = {"cle": lu(r"\bkey=(\S+)"), "titre": lu(r"android\.title=\w+ \((.*)\)"), "texte": lu(r"android\.text=\w+ \((.*)\)"),
+             "boutons": re.findall(r'\[\d+\] "(.*?)" ->', bloc), "canal": lu(r"channel=(\S+)"), "posee_par": lu(r"opPkg=(\S+)")}
+        if n["cle"] and n["titre"]:
+            out.setdefault(n["cle"], n)
+    return list(out.values())
+
+
+def autoriser(q):
+    adb("shell", "pm", "grant", APPLI, "android.permission.POST_NOTIFICATIONS")
+    t = adb("shell", "dumpsys", "package", APPLI)
+    return {"ok": bool(re.search(r"POST_NOTIFICATIONS: granted=true", t))}
+
+
+def banc(q):
+    r = subprocess.run([sys.executable, "outils/site_tests.py", *q["args"].split()], capture_output=True, text=True, timeout=120)
+    with open(f"{d.SORTIE}/{q['nom']}-banc.txt", "a") as f:
+        f.write(f"$ {q['args']}\n{r.stdout}{r.stderr}\n")
+    try:
+        rep = json.loads(r.stdout)
+    except ValueError:
+        return {"ok": False, "erreur": (r.stderr or r.stdout).strip()[-300:]}
+    return {"ok": r.returncode == 0 and rep.get("ok") is not False, "reponse": rep}
+
+
+def pousser(q):
+    connues.clear()
+    connues.update(n["cle"] for n in notifications())
+    return banc({**q, "args": f"envoyer {q['args']}"})
+
+
+def volet(q):
+    fin = time.time() + float(q.get("attendre", 0))
+    while True:
+        toutes = notifications()
+        neuves = [n for n in toutes if n["cle"] not in connues]
+        if neuves or time.time() > fin:
+            break
+        time.sleep(2)
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    time.sleep(2.5)
+    photo(f"{q['nom']}-volet")
+    return {"ok": bool(neuves) or not q.get("attendre"), "neuves": neuves, "en_tout": len(toutes), "appli_en_vie": bool(adb("shell", "pidof", APPLI).strip()), **(neuves[0] if neuves else {})}
+
+
+def ranger(q):
+    adb("shell", "cmd", "statusbar", "collapse")
+    time.sleep(1)
+    return {}
+
+
+def tuer(q):
+    """« am kill » ne ferme qu'une appli déjà en arrière-plan ; « force-stop » la
+    couperait aussi des notifications, ce que le système ne fait jamais seul."""
+    for _ in range(20):
+        adb("shell", "am", "kill", APPLI)
+        time.sleep(1.5)
+        if not adb("shell", "pidof", APPLI).strip():
+            return {"ok": True}
+    return {"ok": False, "erreur": "l'appli reste en vie"}
+
+
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
-d.ROUTES.update({"/dessin": dessin, "/pince": pince, "/ecrire": ecrire})
+d.ROUTES.update({"/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/autoriser": autoriser, "/banc": banc,
+                 "/pousser": pousser, "/volet": volet, "/ranger": ranger, "/tuer": tuer})
 
 if __name__ == "__main__":
     HTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8765), d.Doigt).serve_forever()

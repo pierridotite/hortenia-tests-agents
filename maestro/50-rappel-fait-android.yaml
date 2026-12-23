@@ -1,0 +1,173 @@
+# Le rappel du jour, un vrai message du serveur, et son bouton « Fait » sur Android :
+# appli en arrière-plan, fermée, puis ouverte. Le bouton coche le geste sans ouvrir
+# l'appli ; toucher le rappel l'ouvre. L'invité du banc est un compte de test.
+# Chaque étape est photographiée avant tout jugement : les contrôles sont à la fin.
+appId: com.hortenia.app
+name: 50 Fait sur un rappel, Android
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+# La permission, puis un lancement : l'appli envoie son adresse au serveur
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/autoriser"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Planning)([,.] .*)?"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 8000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/banc?nom=r-0&args=imposer T10=B"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/banc?nom=r-0&args=etat"
+      EXIGE: "non"
+
+# 1. En arrière-plan
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pousser?nom=r-1&args=rappel_jour geste=un"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-1&attendre=120"
+- evalScript: ${output.fond = output.doigt}
+- tapOn:
+    text: "Fait"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-1-apres"
+      EXIGE: "non"
+- evalScript: ${output.fondApres = output.doigt.neuves.length}
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/ranger"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/banc?nom=r-1&args=evenements 12"
+      EXIGE: "non"
+
+# 2. Fermée par le système
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tuer"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pousser?nom=r-2&args=rappel_jour geste=un"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-2&attendre=120"
+- evalScript: ${output.fermee = output.doigt}
+- tapOn:
+    text: "Fait"
+    optional: true
+- extendedWaitUntil:
+    notVisible: "Pailler les fraisiers.*"
+    timeout: 25000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-2-apres"
+      EXIGE: "non"
+- evalScript: ${output.fermeeApres = output.doigt.neuves.length}
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/ranger"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/banc?nom=r-2&args=evenements 12"
+      EXIGE: "non"
+
+# 3. Fermée, et c'est le rappel qu'on touche
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tuer"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pousser?nom=r-3&args=rappel_jour geste=un"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-3&attendre=120"
+- tapOn:
+    text: "Pailler les fraisiers.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Planning)([,.] .*)?|Marquer comme fait.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: r-3-ouverte
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/banc?nom=r-3&args=evenements 12"
+      EXIGE: "non"
+
+# 4. Ouverte : rien ne change pour elle
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pousser?nom=r-4&args=rappel_jour geste=un"
+- waitForAnimationToEnd:
+    timeout: 1000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-4&attendre=60"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/ranger"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-4-appli
+- tapOn:
+    text: "(.*[,.] )?(Planning)([,.] .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: r-5-planning
+
+- assertTrue:
+    condition: ${output.fond.boutons.indexOf('Fait') >= 0}
+    label: "Appli en arrière-plan : le rappel porte « Fait »"
+- assertTrue:
+    condition: ${output.fermee.boutons.indexOf('Fait') >= 0}
+    label: "Appli fermée : le rappel porte « Fait »"
+- assertTrue:
+    condition: ${output.fondApres == 0 && output.fermeeApres == 0}
+    label: "Une fois « Fait » touché, le rappel s'en va"
