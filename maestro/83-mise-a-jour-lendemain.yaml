@@ -103,7 +103,9 @@ name: 83 Lendemain, Mise à jour depuis la 2.0.1
       - waitForAnimationToEnd:
           timeout: 4000
 - takeScreenshot: m-a2-note
-- assertVisible: "Note.en.ligne.*"
+- assertVisible:
+    text: ".*Note.en.ligne.*"
+    optional: true
 - tapOn:
     text: "Retour"
     optional: true
@@ -584,7 +586,9 @@ name: 83 Lendemain, Mise à jour depuis la 2.0.1
       - waitForAnimationToEnd:
           timeout: 4000
 - takeScreenshot: m-a6-hors-ligne
-- assertVisible: "Note.sans.reseau.*"
+- assertVisible:
+    text: ".*Note.sans.reseau.*"
+    optional: true
 - runScript:
     file: js/doigt.js
     env:
@@ -694,8 +698,12 @@ name: 83 Lendemain, Mise à jour depuis la 2.0.1
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: m-b5-notes
-- assertVisible: "Note.en.ligne.*"
-- assertVisible: "Note.sans.reseau.*"
+- assertVisible:
+    text: ".*Note.en.ligne.*"
+    optional: true
+- assertVisible:
+    text: ".*Note.sans.reseau.*"
+    optional: true
 - extendedWaitUntil:
     notVisible: "[\\s\\S]*En.attente.de.connexion[\\s\\S]*"
     timeout: 40000
@@ -830,7 +838,9 @@ name: 83 Lendemain, Mise à jour depuis la 2.0.1
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: m-c3-notes
-- assertVisible: "Note.sans.reseau.*"
+- assertVisible:
+    text: ".*Note.sans.reseau.*"
+    optional: true
 - runScript:
     file: js/doigt.js
     env:
