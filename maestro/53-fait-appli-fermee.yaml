@@ -42,6 +42,26 @@ name: 53 Fait, appli fermée
 - waitForAnimationToEnd:
     timeout: 3000
 
+# L'adresse du téléphone met quelques secondes à arriver au serveur : un premier
+# rappel, appli en arrière-plan, dit qu'elle y est. Son « Fait » compte pour un.
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pousser?nom=r-0&args=rappel_jour geste=un version=B"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-0&attendre=120"
+- tapOn:
+    text: "Fait"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/ranger"
+
 # 1. Fermée par le système, comme au matin
 - runScript:
     file: js/doigt.js
@@ -144,8 +164,8 @@ name: 53 Fait, appli fermée
 - evalScript: "${output.coches2 = (output.doigt.reponse.evenements || []).filter(function (e) { return e.evenement == 'tache_cochee' && e.proprietes.depuis == 'notification' }).length}"
 
 - assertTrue:
-    condition: ${output.reste1 == 0 && output.coches1 == 1}
+    condition: ${output.reste1 == 0 && output.coches1 == 2}
     label: "Appli fermée : « Fait » coche le geste et le rappel s'en va"
 - assertTrue:
-    condition: ${output.reste2 == 0 && output.coches2 == 2}
+    condition: ${output.reste2 == 0 && output.coches2 == 3}
     label: "La même chose quand Android ne fige pas l'appli"
