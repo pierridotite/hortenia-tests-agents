@@ -11,6 +11,7 @@ AXe sur le simulateur. Petit serveur local ; un parcours Maestro l'appelle par
   /memes?a=X&b=Y                                       deux captures : part de pixels différents sur le plan
   /etat?nom=X                                          les textes de l'écran, écrits dans X.json
   /widget?nom=X&taille=petite                          l'icône de l'appli changée en widget, le doigt gardé dessus (iOS 18 et après)
+  /cases?nom=X                                         où sont les « Fait » du widget posé, « x,y » en points
   /toucher?label=REGEX&nom=X&dx=0&dy=0&temps=0.3,1,4   touche un élément visible, puis une capture à chacun de ces temps
   /depot?nom=X                                         ce que l'appli et ses widgets se sont laissé (groupe d'applis)
 
@@ -364,6 +365,39 @@ def widget(q):
     raise RuntimeError("aucune taille de widget au menu de l'icône")
 
 
+def ronds(image, cadre, k):
+    """Les « Fait » d'un widget vus sur sa capture, de haut en bas : la pastille
+    blanche du petit, ou les cercles vides du moyen."""
+    from PIL import Image, ImageChops, ImageDraw
+    x, y, l, h = (round(v * k) for v in cadre)
+    r, v, b = Image.open(image).convert("RGB").crop((x, y, x + round(min(l, h) * .62), y + h)).split()
+    clair = ImageChops.darker(ImageChops.darker(r, v), b).point(lambda c: 255 if c > 222 else 0)
+    vus = []
+    for j in range(0, clair.height, 3):
+        for i in range(0, clair.width, 3):
+            if clair.getpixel((i, j)) != 255:
+                continue
+            ImageDraw.floodfill(clair, (i, j), 128)
+            tache = clair.point(lambda c: 255 if c == 128 else 0)
+            ImageDraw.floodfill(clair, (i, j), 64)
+            g, t, d, bas = tache.getbbox()
+            mx, my, larg, haut = (g + d) // 2, (t + bas) // 2, (d - g) / k, (bas - t) / k
+            cercle = 15 < larg < 24 and abs(larg - haut) < 3 and not tache.getpixel((mx, my))
+            bords = [(mx, t + 2), (mx, bas - 3), (g + 2, my), (d - 3, my)]  # un « À » n'a rien en bas au milieu
+            if (cercle and all(tache.getpixel(c) for c in bords)) or (38 < larg < 110 and 20 < haut < 42):
+                vus.append(f"{round((x + mx) / k)},{round((y + my) / k)}")
+    return vus
+
+
+def cases(q):
+    """Maestro et AXe ne donnent la place d'une case que dans son widget, pas sur
+    l'écran : on la cherche sur la capture, là où iOS dit que le widget est posé."""
+    n = max(a_lecran(rf"^{q.get('icone', 'Vernelia')}$"), key=lambda n: n["l"] * n["h"])
+    f = photo(q["nom"])
+    from PIL import Image
+    return {"cases": ronds(f, (n["x"], n["y"], n["l"], n["h"]), Image.open(f).width / noeuds()[0]["l"])}
+
+
 def toucher(q):
     """Un seul toucher, sans rejouer : on regarde ce qu'il fait, seconde par seconde."""
     l = a_lecran(q["label"])
@@ -409,7 +443,7 @@ def depot(q):
 
 
 ROUTES = {"/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat,
-          "/widget": widget, "/toucher": toucher, "/depot": depot}
+          "/widget": widget, "/cases": cases, "/toucher": toucher, "/depot": depot}
 
 
 class Doigt(BaseHTTPRequestHandler):

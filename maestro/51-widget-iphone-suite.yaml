@@ -2,7 +2,7 @@
 # Rien de posé sur le plan : le petit garde Vera, sans photo vide. Une plante posée : il montre
 # le jardin. Le moyen coche un geste, l'appli fermée ; ce geste est fait dans le Planning, et
 # celui coché dans l'appli quitte le widget. iPhone seulement, iOS 18 et après. Le doigt de
-# Maestro touche les cases : celui d'AXe ne voit pas l'intérieur d'un widget sur iOS 27.
+# Maestro touche les cases, là où /cases les a vues.
 # De nuit, Vera dort : donner un fuseau où il fait jour (Asia/Tokyo).
 appId: com.hortenia.app
 name: 51 Widget iPhone, la suite
@@ -50,18 +50,28 @@ name: 51 Widget iPhone, la suite
     commands:
       - evalScript: ${output.photo = true}
       - takeScreenshot: p-2-photo-sans-case
+# Maestro donne la place d'une case dans le widget, pas sur l'écran, et touchait à côté
+# (vu le 23/12, iOS 26 et 27) : /cases la cherche sur la capture.
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/cases?nom=p-3-cases"
+- evalScript: ${output.tours = 0}
 - repeat:
     times: 5
     while:
-      visible: "Marquer.comme.fait.*"
+      true: ${output.doigt.cases.length > 0}
     commands:
+      - evalScript: ${output.tours = output.tours + 1}
       - tapOn:
-          text: "Marquer.comme.fait.*"
-          index: 0
-          waitToSettleTimeoutMs: 50
-      - takeScreenshot: p-3-coche
+          point: ${output.doigt.cases[0]}
+      - takeScreenshot: p-3-coche-${output.tours}
       - waitForAnimationToEnd:
           timeout: 6000
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/cases?nom=p-3-cases"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: p-3-tout-fait
@@ -167,11 +177,15 @@ name: 51 Widget iPhone, la suite
 - extendedWaitUntil:
     visible: "Marquer.comme.fait.*"
     timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
 - takeScreenshot: p-7-moyen
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/cases?nom=p-7-cases"
 - tapOn:
-    text: "Marquer.comme.fait.*"
-    index: 0
-    waitToSettleTimeoutMs: 50
+    point: ${output.doigt.cases[0]}
 - takeScreenshot: p-7-coche-1
 - waitForAnimationToEnd:
     timeout: 1500
