@@ -179,7 +179,7 @@ name: 72 Premier toucher
     optional: true
 - takeScreenshot: t-3-touche
 - extendedWaitUntil:
-    visible: "Pas.encore.de.compte.*"
+    visible: "Pas.encore.de.compte.*|Partagez.votre.jardin[\\s\\S]*"
     timeout: 12000
 - waitForAnimationToEnd:
     timeout: 2000
