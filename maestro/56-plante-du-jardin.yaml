@@ -63,7 +63,8 @@ name: 56 Diagnostic, plante du jardin
       platform: Android
     commands:
       - tapOn:
-          point: "16%,38%"
+          text: "Photo.prise.*"
+          index: 0
           retryTapIfNoChange: false
           waitToSettleTimeoutMs: 50
 - runFlow:
@@ -169,7 +170,8 @@ name: 56 Diagnostic, plante du jardin
             platform: Android
           commands:
             - tapOn:
-                point: "16%,38%"
+                text: "Photo.prise.*"
+                index: 0
                 retryTapIfNoChange: false
                 waitToSettleTimeoutMs: 50
       - runFlow:

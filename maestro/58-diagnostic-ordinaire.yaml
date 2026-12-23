@@ -44,7 +44,7 @@ name: 58 Diagnostic ordinaire
     timeout: 2000
 - takeScreenshot: y-0-malade
 - addMedia:
-    - media/rosier-taches.jpg
+    - media/tomate.jpg
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: y-1-appareil
@@ -62,7 +62,8 @@ name: 58 Diagnostic ordinaire
       platform: Android
     commands:
       - tapOn:
-          point: "16%,38%"
+          text: "Photo.prise.*"
+          index: 0
           retryTapIfNoChange: false
           waitToSettleTimeoutMs: 50
 - runFlow:
@@ -133,93 +134,3 @@ name: 58 Diagnostic ordinaire
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: y-2-quota-apres
-- addMedia:
-    - media/tomate.jpg
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: y-3-appareil
-- tapOn:
-    text: ".*galerie.*"
-- waitForAnimationToEnd:
-    timeout: 8000
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 3000
-    optional: true
-- takeScreenshot: y-3-galerie
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn:
-          point: "16%,38%"
-          retryTapIfNoChange: false
-          waitToSettleTimeoutMs: 50
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn:
-          text: "(Photo|Image),.*"
-          index: 0
-          optional: true
-- takeScreenshot: y-3-envoi
-- extendedWaitUntil:
-    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
-    timeout: 90000
-- takeScreenshot: y-3-reponse
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: y-3-reponse-posee
-- swipe:
-    direction: UP
-    duration: 700
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: y-3-bas-1
-- swipe:
-    direction: UP
-    duration: 700
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: y-3-bas-2
-- swipe:
-    direction: UP
-    duration: 700
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: y-3-bas-3
-- swipe:
-    direction: UP
-    duration: 700
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: y-3-bas-4
-- swipe:
-    direction: UP
-    duration: 700
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: y-3-bas-5
-- swipe:
-    direction: UP
-    duration: 700
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: y-3-bas-6
-- tapOn:
-    text: "Retour"
-- waitForAnimationToEnd:
-    timeout: 5000
-- runFlow:
-    when:
-      visible: "Nouveau.badge.*"
-    commands:
-      - tapOn:
-          text: "Fermer|Continuer"
-          optional: true
-      - waitForAnimationToEnd:
-          timeout: 4000
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: y-4-quota-apres

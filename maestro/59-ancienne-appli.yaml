@@ -55,7 +55,8 @@ name: 59 Diagnostic, appli des stores
       platform: Android
     commands:
       - tapOn:
-          point: "16%,38%"
+          text: "Photo.prise.*"
+          index: 0
           retryTapIfNoChange: false
           waitToSettleTimeoutMs: 50
 - runFlow:
