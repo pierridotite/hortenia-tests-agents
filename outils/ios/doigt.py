@@ -35,6 +35,10 @@ def axe(*a, delai=60):
             f.write(f"{time.strftime('%H:%M:%S')} {a[0]} essai {essai + 1} : {(r.stderr + r.stdout).strip()}\n")
         time.sleep(2 + essai)
     if r.returncode:
+        if "No input was sent" in r.stderr + r.stdout:  # refusé à chaque fois : ce qu'AXe en dit
+            d = subprocess.run(["axe", "doctor", "--udid", UDID], capture_output=True, text=True, timeout=60)
+            with open(f"{SORTIE}/refus.txt", "a") as f:
+                f.write(f"axe doctor :\n{(d.stdout + d.stderr).strip()}\n")
         raise RuntimeError(f"axe {a[0]} : {(r.stderr or r.stdout).strip()[:160]} | {' '.join(map(str, a))[:120]}")
     return r.stdout
 
@@ -282,9 +286,12 @@ def a_lecran(motif):
 
 
 def rentrer():
-    for _ in range(2):  # le premier ferme un menu ouvert, le second ramène à la première page
+    """L'écran d'accueil au premier plan. AXe se voit refuser le bouton d'accueil
+    pendant un parcours Maestro : relancer SpringBoard fait la même chose."""
+    r = subprocess.run(["xcrun", "simctl", "launch", UDID, "com.apple.springboard"], capture_output=True, text=True, timeout=30)
+    if r.returncode:
         axe("button", "home")
-        time.sleep(1.2)
+    time.sleep(1.5)
 
 
 def aller_a_l_icone(nom):
@@ -304,8 +311,8 @@ def widget(q):
     Juste après l'installation, iOS n'a pas toujours encore lu les widgets : les
     tailles manquent au menu, on le rouvre un peu plus tard."""
     taille = {"petite": "petite taille|^small", "moyenne": "taille moyenne|^medium"}[q.get("taille", "petite")]
+    rentrer()
     for essai in range(6):
-        rentrer()
         n = aller_a_l_icone(q.get("icone", "Vernelia"))
         x, y = round(n["x"] + n["l"] / 2), round(n["y"] + n["h"] * .4)
         axe("touch", "-x", x, "-y", y, "--down", "--up", "--delay", 1)  # plus long, iOS passe au rangement des icônes
@@ -318,6 +325,7 @@ def widget(q):
             photo(f"{q['nom']}-{essai + 1}-pose")
             return {"menus": essai + 1, "taille": l[0]["label"]}
         brut(f"{q['nom']}-{essai + 1}")
+        axe("tap", "-x", 8, "-y", 8)  # à côté du menu : il se ferme
         time.sleep(6)
     raise RuntimeError("aucune taille de widget au menu de l'icône")
 

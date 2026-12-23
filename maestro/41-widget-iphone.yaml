@@ -109,14 +109,14 @@ name: 41 Widget iPhone
       - waitForAnimationToEnd:
           timeout: 4000
       - takeScreenshot: i-6-galerie
+      # Maestro ne lit ni la ligne trouvée ni le bouton de cette feuille : leur place
       - tapOn:
-          text: "Vernelia.*"
-          below: "Rechercher.*|Search.*|Annuler"
-          index: 0
+          point: "30%,29%"
       - waitForAnimationToEnd:
           timeout: 4000
       - takeScreenshot: i-6-galerie-format
-      - tapOn: "\\s*(Ajouter.(un|le).widget|Add.Widget)\\s*"
+      - tapOn:
+          point: "50%,90%"
       - waitForAnimationToEnd:
           timeout: 3000
       - pressKey: Home
