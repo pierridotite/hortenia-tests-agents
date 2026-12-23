@@ -193,8 +193,8 @@ name: 65 Épingle, hiver et vingt plantes
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
-    text: "Ajouter.:.Pommier.*"
-    repeat: 1
+    text: "Ajouter.:.Ail.*"
+    repeat: 6
     delay: 90
     retryTapIfNoChange: false
     waitToSettleTimeoutMs: 50
