@@ -31,6 +31,16 @@ env:
       notVisible: "(.*[,.] )?(Je débute)([,.] .*)?"
     commands:
       - tapOn: "(.*[,.] )?(Commencer)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      # Machine chargée : le toucher peut se perdre
+      - runFlow:
+          when:
+            visible: "Commencer"
+            notVisible: "(.*[,.] )?(Je débute)([,.] .*)?"
+          commands:
+            - takeScreenshot: jardin-0-commencer-perdu
+            - tapOn: "Commencer"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Je débute)([,.] .*)?"
     timeout: 20000
