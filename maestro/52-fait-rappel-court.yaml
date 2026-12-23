@@ -1,6 +1,6 @@
 # Le bouton « Fait » d'un rappel sur Android, et rien d'autre (le parcours 50 en
-# plus court) : appli en arrière-plan, puis fermée. Le bouton coche le geste sans
-# ouvrir l'appli, et le rappel s'en va. L'invité du banc est un compte de test.
+# plus court) : deux fois appli en arrière-plan, puis fermée. Le bouton coche le
+# geste sans ouvrir l'appli, et le rappel s'en va. L'invité du banc est un compte de test.
 # « version=B » : sans elle, le rappel du banc part sans sa catégorie, donc sans
 # bouton, quoi que fasse le téléphone. Le premier contrôle de la fin y veille.
 # Chaque étape est photographiée avant tout jugement : les contrôles sont à la fin.
@@ -75,6 +75,32 @@ name: 52 Fait sur un rappel, court
       EXIGE: "non"
 - evalScript: ${output.categorie = ((output.doigt.reponse.evenements || []).filter(function (e) { return e.evenement == 'push_envoyee' && e.proprietes.type == 'rappel_jour' })[0] || {proprietes:{}}).proprietes.categorie || 'aucune'}
 
+# 1 bis. Un deuxième rappel, l'appli toujours derrière : le premier n'a rien bloqué
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pousser?nom=r-1b&args=rappel_jour geste=un version=B"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-1b&attendre=120"
+- takeScreenshot: r-1b-volet
+- tapOn:
+    text: "Fait"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-1b-apres"
+      EXIGE: "non"
+- evalScript: ${output.encoreApres = output.doigt.neuves.length}
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/ranger"
+
 # 2. Fermée par le système
 - runScript:
     file: js/doigt.js
@@ -110,8 +136,9 @@ name: 52 Fait sur un rappel, court
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/banc?nom=r-2&args=evenements 12"
+      GESTE: "/banc?nom=r-2&args=evenements 40"
       EXIGE: "non"
+- evalScript: "${output.coches = (output.doigt.reponse.evenements || []).filter(function (e) { return e.evenement == 'tache_cochee' && e.proprietes.depuis == 'notification' }).length}"
 
 # 3. Le rappel touché ouvre toujours l'appli
 - runScript:
@@ -151,5 +178,8 @@ name: 52 Fait sur un rappel, court
     condition: ${output.fermee.boutons.indexOf('Fait') >= 0}
     label: "Appli fermée : le rappel porte « Fait »"
 - assertTrue:
-    condition: ${output.fondApres == 0 && output.fermeeApres == 0}
+    condition: ${output.fondApres == 0 && output.encoreApres == 0 && output.fermeeApres == 0}
     label: "Une fois « Fait » touché, le rappel s'en va"
+- assertTrue:
+    condition: ${output.coches == 3}
+    label: "Les trois gestes sont cochés au serveur, l'appli jamais ouverte"
