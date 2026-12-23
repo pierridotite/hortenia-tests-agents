@@ -67,11 +67,21 @@ name: 51 Widget iPhone, la suite
       - waitForAnimationToEnd:
           timeout: 8000
 - takeScreenshot: p-3-suivant
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/depot?nom=p-3-depot"
-- evalScript: ${output.petitParti = (output.doigt.faits || []).filter(function (f) { return f.envoye }).length}
+# Le geste part en quelques secondes : l'attendre avant de compter (lu trop tôt le 23/12)
+- evalScript: ${output.petitParti = 0}
+- evalScript: ${output.lectures = 0}
+- repeat:
+    while:
+      true: ${output.petitCoche && output.lectures < 12 && output.petitParti < 1}
+    commands:
+      - evalScript: ${output.lectures = output.lectures + 1}
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/depot?nom=p-3-depot"
+      - evalScript: ${output.petitParti = (output.doigt.faits || []).filter(function (f) { return f.envoye }).length}
 # Une plante posée sur le plan
 - launchApp:
     stopApp: false
