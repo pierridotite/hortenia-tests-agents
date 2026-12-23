@@ -85,7 +85,7 @@ env:
     when:
       true: ${LIEU != 'non'}
     commands:
-      - tapOn: "(.*[,.] )?(Ville, code postal ou adresse)([,.] .*)?"
+      - tapOn: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
       - inputText: ${VILLE}
       - extendedWaitUntil:
           visible: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
