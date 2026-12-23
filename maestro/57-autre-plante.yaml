@@ -167,6 +167,35 @@ name: 57 Diagnostic, une autre plante
           waitToSettleTimeoutMs: 50
       - extendedWaitUntil:
           visible: "attente.sans.texte"
+          timeout: 8000
+          optional: true
+      - takeScreenshot: y-4-touchee
+      - runFlow:
+          when:
+            visible: "Fraisier.musqué.*"
+          commands:
+            - tapOn:
+                text: "Fraisier.des.bois.*"
+                retryTapIfNoChange: false
+                waitToSettleTimeoutMs: 50
+            - extendedWaitUntil:
+                visible: "attente.sans.texte"
+                timeout: 8000
+                optional: true
+            - takeScreenshot: y-4-touchee-2
+      - runFlow:
+          when:
+            visible: "Fraisier.musqué.*"
+          commands:
+            - tapOn:
+                text: "Fermer"
+            - extendedWaitUntil:
+                visible: "attente.sans.texte"
+                timeout: 3000
+                optional: true
+            - takeScreenshot: y-4-fermee
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
           timeout: 1000
           optional: true
       - takeScreenshot: y-5-reprise

@@ -1,0 +1,146 @@
+# 2.1.0 : « Une autre plante », puis une plante de la liste, sans rien taper (clavier fermé). Vrai diagnostic, compte de test, photo CC0.
+# Rien n'est publié ni gardé au carnet.
+appId: com.hortenia.app
+name: 60 Diagnostic, une autre plante sans taper
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    commands:
+      - tapOn:
+          text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: y-0-diagnostic
+- tapOn:
+    text: "(.*[,.] )?(Plante.malade|Diagnostiquer|Elle.est.malade|Malade)([,.] .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-0-malade
+- addMedia:
+    - media/feuille-pres-2.jpg
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-1-appareil
+- tapOn:
+    text: "Choisir.dans.la.galerie"
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: y-1-galerie
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Photo.prise.*"
+          index: 0
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "(Photo|Image),.*"
+          index: 0
+          optional: true
+- takeScreenshot: y-1-envoi
+- extendedWaitUntil:
+    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+    timeout: 90000
+- takeScreenshot: y-1-reponse
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: y-1-reponse-posee
+- tapOn:
+    text: "Une.autre.plante"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: y-4-recherche
+- tapOn:
+    text: "Framboisier"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: y-4-touchee
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- takeScreenshot: y-5-reprise
+- extendedWaitUntil:
+    visible: "Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+    timeout: 90000
+- takeScreenshot: y-5-resultat
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: y-5-resultat-pose
+- swipe:
+    start: "50%,70%"
+    end: "50%,25%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-5-bas-1
+- swipe:
+    start: "50%,70%"
+    end: "50%,25%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-5-bas-2
+- swipe:
+    start: "50%,70%"
+    end: "50%,25%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-5-bas-3
+- swipe:
+    start: "50%,70%"
+    end: "50%,25%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-5-bas-4
+- swipe:
+    start: "50%,70%"
+    end: "50%,25%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-5-bas-5
