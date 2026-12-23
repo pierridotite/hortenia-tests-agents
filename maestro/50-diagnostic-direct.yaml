@@ -105,7 +105,7 @@ name: 50 Diagnostic direct
       - assertVisible: ".*[Rr]églages.*"
       - takeScreenshot: r-3-reglages-galerie
       - tapOn:
-          text: ".*galerie.*"
+          text: "Choisir.dans.la.galerie"
       - waitForAnimationToEnd:
           timeout: 8000
       - takeScreenshot: r-4-galerie

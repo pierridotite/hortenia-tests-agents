@@ -42,7 +42,7 @@ name: 59 Diagnostic, appli des stores
     timeout: 2000
 - takeScreenshot: z-3-appareil
 - tapOn:
-    text: ".*galerie.*"
+    text: "Choisir.dans.la.galerie"
 - waitForAnimationToEnd:
     timeout: 8000
 - extendedWaitUntil:

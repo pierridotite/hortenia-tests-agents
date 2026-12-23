@@ -50,7 +50,7 @@ name: 56 Diagnostic, plante du jardin
     timeout: 2000
 - takeScreenshot: y-1-appareil
 - tapOn:
-    text: ".*galerie.*"
+    text: "Choisir.dans.la.galerie"
 - waitForAnimationToEnd:
     timeout: 8000
 - extendedWaitUntil:
@@ -157,7 +157,7 @@ name: 56 Diagnostic, plante du jardin
           timeout: 2000
       - takeScreenshot: y-4-appareil
       - tapOn:
-          text: ".*galerie.*"
+          text: "Choisir.dans.la.galerie"
       - waitForAnimationToEnd:
           timeout: 8000
       - extendedWaitUntil:

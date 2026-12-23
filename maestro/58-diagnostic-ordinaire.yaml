@@ -49,7 +49,7 @@ name: 58 Diagnostic ordinaire
     timeout: 2000
 - takeScreenshot: y-1-appareil
 - tapOn:
-    text: ".*galerie.*"
+    text: "Choisir.dans.la.galerie"
 - waitForAnimationToEnd:
     timeout: 8000
 - extendedWaitUntil:
