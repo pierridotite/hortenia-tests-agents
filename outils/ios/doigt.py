@@ -7,6 +7,7 @@ AXe sur le simulateur. Petit serveur local ; un parcours Maestro l'appelle par
   /dessin?forme=tour|petit|cinq|equerre|ouvert|court&nom=X   sur la photo « Photo de votre jardin… »
   /tirer?label=REGEX&i=0&dx=40&dy=-30&nom=X            un élément nommé, tiré de dx, dy points
   /poser?label=REGEX&nom=X                             touche un bouton, repère ce qui a changé sur le plan
+  /presser?label=REGEX&puis=REGEX&nom=X                touche un bouton, puis un autre aussitôt
   /glisser?dx=40&dy=30&nom=X                           tire ce que /poser a repéré
   /memes?a=X&b=Y                                       deux captures : part de pixels différents sur le plan
   /etat?nom=X                                          les textes de l'écran, écrits dans X.json
@@ -270,7 +271,29 @@ def etat(q):
     return {"textes": [n["label"] for n in l][:80]}
 
 
-ROUTES = {"/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
+def presser(q):
+    """Touche un bouton puis un autre aussitôt : un bandeau ne reste que six secondes."""
+    def toucher(motif):
+        fin = time.time() + 12
+        while True:
+            l = [n for n in noeuds() if re.search(motif, n["label"]) and n["l"] > 0]
+            if l:
+                break
+            if time.time() > fin:
+                raise RuntimeError(f"introuvable : {motif}")
+            time.sleep(0.1)
+        n = l[-1]
+        axe("tap", "-x", n["x"] + n["l"] / 2, "-y", n["y"] + n["h"] / 2)
+        return time.time()
+    t0 = toucher(q["label"])
+    if not q.get("puis"):
+        return {"touche": q["label"]}
+    t1 = toucher(q["puis"])
+    photo(q["nom"])
+    return {"apres": round(t1 - t0, 1)}
+
+
+ROUTES = {"/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
 
 
 class Doigt(BaseHTTPRequestHandler):

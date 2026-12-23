@@ -16,7 +16,10 @@ name: 42 Ne plus le proposer, en fond
 - waitForAnimationToEnd:
     timeout: 6000
 - evalScript: ${output.geste = 'Planter.l.ail,.*'}
-- runFlow: sous/refuser.yaml
+- runFlow:
+    file: sous/refuser.yaml
+    env:
+      PUIS: ""
 - pressKey: Home
 - waitForAnimationToEnd:
     timeout: 4000
@@ -31,7 +34,10 @@ name: 42 Ne plus le proposer, en fond
 - assertNotVisible: ${output.geste}
 # Attendre la fin du bandeau, fermer, rouvrir
 - evalScript: ${output.geste = 'Semer.le.cresson.*,.*'}
-- runFlow: sous/refuser.yaml
+- runFlow:
+    file: sous/refuser.yaml
+    env:
+      PUIS: ""
 - extendedWaitUntil:
     notVisible: "Annuler"
     timeout: 12000

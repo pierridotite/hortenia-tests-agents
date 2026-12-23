@@ -21,11 +21,10 @@ name: 41 Ne plus le proposer
 - takeScreenshot: e-1-planning
 - evalScript: ${output.geste = 'Planter.l.ail,.*'}
 # 1. Refuser, Annuler : le geste revient à sa place, et y reste après une relance
-- runFlow: sous/refuser.yaml
-- tapOn:
-    text: "Annuler"
-    waitToSettleTimeoutMs: 50
-    retryTapIfNoChange: false
+- runFlow:
+    file: sous/refuser.yaml
+    env:
+      PUIS: "Annuler"
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: e-2-annule
@@ -39,11 +38,10 @@ name: 41 Ne plus le proposer
       platform: Android
     commands:
       - setAirplaneMode: enabled
-      - runFlow: sous/refuser.yaml
-      - tapOn:
-          text: "Annuler"
-          waitToSettleTimeoutMs: 50
-          retryTapIfNoChange: false
+      - runFlow:
+          file: sous/refuser.yaml
+          env:
+            PUIS: "Annuler"
       - waitForAnimationToEnd:
           timeout: 8000
       - takeScreenshot: e-3-avion-annule
@@ -53,11 +51,10 @@ name: 41 Ne plus le proposer
       - takeScreenshot: e-3-reseau
       - assertVisible: ${output.geste}
 # 3. Refuser l'ail, cocher le cassissier pendant le bandeau
-- runFlow: sous/refuser.yaml
-- tapOn:
-    text: "Marquer.comme.fait.*[Cc]assissier.*"
-    waitToSettleTimeoutMs: 50
-    retryTapIfNoChange: false
+- runFlow:
+    file: sous/refuser.yaml
+    env:
+      PUIS: "Marquer.comme.fait.*[Cc]assissier.*"
 - takeScreenshot: e-4-autre-cochee
 - waitForAnimationToEnd:
     timeout: 9000
@@ -68,11 +65,10 @@ name: 41 Ne plus le proposer
 - assertNotVisible: ${output.geste}
 # 4. Refuser le cresson, quitter la page pendant le bandeau
 - evalScript: ${output.geste = 'Semer.le.cresson.*,.*'}
-- runFlow: sous/refuser.yaml
-- tapOn:
-    text: "Retour"
-    waitToSettleTimeoutMs: 50
-    retryTapIfNoChange: false
+- runFlow:
+    file: sous/refuser.yaml
+    env:
+      PUIS: "Retour"
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: e-5-quitte

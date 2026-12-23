@@ -35,6 +35,20 @@ name: 46 Petit widget
     timeout: 12000
     optional: true
 - takeScreenshot: w-2-jardin
+- tapOn:
+    text: "(.*[,.] )?(Fait|C.est.fait)([,.] .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: w-2-fait
+- tapOn:
+    text: "Fermer|Continuer|Super.*|Merci.*"
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- takeScreenshot: w-2-apres
 - pressKey: Home
 - waitForAnimationToEnd:
     timeout: 4000
@@ -54,11 +68,11 @@ name: 46 Petit widget
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: w-4-tremble
+# iOS 26 : « + » en haut à gauche, ou « Modifier » puis « Ajouter un widget »
 - tapOn:
-    text: "Modifier|Edit"
-    optional: true
+    point: "20%,4%"
 - waitForAnimationToEnd:
-    timeout: 3000
+    timeout: 5000
 - takeScreenshot: w-5-menu
 - tapOn:
     text: "Ajouter un widget|Ajouter widget|Add Widget|Ajouter des widgets"
