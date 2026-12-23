@@ -76,7 +76,7 @@ name: 57 Diagnostic, une autre plante
           optional: true
 - takeScreenshot: y-1-envoi
 - extendedWaitUntil:
-    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
     timeout: 90000
 - takeScreenshot: y-1-reponse
 - waitForAnimationToEnd:
@@ -96,6 +96,17 @@ name: 57 Diagnostic, une autre plante
           text: "Retour"
       - waitForAnimationToEnd:
           timeout: 5000
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+      - waitForAnimationToEnd:
+          timeout: 3000
       - takeScreenshot: y-2-quota-avant
       - addMedia:
           - media/feuille-pres-2.jpg
@@ -129,7 +140,7 @@ name: 57 Diagnostic, une autre plante
                 optional: true
       - takeScreenshot: y-3-envoi
       - extendedWaitUntil:
-          visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+          visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
           timeout: 90000
       - takeScreenshot: y-3-reponse
       - waitForAnimationToEnd:
@@ -158,7 +169,7 @@ name: 57 Diagnostic, une autre plante
           optional: true
       - takeScreenshot: y-5-reprise
       - extendedWaitUntil:
-          visible: "Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+          visible: "Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
           timeout: 90000
       - takeScreenshot: y-5-resultat
       - waitForAnimationToEnd:
@@ -198,6 +209,17 @@ name: 57 Diagnostic, une autre plante
           text: "Retour"
       - waitForAnimationToEnd:
           timeout: 5000
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+      - waitForAnimationToEnd:
+          timeout: 3000
       - takeScreenshot: y-6-quota-apres
 - runFlow:
     when:

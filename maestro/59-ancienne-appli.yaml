@@ -68,7 +68,7 @@ name: 59 Diagnostic, appli des stores
           optional: true
 - takeScreenshot: z-3-envoi
 - extendedWaitUntil:
-    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
     timeout: 90000
 - takeScreenshot: z-3-reponse
 - waitForAnimationToEnd:

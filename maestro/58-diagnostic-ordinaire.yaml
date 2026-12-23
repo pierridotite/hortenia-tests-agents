@@ -75,7 +75,7 @@ name: 58 Diagnostic ordinaire
           optional: true
 - takeScreenshot: y-1-envoi
 - extendedWaitUntil:
-    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
     timeout: 90000
 - takeScreenshot: y-1-reponse
 - waitForAnimationToEnd:
@@ -121,6 +121,17 @@ name: 58 Diagnostic ordinaire
     text: "Retour"
 - waitForAnimationToEnd:
     timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: y-2-quota-apres
 - addMedia:
     - media/tomate.jpg
@@ -154,7 +165,7 @@ name: 58 Diagnostic ordinaire
           optional: true
 - takeScreenshot: y-3-envoi
 - extendedWaitUntil:
-    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
     timeout: 90000
 - takeScreenshot: y-3-reponse
 - waitForAnimationToEnd:
@@ -200,4 +211,15 @@ name: 58 Diagnostic ordinaire
     text: "Retour"
 - waitForAnimationToEnd:
     timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: y-4-quota-apres

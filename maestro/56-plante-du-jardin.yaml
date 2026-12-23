@@ -76,7 +76,7 @@ name: 56 Diagnostic, plante du jardin
           optional: true
 - takeScreenshot: y-1-envoi
 - extendedWaitUntil:
-    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
     timeout: 90000
 - takeScreenshot: y-1-reponse
 - waitForAnimationToEnd:
@@ -98,7 +98,7 @@ name: 56 Diagnostic, plante du jardin
           optional: true
       - takeScreenshot: y-2-reprise
       - extendedWaitUntil:
-          visible: "Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+          visible: "Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
           timeout: 90000
       - takeScreenshot: y-2-resultat
       - waitForAnimationToEnd:
@@ -138,6 +138,17 @@ name: 56 Diagnostic, plante du jardin
           text: "Retour"
       - waitForAnimationToEnd:
           timeout: 5000
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+      - waitForAnimationToEnd:
+          timeout: 3000
       - takeScreenshot: y-3-quota-apres
       - addMedia:
           - media/feuille-pres-1.jpg
@@ -171,7 +182,7 @@ name: 56 Diagnostic, plante du jardin
                 optional: true
       - takeScreenshot: y-4-envoi
       - extendedWaitUntil:
-          visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+          visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
           timeout: 90000
       - takeScreenshot: y-4-reponse
       - waitForAnimationToEnd:
