@@ -49,7 +49,7 @@ name: 50 Fait sur un rappel, Android
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/pousser?nom=r-1&args=rappel_jour geste=un"
+      GESTE: "/pousser?nom=r-1&args=rappel_jour geste=un version=B"
 - runScript:
     file: js/doigt.js
     env:
@@ -84,7 +84,7 @@ name: 50 Fait sur un rappel, Android
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/pousser?nom=r-2&args=rappel_jour geste=un"
+      GESTE: "/pousser?nom=r-2&args=rappel_jour geste=un version=B"
 - runScript:
     file: js/doigt.js
     env:
@@ -121,7 +121,7 @@ name: 50 Fait sur un rappel, Android
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/pousser?nom=r-3&args=rappel_jour geste=un"
+      GESTE: "/pousser?nom=r-3&args=rappel_jour geste=un version=B"
 - runScript:
     file: js/doigt.js
     env:
@@ -154,7 +154,7 @@ name: 50 Fait sur un rappel, Android
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/pousser?nom=r-4&args=rappel_jour geste=un"
+      GESTE: "/pousser?nom=r-4&args=rappel_jour geste=un version=B"
 - waitForAnimationToEnd:
     timeout: 1000
 - runScript:

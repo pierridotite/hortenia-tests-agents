@@ -7,7 +7,7 @@ En plus : /dessin?…&pouce=oui (posé au bord avant le tour) ou &paume=oui (pos
 /pince?ecart=2&nom=X (deux doigts au milieu du plan), /ecrire?texte=X (clavier du téléphone).
 
 Les vraies notifications (serveur, Google, téléphone) : /autoriser (la permission, sans la
-fenêtre du système), /banc?args=imposer T10=B (outils/site_tests.py), /pousser?args=rappel_jour geste=un,
+fenêtre du système), /banc?args=imposer T10=B (outils/site_tests.py), /pousser?args=rappel_jour geste=un version=B,
 /volet?nom=X&attendre=90 (celle qui vient d'arriver : son titre, ses boutons, qui l'a posée),
 /tuer (l'appli fermée par le système, comme après une nuit), /ranger (le volet refermé)."""
 import json, os, re, struct, subprocess, sys, tempfile, time
