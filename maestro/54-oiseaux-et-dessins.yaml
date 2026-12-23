@@ -1,0 +1,262 @@
+# 2.1.0 (156) : les oiseaux et la bulle de Vera sur le Jardin, les dessins de la Météo et des notifications, « Prendre une
+# photo » du carnet et la photo du jardin par « … ». Rien n'est publié.
+appId: com.hortenia.app
+name: 54 Oiseaux et dessins
+---
+- addMedia:
+    - media/pousses.jpg
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: x-0-jardin
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-01
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-02
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-03
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-04
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-05
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-06
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-07
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-08
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-09
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-10
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-11
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-12
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-13
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-1-oiseaux-14
+- tapOn:
+    text: ".*(degrés|°).*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: x-2-meteo
+- swipe:
+    direction: UP
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: x-2-meteo-bas
+- tapOn:
+    text: "Retour|Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.Photo.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Prendre.une.photo)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- takeScreenshot: x-3-appareil
+- runFlow:
+    when:
+      visible: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    commands:
+      - tapOn:
+          text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: x-3-apres
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Options.du.jardin"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: x-4-menu
+- tapOn:
+    text: "Changer.la.photo.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: x-4-choix
+- tapOn:
+    text: "(.*[,.] )?(Choisir.une.photo|Depuis.la.galerie)([,.] .*)?"
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- takeScreenshot: x-4-galerie
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          point: "16%,38%"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          text: "(?i)(Ajouter|Terminé|OK|Add|Done)( \\(1\\))?"
+          optional: true
+- runFlow:
+    when:
+      platform: iOS
+      notVisible: "Options.du.jardin"
+    commands:
+      - tapOn:
+          text: "(Photo|Image),.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: n-2-ios-choisie
+      - runFlow:
+          when:
+            notVisible: "Ajouter.:.Photo.*|Options.du.jardin"
+          commands:
+            - tapOn:
+                point: "16%,45%"
+            - waitForAnimationToEnd:
+                timeout: 4000
+      - tapOn:
+          text: "(?i)(Ajouter|Terminé|Add|Done|Choisir)"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: "Options.du.jardin"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: x-4-photo-changee
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow: sous/reglages.yaml
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Rappels.et.notifications|Notifications)([,.] .*)?"
+    direction: DOWN
+    timeout: 20000
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(Rappels.et.notifications|Notifications)([,.] .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: x-5-notifications
