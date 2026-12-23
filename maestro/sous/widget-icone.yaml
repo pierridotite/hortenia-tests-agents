@@ -2,8 +2,9 @@
 # ses gestes refusés par le simulateur (outils/ios/doigt.py, route /widget). Il lit
 # encore l'écran : /ou dit où toucher. Un appui long de Maestro dure trois secondes et
 # iOS passe alors au rangement des icônes : une seconde sur place ouvre le menu. Un « swipe »
-# de Maestro n'accepte que des nombres écrits d'avance : la place où iOS 26 met l'appli sur
-# un iPhone du banc (83 %, 24 %) ; si /ou la voit ailleurs, le parcours s'arrête en le disant.
+# de Maestro n'accepte que des nombres écrits d'avance : la place où l'appli arrive sur un
+# iPhone du banc, sous iOS 26 (83 %, 24 %) et sous iOS 27 (16 %, 37 %) ; si /ou la voit
+# ailleurs, le parcours s'arrête en le disant.
 # TAILLE : le nom de la taille au menu de l'icône, en minuscules, « petite taille|small ».
 appId: com.hortenia.app
 name: Widget posé depuis l'icône
@@ -38,6 +39,29 @@ name: Widget posé depuis l'icône
             - swipe:
                 start: 83%, 24%
                 end: 83%, 24%
+                duration: 1000
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - takeScreenshot: widget-icone-menu
+            - runScript:
+                file: ../js/doigt.js
+                env:
+                  GESTE: "/ou?nom=widget-taille&label=${TAILLE}"
+                  EXIGE: "non"
+            - runFlow:
+                when:
+                  true: ${output.doigt.ok}
+                commands:
+                  - tapOn:
+                      point: ${output.doigt.point}
+                  - evalScript: ${output.widgetPose = true}
+      - runFlow:
+          when:
+            true: ${!output.widgetPose && output.doigt.ok && Math.abs(output.doigt.cent[0] - 16) < 5 && Math.abs(output.doigt.cent[1] - 37) < 3}
+          commands:
+            - swipe:
+                start: 16%, 37%
+                end: 16%, 37%
                 duration: 1000
             - waitForAnimationToEnd:
                 timeout: 3000
