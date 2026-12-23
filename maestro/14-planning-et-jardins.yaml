@@ -27,8 +27,9 @@ name: 14 Planning et jardins
     timeout: 5000
 - takeScreenshot: p-8-second
 - tapOn: ".*[Bb]alcon.*"
+# Sans plante, le balcon n'offre plus « Partager mon jardin » (voulu depuis le 157)
 - extendedWaitUntil:
-    visible: "Partager.mon.jardin"
+    visible: "Mon.jardin(,.*)?"
     timeout: 8000
 - waitForAnimationToEnd:
     timeout: 2000

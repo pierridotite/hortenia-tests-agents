@@ -1,0 +1,238 @@
+# 2.1.0 (158) : l'épingle se soulève pendant que la photo glisse ; vingt-six plantes sans rien de changé (limite éteinte) ;
+# le plan, un bac, l'aperçu en 3D en hiver. Rien n'est acheté ni publié.
+appId: com.hortenia.app
+name: 65 Épingle, hiver et vingt plantes
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Je débute)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Jardin, potager|Balcon)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(.*[,.] )?(Jardin, potager)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 1000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Où.est.votre.jardin.\\?)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+- inputText: "Draveil"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Essonne, France)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "(.*[,.] )?(Essonne, France)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Votre.jardin.est.ici.\\?)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: h-1-epingle
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tirer?label=^Votre.jardin.est.ici&milieu=oui&dx=90&dy=70&nom=h-2-tire"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: h-3-posee
+- tapOn:
+    text: "S.approcher"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tirer?label=^Votre.jardin.est.ici&milieu=oui&dx=-80&dy=60&nom=h-4-tire-pres"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: h-5-posee-pres
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ajouter.une.plante"
+- extendedWaitUntil:
+    visible: "Rechercher.*|.*basilic….*"
+    timeout: 15000
+- tapOn:
+    text: "Rechercher.*|.*basilic….*"
+- inputText: "tomates, courgettes, carottes, basilic, laitue, radis, poireaux, betteraves, haricots verts, petits pois, aubergines, poivrons, concombres, melons, fraisiers, framboisiers, pommier, poirier, cerisier, prunier, lavande, romarin, thym"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: h-6-liste
+- hideKeyboard:
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: h-6-sans-clavier
+- tapOn:
+    text: "Ajouter.*\\d+.*plantes?.*"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: h-7-ajoutees
+- assertNotVisible: ".*[Vv]ingt.plantes.*|.*20.plantes.suivies.*|.*[Ee]n.attente.*"
+- tapOn:
+    text: "Plus.tard|Pas.encore.*|Terminé|Continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: h-8-carnet
+- swipe:
+    start: "50%,70%"
+    end: "50%,25%"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: h-8-carnet-bas
+- assertNotVisible: ".*[Ee]n.attente.*|.*Avec.Plus.*"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: h-9-jardin
+- tapOn:
+    text: "(.*[,.] )?(Planning)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: h-9-planning
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    file: sous/plan-mesures.yaml
+    env:
+      LARG: "10"
+      LONG: "8"
+- takeScreenshot: h-10-plan
+- tapOn:
+    text: "Organiser( mon jardin)?"
+- extendedWaitUntil:
+    visible: "Garder.ce.rangement.*"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-10-organise
+- tapOn:
+    text: "Annuler"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.Pommier.*"
+    repeat: 1
+    delay: 90
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Bacs.*|Contenants.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Ajouter.:.(Planche|Bac|Carré).*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-11-pose
+- tapOn:
+    text: "(.*[,.] )?(3D)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: h-12-3d
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: h-13-jardin

@@ -166,6 +166,9 @@ def tirer(q):
     n = trouver(q["label"], int(q.get("i", 0)))
     brut(q["nom"])
     x, y = n["x"] + n["l"] / 2, n["y"] + n["h"] / 2
+    if q.get("milieu") == "oui":  # la carte n'a pas de nom : on part du milieu de l'écran
+        e = noeuds()[0]
+        x, y = e["x"] + e["l"] / 2, e["y"] + e["h"] / 2
     if y < 60 or x < 0:
         raise RuntimeError(f"cadre hors de l'écran : {n}")
     dx, dy = float(q["dx"]), float(q["dy"])
