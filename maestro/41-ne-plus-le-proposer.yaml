@@ -38,11 +38,19 @@ name: 41 Ne plus le proposer
     direction: DOWN
     timeout: 10000
 - takeScreenshot: e-2-fiche-bas
-- tapOn: ".*Ne.plus.le.proposer.*"
-- waitForAnimationToEnd:
-    timeout: 1500
+- tapOn:
+    text: ".*Ne.plus.le.proposer.*"
+    waitToSettleTimeoutMs: 50
+    retryTapIfNoChange: false
+# « Annuler » reste six secondes : toucher sans attendre que la page se calme
+- extendedWaitUntil:
+    visible: "Annuler"
+    timeout: 5000
+- tapOn:
+    text: "Annuler"
+    waitToSettleTimeoutMs: 50
+    retryTapIfNoChange: false
 - takeScreenshot: e-3-ecarte
-- tapOn: "Annuler"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: e-4-annule
