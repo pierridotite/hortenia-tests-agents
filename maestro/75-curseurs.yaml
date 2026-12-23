@@ -1,0 +1,247 @@
+# 2.1.0 (159) : les petits jeux à curseur joués du doigt (pot, eau, trou du nichoir, profondeur) ; « Les semis à l'abri » fermé.
+appId: com.hortenia.app
+name: 75 Curseurs des cours
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- openLink: com.hortenia.app://cours/rempoter
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-commencer"
+    commands:
+      - tapOn:
+          id: "lecteur-commencer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- repeat:
+    times: 7
+    while:
+      visible:
+        id: "lecteur-suivant"
+    commands:
+      - tapOn:
+          id: "lecteur-suivant"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- takeScreenshot: g-1-pot-avant
+- swipe:
+    from:
+      id: "lecteur-regler"
+    direction: RIGHT
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-1-pot-glisse
+- tapOn:
+    id: "lecteur-verifier"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-1-pot-verifie
+- tapOn:
+    id: "lecteur-continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-1-pot-suite
+- openLink: com.hortenia.app://cours/premiere_annee
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-commencer"
+    commands:
+      - tapOn:
+          id: "lecteur-commencer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- repeat:
+    times: 7
+    while:
+      visible:
+        id: "lecteur-suivant"
+    commands:
+      - tapOn:
+          id: "lecteur-suivant"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- takeScreenshot: g-2-eau-avant
+- swipe:
+    from:
+      id: "lecteur-regler"
+    direction: LEFT
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-2-eau-glisse
+- tapOn:
+    id: "lecteur-verifier"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-2-eau-verifie
+- tapOn:
+    id: "lecteur-continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-2-eau-suite
+- openLink: com.hortenia.app://cours/nichoir_mesanges
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-commencer"
+    commands:
+      - tapOn:
+          id: "lecteur-commencer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- repeat:
+    times: 7
+    while:
+      visible:
+        id: "lecteur-suivant"
+    commands:
+      - tapOn:
+          id: "lecteur-suivant"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- takeScreenshot: g-3-trou-avant
+- swipe:
+    from:
+      id: "lecteur-regler"
+    direction: LEFT
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-3-trou-glisse
+- tapOn:
+    id: "lecteur-verifier"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-3-trou-verifie
+- tapOn:
+    id: "lecteur-continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-3-trou-suite
+- openLink: com.hortenia.app://cours/semer_moment
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-commencer"
+    commands:
+      - tapOn:
+          id: "lecteur-commencer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- repeat:
+    times: 7
+    while:
+      visible:
+        id: "lecteur-suivant"
+    commands:
+      - tapOn:
+          id: "lecteur-suivant"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- tapOn:
+    id: "lecteur-option-1"
+- tapOn:
+    id: "lecteur-verifier"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "lecteur-continuer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-4-graine-avant
+- swipe:
+    from:
+      id: "lecteur-regler"
+    direction: LEFT
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-4-graine-glisse
+- tapOn:
+    id: "lecteur-verifier"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-4-graine-verifie
+- tapOn:
+    id: "lecteur-continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-4-graine-suite
+- tapOn:
+    text: "Fermer.*|Quitter.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: g-5-apprendre
+- scrollUntilVisible:
+    element:
+      text: "[\\s\\S]*semis.à.l.abri[\\s\\S]*"
+    direction: DOWN
+    timeout: 40000
+    centerElement: true
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-5-abri
+- tapOn:
+    text: "[\\s\\S]*semis.à.l.abri[\\s\\S]*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-5-abri-touche

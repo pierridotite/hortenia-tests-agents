@@ -1,0 +1,284 @@
+# 2.1.0 (159) : les six écrans des cours qui se jouent du doigt, dessins refaits (soleil, terre, paillis, levée, eau, loupe).
+appId: com.hortenia.app
+name: 76 Scènes au doigt
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- openLink: com.hortenia.app://cours/soleil_coin
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-commencer"
+    commands:
+      - tapOn:
+          id: "lecteur-commencer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-1-soleil
+- swipe:
+    start: "17%,29%"
+    end: "62%,29%"
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: h-1-soleil-glisse
+- openLink: com.hortenia.app://cours/lire_terre
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-commencer"
+    commands:
+      - tapOn:
+          id: "lecteur-commencer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: h-2-boudin
+- swipe:
+    start: "22%,36%"
+    end: "80%,36%"
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: h-2-boudin-roule
+- tapOn:
+    id: "scene-boudin-argile"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- swipe:
+    start: "18%,36%"
+    end: "88%,36%"
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 1000
+- swipe:
+    start: "18%,36%"
+    end: "88%,36%"
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 1000
+- swipe:
+    start: "18%,36%"
+    end: "88%,36%"
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: h-2-argile
+- openLink: com.hortenia.app://cours/couvrir_sol
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-commencer"
+    commands:
+      - tapOn:
+          id: "lecteur-commencer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: h-3-couvrir
+- swipe:
+    from:
+      id: "scene-couvrir-herbes-0"
+    direction: UP
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "scene-couvrir-herbes-1"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "scene-couvrir-herbes-2"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: h-3-tas
+- swipe:
+    start: "18%,40%"
+    end: "55%,40%"
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 1000
+- swipe:
+    start: "40%,40%"
+    end: "92%,40%"
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: h-3-couvert
+- tapOn:
+    id: "scene-couvrir-pieds-0"
+    optional: true
+- tapOn:
+    id: "scene-couvrir-pieds-1"
+    optional: true
+- tapOn:
+    id: "scene-couvrir-pieds-2"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-3-pieds
+- tapOn:
+    id: "scene-couvrir-mars"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: h-3-mars
+- openLink: com.hortenia.app://cours/semer_moment
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-commencer"
+    commands:
+      - tapOn:
+          id: "lecteur-commencer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: h-4-levee
+- swipe:
+    start: "11%,46%"
+    end: "11%,39%"
+    duration: 1200
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-4-monte
+- tapOn:
+    id: "scene-levee"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-4-touche
+- openLink: com.hortenia.app://cours/arroser_pied
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-commencer"
+    commands:
+      - tapOn:
+          id: "lecteur-commencer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-5-verser
+- tapOn:
+    id: "scene-verser-vue"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: h-5-peu
+- longPressOn:
+    id: "scene-verser-vue"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: h-5-beaucoup
+- openLink: com.hortenia.app://cours/feuille_tachee
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-commencer"
+    commands:
+      - tapOn:
+          id: "lecteur-commencer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: h-6-loupe
+- swipe:
+    start: "82%,46%"
+    end: "54%,50%"
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-6-tache
+- tapOn:
+    id: "scene-loupe-retourner"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-6-dessous

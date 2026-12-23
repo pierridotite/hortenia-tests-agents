@@ -1,0 +1,156 @@
+# 2.1.0 (159), clavier ouvert : un seul toucher suffit pour la plante cherchée du carnet, la plante à ajouter et l'invitation
+# (adresse du simulateur d'Amazon, sans compte : la fenêtre propose le lien, on annule).
+appId: com.hortenia.app
+name: 72 Premier toucher
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: t-1-carnet
+- tapOn:
+    text: "Rechercher.une.plante.*"
+- inputText: "ail"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t-1-tape
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: t-1-touchee
+- tapOn:
+    text: "Retour|Fermer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t-2-avant
+- runFlow:
+    when:
+      notVisible: "Ajouter.une.plante"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Jardin)([,.] .*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - scrollUntilVisible:
+          element:
+            text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+          direction: DOWN
+          timeout: 60000
+      - tapOn:
+          text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 6000
+- tapOn:
+    text: "Ajouter.une.plante"
+- extendedWaitUntil:
+    visible: "Rechercher.*|.*basilic….*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Rechercher.*|.*basilic….*"
+- inputText: "tomate"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t-2-tape
+- tapOn:
+    text: "Tomate.cerise.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- takeScreenshot: t-2-touchee
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: t-2-touchee-2
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Inviter.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "E-mail.de.la.personne"
+- inputText: "personne-hortenia-essai@simulator.amazonses.com"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-3-rempli
+- tapOn:
+    text: "Inviter|Envoyer.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: t-3-touche
+- extendedWaitUntil:
+    visible: "Pas.encore.de.compte.*"
+    timeout: 12000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-3-reponse
+- tapOn:
+    text: "Annuler"
+    optional: true

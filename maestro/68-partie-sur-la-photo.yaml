@@ -1,0 +1,238 @@
+# 2.1.0 (159) : « Ajouter une partie » sur la page « Contour » du plan. Nommer, toucher l'autre partie, une troisième puis la
+# flèche, « Annuler », garder, relancer, retirer, relancer.
+appId: com.hortenia.app
+name: 68 Partie sur la photo
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: sous/plan-mesures.yaml
+    env:
+      LARG: "10"
+      LONG: "8"
+- tapOn:
+    text: ".*Contour"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-1-contour
+- extendedWaitUntil:
+    visible: "Ajouter.une.partie"
+    timeout: 10000
+- tapOn:
+    text: "Ajouter.une.partie"
+- extendedWaitUntil:
+    visible: "Dessinez.cette.partie"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-2-invite
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/dessin?forme=petit&nom=p-2-tour"
+- extendedWaitUntil:
+    visible: "(Cette.partie.fait|.+.:.[0-9]).*m²"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-2-dessinee
+- tapOn:
+    text: "Renommer"
+- extendedWaitUntil:
+    visible: "Nom.de.cette.partie"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: p-3-noms
+- tapOn:
+    text: "Verger"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-3-verger
+- assertVisible: "Verger.:.*m²"
+- tapOn:
+    text: "Partie.1.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-4-premiere
+- tapOn:
+    text: "Verger"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-4-verger-encore
+- extendedWaitUntil:
+    visible: "Ajouter.une.partie"
+    timeout: 10000
+- tapOn:
+    text: "Ajouter.une.partie"
+- extendedWaitUntil:
+    visible: "Dessinez.cette.partie"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-5-invite
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/dessin?forme=petit2&nom=p-5-tour"
+- extendedWaitUntil:
+    visible: "(Cette.partie.fait|.+.:.[0-9]).*m²"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-5-dessinee
+- tapOn:
+    text: "Retour"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-6-fleche-1
+- assertVisible: "Dessinez.cette.partie"
+- tapOn:
+    text: "Retour"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-6-fleche-2
+- assertNotVisible: "Dessinez.cette.partie"
+- extendedWaitUntil:
+    visible: "Ajouter.une.partie"
+    timeout: 10000
+- tapOn:
+    text: "Ajouter.une.partie"
+- extendedWaitUntil:
+    visible: "Dessinez.cette.partie"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-7-invite
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/dessin?forme=petit2&nom=p-7-tour"
+- extendedWaitUntil:
+    visible: "(Cette.partie.fait|.+.:.[0-9]).*m²"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-7-dessinee
+- tapOn:
+    text: "Annuler"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-8-annuler
+- tapOn:
+    text: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-9-plan
+- assertVisible: ".*2.parties.*"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-10-jardin
+- tapOn:
+    text: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-10-relance
+- assertVisible: ".*2.parties.*"
+- tapOn:
+    text: ".*Contour"
+- extendedWaitUntil:
+    visible: "Redessiner"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-11-contour
+- runFlow:
+    when:
+      visible: "Verger"
+    commands:
+      - tapOn:
+          text: "Verger"
+      - waitForAnimationToEnd:
+          timeout: 3000
+- takeScreenshot: p-11-verger
+- tapOn:
+    text: "Retirer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-12-retiree
+- tapOn:
+    text: "Annuler"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-12-rendue
+- tapOn:
+    text: "Retirer"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-13-plan
+- assertNotVisible: ".*2.parties.*"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-14-relance
+- assertNotVisible: ".*2.parties.*"

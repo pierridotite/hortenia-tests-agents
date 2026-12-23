@@ -10,6 +10,7 @@ AXe sur le simulateur. Petit serveur local ; un parcours Maestro l'appelle par
   /presser?label=REGEX&puis=REGEX&nom=X                touche un bouton, puis un autre aussitôt
   /glisser?dx=40&dy=30&nom=X                           tire ce que /poser a repéré
   /memes?a=X&b=Y                                       deux captures : part de pixels différents sur le plan
+  /couper                                              le serveur de l'appli injoignable jusqu'à la fin
   /etat?nom=X                                          les textes de l'écran, écrits dans X.json
 
 Captures : resultats/doigt/X-*.png. Réponse JSON, « ok » vrai ou faux."""
@@ -90,6 +91,7 @@ def segments(coins, par_cote=9, tremble=0.006):  # en part de la photo
 
 FORMES = {
     "petit": [(.68, .76), (.92, .76), (.92, .92), (.68, .92), (.68, .775)],
+    "petit2": [(.07, .08), (.29, .08), (.29, .24), (.07, .24), (.07, .095)],
     "tour": [(.24, .28), (.76, .25), (.78, .70), (.25, .72), (.245, .30)],
     "cinq": [(.22, .40), (.50, .20), (.80, .38), (.72, .75), (.28, .74), (.225, .42)],
     "equerre": [(.22, .24), (.78, .24), (.78, .48), (.52, .48), (.52, .76), (.22, .76), (.22, .26)],
@@ -139,6 +141,10 @@ def pendant(pts, duree, nom, vues=2):
     return moyen[0]
 
 
+# « Votre jardin fait 44 m² », et pour un morceau « Cette partie fait… », « Partie 2 : 44 m² », « Verger : 44 m² » (159)
+DESSINE = re.compile(r"^(Votre.(jardin|serre).fait|Cette.partie.fait|\S.*\s:\s\d.*m²$)")
+
+
 def dessin(q):
     trouver("^Photo de votre jardin", attendre=20)
     time.sleep(1.5)
@@ -156,7 +162,7 @@ def dessin(q):
             m = pendant(pts, 1 if q["forme"] == "court" else 3, q["nom"], vues=1 if essai < 2 else 0)
         except RuntimeError as e:  # coupé en route : l'appli refuse un bout de trait, on refait
             m = str(e)[:120]
-        if any(re.match("Votre.jardin.fait", n["label"]) for n in noeuds()) or (refuse and m == "draw"):
+        if any(DESSINE.search(n["label"]) for n in noeuds()) or (refuse and m == "draw"):
             return {"moyen": m, "points": len(pts), "essais": essai + 1, "zone": z}
         time.sleep(3)
     raise RuntimeError(f"tour raté cinq fois : {m}")
@@ -335,7 +341,29 @@ def suite(q):
     return {"suite": dit}
 
 
-ROUTES = {"/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
+def couper(q):
+    """Le serveur de l'appli injoignable jusqu'à la fin du passage, jamais rétabli : un toucher sur le cœur de la
+    Communauté ne part pas (aucun « J'aime » des tests). « ok » seulement si le serveur ne répond vraiment plus."""
+    import socket
+    h = "admin.hortenia.com"
+    ips = sorted({a[4][0] for a in socket.getaddrinfo(h, 443)})
+    joint = lambda: subprocess.run(["curl", "-s", "-o", "/dev/null", "--connect-timeout", "5", "-m", "8", "-w", "%{http_code}", f"https://{h}/"],
+                                   capture_output=True, text=True).stdout
+    avant = joint()
+    if sys.platform == "darwin":
+        r = f"block drop out quick proto {{ tcp udp }} to {{ {', '.join(ips)} }}\n"
+        subprocess.run(["sudo", "pfctl", "-a", "com.apple/coupure", "-f", "-"], input=r, text=True, capture_output=True)
+        subprocess.run(["sudo", "pfctl", "-E"], capture_output=True)
+        for ip in ips:
+            subprocess.run(["sudo", "pfctl", "-k", "0.0.0.0/0", "-k", ip], capture_output=True)
+    else:
+        for ip in ips:
+            subprocess.run(["sudo", "ip6tables" if ":" in ip else "iptables", "-I", "OUTPUT", "1", "-d", ip, "-j", "DROP"], capture_output=True)
+    apres = [joint(), joint()]
+    return {"ips": len(ips), "avant": avant, "apres": apres, "ok": avant != "000" and apres == ["000", "000"]}
+
+
+ROUTES = {"/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
 
 
 class Doigt(BaseHTTPRequestHandler):

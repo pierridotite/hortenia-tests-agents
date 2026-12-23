@@ -3,6 +3,7 @@
 # saison, « Votre jardin est prêt », paywall fermé sans rien acheter.
 # Accueil de la 2.0.0 (Vernelia) depuis le 13/12 ; contour à coins glissés depuis la 2.1.0 (22/12).
 # CONTOUR : doigt (tour dessiné au doigt, 2.1.0 build 146, iPhone seulement).
+# CONTOUR : parties (deux parties dessinées au doigt, build 159).
 # L'appelant donne CONTOUR : oui (contour réglé par ses mesures) ou non (« Plus tard »), et
 # LIEU : oui (ville cherchée) ou non (« Je le ferai plus tard »), et
 # RECHERCHE : oui (« tomate » tapée au clavier) ou non (plantes de saison proposées).
@@ -119,13 +120,17 @@ env:
             - takeScreenshot: jardin-1-viser
             - runFlow:
                 when:
-                  true: ${CONTOUR != 'doigt'}
+                  true: ${CONTOUR != 'doigt' && CONTOUR != 'parties'}
                 commands:
                   - tapOn: "Plus.tard"
             - runFlow:
                 when:
                   true: ${CONTOUR == 'doigt'}
                 file: trace.yaml
+            - runFlow:
+                when:
+                  true: ${CONTOUR == 'parties'}
+                file: trace-parties.yaml
       # 2.1.0 : « Oui, il est ici » pose un contour, réglé par ses mesures ou laissé pour plus tard
       - takeScreenshot: jardin-1-lieu
       - runFlow:
