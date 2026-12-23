@@ -30,6 +30,7 @@ if [ "$PLATEFORME" = android ]; then
     fi
   fi
   # Téléphone étroit (360 points), clavier du téléphone à l'écran, pas de fenêtre du système
+  [ "${BOUTONS:-}" = oui ] && adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton && sleep 5
   [ -n "${DENSITE:-}" ] && adb shell wm density "$DENSITE"
   [ -n "${TEXTE:-}" ] && adb shell settings put system font_scale "$TEXTE"
   adb shell "settings put secure show_ime_with_hard_keyboard 1; settings put secure stylus_handwriting_enabled 0; settings put global hide_error_dialogs 1; settings put system screen_off_timeout 1800000; settings put global heads_up_notifications_enabled 0"

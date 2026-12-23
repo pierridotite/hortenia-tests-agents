@@ -55,6 +55,10 @@ on:
         description: "Android : densité de l'écran de 1080 de large (480 = 360 points, 420 = 411)"
         required: false
         default: "480"
+      boutons:
+        description: "Android, oui : les trois boutons en bas à la place des gestes"
+        required: false
+        default: ""
       api:
         description: "Android : version du système (33 à 36)"
         required: false
@@ -132,6 +136,7 @@ jobs:
           MAESTRO_FLOWS: ${{ inputs.parcours }}
           LIEU_CHOISI: ${{ inputs.lieu }}
           DENSITE: ${{ inputs.densite }}
+          BOUTONS: ${{ inputs.boutons }}
           TEXTE: ${{ inputs.texte }}
           RENDU: ${{ inputs.rendu }}
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
