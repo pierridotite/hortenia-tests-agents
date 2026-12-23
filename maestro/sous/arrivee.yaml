@@ -315,6 +315,14 @@ env:
     commands:
       # Version B de T1 : demande de notifications ; version B de T4 : « Essayez tout de suite »
       - runFlow: fenetres.yaml
+      # Le téléphone simulé perd parfois la fin d'un toucher : une seconde fois, une seule
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Découvrir.mon.jardin.*)([,.] .*)?"
+          commands:
+            - takeScreenshot: jardin-4-toucher-perdu
+            - tapOn: "(.*[,.] )?(Découvrir.mon.jardin.*)([,.] .*)?"
+            - runFlow: fenetres.yaml
       - runFlow:
           when:
             visible: "(.*[,.] )?(Essayez tout de suite)([,.] .*)?"

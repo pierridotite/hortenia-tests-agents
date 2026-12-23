@@ -77,10 +77,28 @@ name: 77 Mise à jour depuis la 2.0.1
 - inputText: "Note en ligne"
 - waitForAnimationToEnd:
     timeout: 2000
-- tapOn:
-    point: "92%,7%"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          point: "92%,7%"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "90%,9.8%"
 - waitForAnimationToEnd:
     timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouvelle.note"
+    commands:
+      - tapOn:
+          point: "90%,9.8%"
+      - waitForAnimationToEnd:
+          timeout: 6000
 - runFlow:
     when:
       visible: "Nouveau.badge.*"
@@ -218,13 +236,21 @@ name: 77 Mise à jour depuis la 2.0.1
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: m-a4-reglages
+- scrollUntilVisible:
+    element:
+      text: "Vibrations"
+    direction: DOWN
+    timeout: 8000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
-    text: "Météo"
+    text: "Vibrations"
     index: 1
     optional: true
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: m-a4-meteo-coupee
+- takeScreenshot: m-a4-vibrations-coupees
 - runScript:
     file: js/doigt.js
     env:
@@ -538,10 +564,28 @@ name: 77 Mise à jour depuis la 2.0.1
 - inputText: "Note sans reseau"
 - waitForAnimationToEnd:
     timeout: 2000
-- tapOn:
-    point: "92%,7%"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          point: "92%,7%"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "90%,9.8%"
 - waitForAnimationToEnd:
     timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouvelle.note"
+    commands:
+      - tapOn:
+          point: "90%,9.8%"
+      - waitForAnimationToEnd:
+          timeout: 6000
 - runFlow:
     when:
       visible: "Nouveau.badge.*"
