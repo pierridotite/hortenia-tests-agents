@@ -1,0 +1,23 @@
+# Ouvre la fiche du geste ${output.geste} et touche « Ne plus le proposer », sans attendre que la page se calme
+appId: com.hortenia.app
+---
+- tapOn:
+    text: ${output.geste}
+    index: 0
+- extendedWaitUntil:
+    visible: "Modifier"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element:
+      text: ".*Ne.plus.le.proposer.*"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    text: ".*Ne.plus.le.proposer.*"
+    waitToSettleTimeoutMs: 50
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Annuler"
+    timeout: 5000

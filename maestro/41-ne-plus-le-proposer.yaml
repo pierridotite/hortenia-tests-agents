@@ -1,5 +1,6 @@
-# 2.1.0 (153) : Planning, un geste proposé écarté par « Pas pour vous ? Ne plus le proposer », rendu par « Annuler »,
-# écarté de nouveau ; il ne revient pas après relance.
+# 2.1.0 (154) : « Pas pour vous ? Ne plus le proposer ». Le refus attend six secondes sur le téléphone, puis part.
+# Annuler ; Annuler en mode avion (Android) ; cocher une autre tâche pendant le bandeau ; quitter la page pendant le
+# bandeau ; appli en fond pendant le bandeau ; attendre 7 s et relancer. Trois gestes sont écartés l'un après l'autre.
 appId: com.hortenia.app
 name: 41 Ne plus le proposer
 ---
@@ -18,88 +19,68 @@ name: 41 Ne plus le proposer
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: e-1-planning
-- copyTextFrom:
-    text: "(Planter|Semer|Pailler|Protéger|Diviser|Récolter) .*, .*"
-    index: 0
-- evalScript: ${output.geste = maestro.copiedText.split(',')[0].replace(/[^A-Za-z0-9]/g, '.') + ',.*'}
-- evalScript: ${console.log('geste ' + output.geste)}
-- tapOn:
-    text: ${output.geste}
-    index: 0
-- extendedWaitUntil:
-    visible: "Modifier"
-    timeout: 10000
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: e-2-fiche
-- scrollUntilVisible:
-    element:
-      text: ".*Ne.plus.le.proposer.*"
-    direction: DOWN
-    timeout: 10000
-- takeScreenshot: e-2-fiche-bas
-- tapOn:
-    text: ".*Ne.plus.le.proposer.*"
-    waitToSettleTimeoutMs: 50
-    retryTapIfNoChange: false
-# « Annuler » reste six secondes : toucher sans attendre que la page se calme
-- extendedWaitUntil:
-    visible: "Annuler"
-    timeout: 5000
+- evalScript: ${output.geste = 'Planter.l.ail,.*'}
+# 1. Refuser, Annuler : le geste revient à sa place, et y reste après une relance
+- runFlow: sous/refuser.yaml
 - tapOn:
     text: "Annuler"
     waitToSettleTimeoutMs: 50
     retryTapIfNoChange: false
-- takeScreenshot: e-3-ecarte
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: e-4-annule
-- assertVisible: ${output.geste}
-- tapOn:
-    text: ${output.geste}
-    index: 0
-- extendedWaitUntil:
-    visible: "Modifier"
-    timeout: 10000
-- waitForAnimationToEnd:
-    timeout: 3000
-- scrollUntilVisible:
-    element:
-      text: ".*Ne.plus.le.proposer.*"
-    direction: DOWN
-    timeout: 10000
-- tapOn: ".*Ne.plus.le.proposer.*"
-- waitForAnimationToEnd:
-    timeout: 9000
-- takeScreenshot: e-5-ecarte-encore
-- assertNotVisible: ${output.geste}
-- launchApp:
-    stopApp: true
-- extendedWaitUntil:
-    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
-    timeout: 90000
-- runFlow: sous/fenetres.yaml
-- runFlow:
-    when:
-      visible: "Nouveau.badge.*"
-    commands:
-      - tapOn:
-          text: "Fermer|Continuer|Super.*|Merci.*"
-          optional: true
-- extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: e-6-jardin
-- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 8000
-- takeScreenshot: e-6-planning
-- assertNotVisible: ${output.geste}
-- swipe:
-    direction: UP
+- takeScreenshot: e-2-annule
+- assertVisible: ${output.geste}
+- runFlow: sous/planning.yaml
+- takeScreenshot: e-2-relance
+- assertVisible: ${output.geste}
+# 2. La même chose sans réseau
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: enabled
+      - runFlow: sous/refuser.yaml
+      - tapOn:
+          text: "Annuler"
+          waitToSettleTimeoutMs: 50
+          retryTapIfNoChange: false
+      - waitForAnimationToEnd:
+          timeout: 8000
+      - takeScreenshot: e-3-avion-annule
+      - assertVisible: ${output.geste}
+      - setAirplaneMode: disabled
+      - runFlow: sous/planning.yaml
+      - takeScreenshot: e-3-reseau
+      - assertVisible: ${output.geste}
+# 3. Refuser l'ail, cocher le cassissier pendant le bandeau
+- runFlow: sous/refuser.yaml
+- tapOn:
+    text: "Marquer.comme.fait,.*[Cc]assissier.*"
+    waitToSettleTimeoutMs: 50
+    retryTapIfNoChange: false
+- takeScreenshot: e-4-autre-cochee
 - waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: e-6-planning-bas
+    timeout: 9000
+- takeScreenshot: e-4-apres
+- assertNotVisible: ${output.geste}
+- runFlow: sous/planning.yaml
+- takeScreenshot: e-4-relance
+- assertNotVisible: ${output.geste}
+# 4. Refuser le cresson, quitter la page pendant le bandeau
+- evalScript: ${output.geste = 'Semer.le.cresson.*,.*'}
+- runFlow: sous/refuser.yaml
+- tapOn:
+    text: "Retour"
+    waitToSettleTimeoutMs: 50
+    retryTapIfNoChange: false
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: e-5-quitte
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: e-5-revenu
+- assertNotVisible: ${output.geste}
+- runFlow: sous/planning.yaml
+- takeScreenshot: e-5-relance
 - assertNotVisible: ${output.geste}
