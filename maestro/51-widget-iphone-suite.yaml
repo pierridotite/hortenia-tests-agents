@@ -212,13 +212,13 @@ name: 51 Widget iPhone, la suite
 - tapOn:
     point: ${output.titre}
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    visible: "(.*[,.] )?(Profil|Continuer)([,.] .*)?"
     timeout: 25000
     optional: true
 - takeScreenshot: p-8-ouvert
 - runFlow:
     when:
-      visible: "(.*[,.] )?(Profil)([,.] .*)?"
+      visible: "(.*[,.] )?(Profil|Continuer)([,.] .*)?"
     commands:
       - evalScript: ${output.ouvert = true}
 - runFlow:
@@ -238,14 +238,30 @@ name: 51 Widget iPhone, la suite
       - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
       - waitForAnimationToEnd:
           timeout: 4000
-# Faits dans le Planning aussi
+# Faits dans le Planning aussi, à leur jour (la fin de l'identifiant du geste)
+- runScript:
+    file: js/jours.js
+    env:
+      GESTE: ${output.faits[0].tacheId}
 - tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Marquer.comme.*fait.*"
+    timeout: 25000
+- takeScreenshot: p-9-planning
+- tapOn:
+    text: ${output.jourFait}
+    index: 0
 - extendedWaitUntil:
     visible: "Marquer.comme.non.fait.*"
     timeout: 25000
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: p-9-planning
+- takeScreenshot: p-9-planning-fait
+- tapOn:
+    text: ${output.cejour}
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
 # Dans l'autre sens : le dernier geste, coché dans l'appli, quitte le widget
 - tapOn:
     text: "Marquer.comme.fait.*"
