@@ -243,7 +243,7 @@ name: 35 Jardin de plus
 - tapOn:
     text: "Au.même.endroit.que.*"
 - extendedWaitUntil:
-    visible: "Quelle.plante.est-ce.*"
+    visible: "Quelle.(plante.est-ce|est.cette.plante).*"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 6000

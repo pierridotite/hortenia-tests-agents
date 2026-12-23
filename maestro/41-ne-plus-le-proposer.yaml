@@ -55,7 +55,7 @@ name: 41 Ne plus le proposer
 # 3. Refuser l'ail, cocher le cassissier pendant le bandeau
 - runFlow: sous/refuser.yaml
 - tapOn:
-    text: "Marquer.comme.fait,.*[Cc]assissier.*"
+    text: "Marquer.comme.fait.*[Cc]assissier.*"
     waitToSettleTimeoutMs: 50
     retryTapIfNoChange: false
 - takeScreenshot: e-4-autre-cochee

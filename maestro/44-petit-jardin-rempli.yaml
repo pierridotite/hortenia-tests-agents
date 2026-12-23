@@ -1,0 +1,143 @@
+# 2.1.0 (154) : jardin de 6 × 4 m rempli, puis un cerisier et un bassin : seules les plantes de dessous se décalent,
+# aucune n'est ajoutée ni perdue, et la flèche rend le plan d'avant.
+appId: com.hortenia.app
+name: 44 Petit jardin rempli
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: sous/plan-mesures.yaml
+    env:
+      LARG: "6"
+      LONG: "4"
+- tapOn:
+    text: "Ajouter.:.Cassis.*"
+    repeat: 6
+    delay: 90
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-1-cassissiers
+- tapOn:
+    text: "Ajouter.:.Ail.*"
+    repeat: 9
+    delay: 90
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.Cresson.*"
+    repeat: 9
+    delay: 90
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-2-rempli
+- tapOn:
+    text: "Arbres"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=p-3-avant"
+      EXIGE: "non"
+- takeScreenshot: p-3-avant
+- tapOn:
+    text: "Ajouter.:.Cerisier.*"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- takeScreenshot: p-4-cerisier-message
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-4-cerisier
+- tapOn:
+    text: "Annuler le dernier changement"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=p-5-annule"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/memes?a=p-3-avant&b=p-5-annule"
+      EXIGE: "non"
+- takeScreenshot: p-5-annule
+- tapOn:
+    text: "Ajouter.:.Cerisier.*"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Décor"
+- waitForAnimationToEnd:
+    timeout: 2000
+- scrollUntilVisible:
+    element:
+      text: "Ajouter.:.Bassin.*"
+    direction: RIGHT
+    timeout: 15000
+    optional: true
+- takeScreenshot: p-6-decor
+- tapOn:
+    text: "Ajouter.:.Bassin.*"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- takeScreenshot: p-7-bassin-message
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-7-bassin
+- tapOn:
+    text: "Annuler le dernier changement"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-8-sans-bassin
+- tapOn:
+    text: "Annuler le dernier changement"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-9-sans-rien
+- tapOn:
+    text: "Ajouter.:.Bassin.*"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=p-10-avant"
+      EXIGE: "non"
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: p-10-rouvert
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/memes?a=p-10-avant&b=p-10-rouvert"
+      EXIGE: "non"

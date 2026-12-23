@@ -11,10 +11,15 @@ env:
   VILLE: Draveil
   VILLE_DETAIL: Essonne, France
 ---
-- launchApp:
-    clearState: true
-    permissions:
-      all: deny
+# REFAIT: "oui" : l'accueil une seconde fois, après « Se déconnecter » ; l'offre ne doit pas revenir
+- runFlow:
+    when:
+      true: ${typeof REFAIT === 'undefined' || REFAIT != 'oui'}
+    commands:
+      - launchApp:
+          clearState: true
+          permissions:
+            all: deny
 - runFlow: fenetres.yaml
 # 2.1.0 (146) : le premier écran pose la question du niveau, une touche répond.
 # Avant : « Commencer », puis le niveau et « Continuer ».
@@ -282,50 +287,73 @@ env:
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: jardin-4-pret-fin
+- runFlow:
+    when:
+      true: ${typeof REFAIT !== 'undefined' && REFAIT == 'oui'}
+    commands:
+      # une attente de 15 s : la page ne doit pas partir seule
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 15000
+          optional: true
+      - takeScreenshot: jardin-4-refait-reste
+      - assertVisible: "(.*[,.] )?(Votre.jardin.est.prêt.*)([,.] .*)?"
 - scrollUntilVisible:
     element:
       text: "(.*[,.] )?(Découvrir.mon.jardin.*|Continuer)([,.] .*)?"
     direction: DOWN
     timeout: 15000
 - tapOn: "(.*[,.] )?(Découvrir.mon.jardin.*|Continuer)([,.] .*)?"
-# Version B de T1 : demande de notifications ; version B de T4 : « Essayez tout de suite »
-- runFlow: fenetres.yaml
 - runFlow:
     when:
-      visible: "(.*[,.] )?(Essayez tout de suite)([,.] .*)?"
+      true: ${typeof REFAIT === 'undefined' || REFAIT != 'oui'}
     commands:
-      - tapOn: "(.*[,.] )?(Passer)([,.] .*)?"
-- extendedWaitUntil:
-    visible: "(.*[,.] )?(Fermer)([,.] .*)?"
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: jardin-5-paywall-onboarding
-- tapOn: "(.*[,.] )?(Fermer)([,.] .*)?"
-- runFlow:
-    when:
-      visible: "(.*[,.] )?(Fermer)([,.] .*)?"
-    commands:
-      - waitForAnimationToEnd:
-          timeout: 3000
-      - tapOn:
-          text: "(.*[,.] )?(Fermer)([,.] .*)?"
-          optional: true
-- runFlow:
-    when:
-      visible: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard)([,.] .*)?"
-    commands:
-      - tapOn: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard)([,.] .*)?"
-# Machine chargée : l'offre des 14 jours peut arriver après les deux premiers touchers
-- runFlow:
-    when:
-      visible: "Essayer.pour.*"
-    commands:
-      - tapOn:
-          text: "(.*[,.] )?(Fermer)([,.] .*)?"
-          optional: true
+      # Version B de T1 : demande de notifications ; version B de T4 : « Essayez tout de suite »
+      - runFlow: fenetres.yaml
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Essayez tout de suite)([,.] .*)?"
+          commands:
+            - tapOn: "(.*[,.] )?(Passer)([,.] .*)?"
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(Fermer)([,.] .*)?"
+          timeout: 30000
       - waitForAnimationToEnd:
           timeout: 4000
+      - takeScreenshot: jardin-5-paywall-onboarding
+      - tapOn: "(.*[,.] )?(Fermer)([,.] .*)?"
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Fermer)([,.] .*)?"
+          commands:
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - tapOn:
+                text: "(.*[,.] )?(Fermer)([,.] .*)?"
+                optional: true
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard)([,.] .*)?"
+          commands:
+            - tapOn: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard)([,.] .*)?"
+      # Machine chargée : l'offre des 14 jours peut arriver après les deux premiers touchers
+      - runFlow:
+          when:
+            visible: "Essayer.pour.*"
+          commands:
+            - tapOn:
+                text: "(.*[,.] )?(Fermer)([,.] .*)?"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+- runFlow:
+    when:
+      true: ${typeof REFAIT !== 'undefined' && REFAIT == 'oui'}
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: jardin-5-refait-apres
+      - assertNotVisible: "Essayer.pour.*"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Profil)([,.] .*)?"
     timeout: 45000
