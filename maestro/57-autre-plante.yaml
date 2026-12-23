@@ -162,8 +162,7 @@ name: 57 Diagnostic, une autre plante
           timeout: 3000
       - takeScreenshot: y-4-trouve
       - tapOn:
-          text: "Fraisier"
-          index: 0
+          text: "Fraisier.des.bois.*"
           retryTapIfNoChange: false
           waitToSettleTimeoutMs: 50
       - extendedWaitUntil:
