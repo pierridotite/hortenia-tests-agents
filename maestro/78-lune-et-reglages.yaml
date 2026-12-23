@@ -73,7 +73,7 @@ name: 78 Lune et réglages du Planning
     timeout: 2000
 - takeScreenshot: r-3-bas
 - tapOn:
-    text: "Choisir.les.notifications.reçues"
+    text: "Choisir.les.notifications.reçues.*"
     index: 0
 - waitForAnimationToEnd:
     timeout: 3000
