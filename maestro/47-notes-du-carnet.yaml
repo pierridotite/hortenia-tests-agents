@@ -285,6 +285,16 @@ name: 47 Notes du carnet
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: n-9-clavier
+- runFlow:
+    when:
+      notVisible: "Supprimer.la.note"
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Supprimer.la.note"
+          direction: DOWN
+          timeout: 20000
+      - takeScreenshot: n-9-clavier-defile
 - assertVisible: "Supprimer.la.note"
 - tapOn:
     text: "Supprimer.la.note"

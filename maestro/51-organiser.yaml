@@ -27,28 +27,53 @@ name: 51 Organiser
 - waitForAnimationToEnd:
     timeout: 6000
 - takeScreenshot: t-0-choix
+- scrollUntilVisible:
+    element:
+      text: "Tomate([,.] .*)?"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
-    text: "Tomate.*"
+    text: "Tomate([,.] .*)?"
     index: 0
 - waitForAnimationToEnd:
     timeout: 1000
+- scrollUntilVisible:
+    element:
+      text: "Courgette([,.] .*)?"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
-    text: "Courgette.*"
+    text: "Courgette([,.] .*)?"
     index: 0
 - waitForAnimationToEnd:
     timeout: 1000
+- scrollUntilVisible:
+    element:
+      text: "Carotte([,.] .*)?"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
-    text: "Carotte.*"
+    text: "Carotte([,.] .*)?"
     index: 0
 - waitForAnimationToEnd:
     timeout: 1000
+- scrollUntilVisible:
+    element:
+      text: "Basilic([,.] .*)?"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
-    text: "Basilic.*"
+    text: "Basilic([,.] .*)?"
     index: 0
 - waitForAnimationToEnd:
     timeout: 1000
+- scrollUntilVisible:
+    element:
+      text: "Fraisier([,.] .*)?"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
-    text: "Fraisier.*"
+    text: "Fraisier([,.] .*)?"
     index: 0
 - waitForAnimationToEnd:
     timeout: 1000
