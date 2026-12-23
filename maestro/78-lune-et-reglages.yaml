@@ -73,7 +73,7 @@ name: 78 Lune et réglages du Planning
     timeout: 2000
 - takeScreenshot: r-3-bas
 - tapOn:
-    text: "Choisir.les.notifications.reçues"
+    text: "Choisir.les.notifications.reçues.*"
     index: 0
 - waitForAnimationToEnd:
     timeout: 3000
@@ -120,6 +120,34 @@ name: 78 Lune et réglages du Planning
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: r-6-planning
+- swipe:
+    start: "50%,75%"
+    end: "50%,30%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-6-planning-2
+- swipe:
+    start: "50%,75%"
+    end: "50%,30%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-6-planning-3
+- swipe:
+    start: "50%,35%"
+    end: "50%,80%"
+    duration: 300
+- swipe:
+    start: "50%,35%"
+    end: "50%,80%"
+    duration: 300
+- swipe:
+    start: "50%,35%"
+    end: "50%,80%"
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 2000
 - assertVisible: ".*Réglages.du.planning.*"
 - tapOn:
     text: "Réglages.du.planning"

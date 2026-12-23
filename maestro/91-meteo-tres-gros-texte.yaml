@@ -54,6 +54,13 @@ name: 91 Météo en très gros texte
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: v-5-suite
+- swipe:
+    start: "50%,70%"
+    end: "50%,50%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v-5-suite-2
 - tapOn:
     text: "Retour|Fermer"
 - waitForAnimationToEnd:

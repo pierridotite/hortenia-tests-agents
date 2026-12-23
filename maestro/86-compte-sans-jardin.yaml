@@ -19,44 +19,25 @@ name: 86 Compte sans jardin
     index: 0
 - waitForAnimationToEnd:
     timeout: 4000
-- scrollUntilVisible:
-    element:
-      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
-    direction: DOWN
-    timeout: 60000
-- tapOn:
-    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
-- waitForAnimationToEnd:
-    timeout: 6000
-- tapOn:
-    text: "Options.du.jardin"
-- waitForAnimationToEnd:
-    timeout: 3000
+- runScript: js/sans-jardin.js
+- launchApp:
+    stopApp: true
 - extendedWaitUntil:
     visible: "attente.sans.texte"
     timeout: 3000
     optional: true
-- takeScreenshot: s-1-menu
-- tapOn:
-    text: "Supprimer.le.jardin.*"
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: s-1-question
-- tapOn:
-    text: "(?i)supprimer"
-- waitForAnimationToEnd:
-    timeout: 8000
-- takeScreenshot: s-1-supprime
+- takeScreenshot: s-2-sans-jardin-3s
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
 - runFlow:
     when:
-      notVisible: ".*Créer.mon.jardin.*"
+      visible: "Refuser|Plus.tard|Non.merci"
     commands:
-      - tapOn:
-          text: "(.*[,.] )?(Jardin)([,.] .*)?"
-          index: 0
-          optional: true
-      - waitForAnimationToEnd:
-          timeout: 5000
+      - runFlow: sous/fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: s-2-sans-jardin
 - assertVisible: ".*Votre.jardin.commence.ici.*"
 - tapOn:

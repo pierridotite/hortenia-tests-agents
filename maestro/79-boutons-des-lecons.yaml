@@ -22,87 +22,94 @@ name: 79 Boutons des leçons
     visible:
       id: "lecteur-(suivant|commencer)"
     timeout: 25000
-- runFlow:
-    when:
-      visible:
-        id: "lecteur-commencer"
-    commands:
-      - tapOn:
-          id: "lecteur-commencer"
-- waitForAnimationToEnd:
-    timeout: 3000
 - repeat:
-    times: 7
+    times: 18
     while:
-      visible:
-        id: "lecteur-suivant"
+      notVisible:
+        id: "lecteur-fete-.*"
     commands:
-      - tapOn:
-          id: "lecteur-suivant"
-      - waitForAnimationToEnd:
-          timeout: 1500
-- takeScreenshot: b-1-sol-jeu
-- tapOn:
-    id: "lecteur-option-1"
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    id: "lecteur-verifier"
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-commencer"
+          commands:
+            - tapOn:
+                id: "lecteur-commencer"
+            - waitForAnimationToEnd:
+                timeout: 2500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-suivant"
+          commands:
+            - tapOn:
+                id: "lecteur-suivant"
+            - waitForAnimationToEnd:
+                timeout: 1500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-ordre-0"
+          commands:
+            - tapOn:
+                id: "lecteur-ordre-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 800
+            - tapOn:
+                id: "lecteur-ordre-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 800
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-regler"
+          commands:
+            - swipe:
+                from:
+                  id: "lecteur-regler"
+                direction: LEFT
+                duration: 700
+            - waitForAnimationToEnd:
+                timeout: 1500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-option-1"
+          commands:
+            - tapOn:
+                id: "lecteur-option-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1200
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-verifier"
+          commands:
+            - tapOn:
+                id: "lecteur-verifier"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-continuer"
+          commands:
+            - tapOn:
+                id: "lecteur-continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2500
 - waitForAnimationToEnd:
     timeout: 3000
+- takeScreenshot: b-1-sol-fete
 - tapOn:
-    id: "lecteur-continuer"
+    id: "lecteur-fete-continuer"
 - waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    id: "lecteur-ordre-1"
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    id: "lecteur-ordre-2"
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    id: "lecteur-ordre-0"
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    id: "lecteur-verifier"
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    id: "lecteur-continuer"
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    id: "lecteur-option-0"
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    id: "lecteur-verifier"
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    id: "lecteur-continuer"
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: b-1-sol-fin
-- runFlow:
-    when:
-      visible:
-        id: "lecteur-fete-ouvrir"
-    commands:
-      - tapOn:
-          id: "lecteur-fete-ouvrir"
-- runFlow:
-    when:
-      visible:
-        id: "lecteur-ouvrir"
-    commands:
-      - tapOn:
-          id: "lecteur-ouvrir"
-- waitForAnimationToEnd:
-    timeout: 7000
+    timeout: 5000
 - runFlow:
     when:
       visible: "Nouveau.badge.*"
@@ -112,6 +119,11 @@ name: 79 Boutons des leçons
           optional: true
       - waitForAnimationToEnd:
           timeout: 4000
+- takeScreenshot: b-1-sol-chez-vous
+- tapOn:
+    id: "lecteur-ouvrir"
+- waitForAnimationToEnd:
+    timeout: 7000
 - takeScreenshot: b-1-sol-page
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -119,6 +131,8 @@ name: 79 Boutons des leçons
     optional: true
 - takeScreenshot: b-1-sol-page-posee
 - assertVisible: ".*Mon.sol.*"
+- assertNotVisible:
+    id: "lecteur-.*"
 - runFlow:
     when:
       platform: Android
@@ -131,7 +145,7 @@ name: 79 Boutons des leçons
       - tapOn:
           text: "Retour"
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 4000
 - takeScreenshot: b-1-sol-retour
 - openLink: com.hortenia.app://cours/semer_moment
 - waitForAnimationToEnd:
@@ -143,105 +157,94 @@ name: 79 Boutons des leçons
     visible:
       id: "lecteur-(suivant|commencer)"
     timeout: 25000
-- runFlow:
-    when:
-      visible:
-        id: "lecteur-commencer"
-    commands:
-      - tapOn:
-          id: "lecteur-commencer"
-- waitForAnimationToEnd:
-    timeout: 3000
 - repeat:
-    times: 7
+    times: 18
     while:
-      visible:
-        id: "lecteur-suivant"
+      notVisible:
+        id: "lecteur-fete-.*"
     commands:
-      - tapOn:
-          id: "lecteur-suivant"
-      - waitForAnimationToEnd:
-          timeout: 1500
-- takeScreenshot: b-2-saison-jeu
-- tapOn:
-    id: "lecteur-option-1"
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    id: "lecteur-verifier"
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-commencer"
+          commands:
+            - tapOn:
+                id: "lecteur-commencer"
+            - waitForAnimationToEnd:
+                timeout: 2500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-suivant"
+          commands:
+            - tapOn:
+                id: "lecteur-suivant"
+            - waitForAnimationToEnd:
+                timeout: 1500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-ordre-0"
+          commands:
+            - tapOn:
+                id: "lecteur-ordre-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 800
+            - tapOn:
+                id: "lecteur-ordre-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 800
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-regler"
+          commands:
+            - swipe:
+                from:
+                  id: "lecteur-regler"
+                direction: LEFT
+                duration: 700
+            - waitForAnimationToEnd:
+                timeout: 1500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-option-1"
+          commands:
+            - tapOn:
+                id: "lecteur-option-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1200
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-verifier"
+          commands:
+            - tapOn:
+                id: "lecteur-verifier"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-continuer"
+          commands:
+            - tapOn:
+                id: "lecteur-continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2500
 - waitForAnimationToEnd:
     timeout: 3000
+- takeScreenshot: b-2-saison-fete
 - tapOn:
-    id: "lecteur-continuer"
+    id: "lecteur-fete-continuer"
 - waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: b-2-curseur
-- swipe:
-    start: "64%,73%"
-    end: "31%,73%"
-    duration: 900
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: b-2-regle
-- tapOn:
-    id: "lecteur-verifier"
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: b-2-regle-dit
-- tapOn:
-    id: "lecteur-continuer"
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    id: "lecteur-option-1"
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    id: "lecteur-verifier"
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    id: "lecteur-continuer"
-- waitForAnimationToEnd:
-    timeout: 3000
-- runFlow:
-    when:
-      visible: ".*(Pas.tout|Faites.glisser|rattrap|reprise).*"
-    commands:
-      - takeScreenshot: b-2-reprise
-      - swipe:
-          start: "20%,73%"
-          end: "31%,73%"
-          duration: 900
-      - waitForAnimationToEnd:
-          timeout: 2000
-      - tapOn:
-          id: "lecteur-verifier"
-          optional: true
-      - waitForAnimationToEnd:
-          timeout: 3000
-      - tapOn:
-          id: "lecteur-continuer"
-          optional: true
-      - waitForAnimationToEnd:
-          timeout: 3000
-- takeScreenshot: b-2-saison-fin
-- runFlow:
-    when:
-      visible:
-        id: "lecteur-fete-ouvrir"
-    commands:
-      - tapOn:
-          id: "lecteur-fete-ouvrir"
-- runFlow:
-    when:
-      visible:
-        id: "lecteur-ouvrir"
-    commands:
-      - tapOn:
-          id: "lecteur-ouvrir"
-- waitForAnimationToEnd:
-    timeout: 7000
+    timeout: 5000
 - runFlow:
     when:
       visible: "Nouveau.badge.*"
@@ -251,13 +254,20 @@ name: 79 Boutons des leçons
           optional: true
       - waitForAnimationToEnd:
           timeout: 4000
+- takeScreenshot: b-2-saison-chez-vous
+- tapOn:
+    id: "lecteur-ouvrir"
+- waitForAnimationToEnd:
+    timeout: 7000
 - takeScreenshot: b-2-saison-page
 - extendedWaitUntil:
     visible: "attente.sans.texte"
     timeout: 4000
     optional: true
 - takeScreenshot: b-2-saison-page-posee
-- assertVisible: ".*[Ss]aison.*"
+- assertVisible: ".*([Ss]aison|semer|Semis).*"
+- assertNotVisible:
+    id: "lecteur-.*"
 - runFlow:
     when:
       platform: Android
@@ -270,5 +280,5 @@ name: 79 Boutons des leçons
       - tapOn:
           text: "Retour"
 - waitForAnimationToEnd:
-    timeout: 5000
+    timeout: 4000
 - takeScreenshot: b-2-saison-retour

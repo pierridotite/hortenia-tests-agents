@@ -50,7 +50,7 @@ name: 85 Guide depuis une fiche
 - takeScreenshot: g-2-guide
 - scrollUntilVisible:
     element:
-      text: ".*Type.d.ail.*"
+      text: ".*Exemples.de.variétés.*"
     direction: DOWN
     timeout: 40000
     centerElement: true
@@ -62,22 +62,22 @@ name: 85 Guide depuis une fiche
     env:
       GESTE: "/etat?nom=g-3"
 - swipe:
-    start: "85%,50%"
-    end: "25%,50%"
+    start: "85%,56%"
+    end: "25%,56%"
     duration: 700
 - waitForAnimationToEnd:
     timeout: 1000
 - takeScreenshot: g-3-glisse-1
 - swipe:
-    start: "85%,50%"
-    end: "25%,50%"
+    start: "85%,56%"
+    end: "25%,56%"
     duration: 700
 - waitForAnimationToEnd:
     timeout: 1000
 - takeScreenshot: g-3-glisse-2
 - swipe:
-    start: "85%,50%"
-    end: "25%,50%"
+    start: "85%,56%"
+    end: "25%,56%"
     duration: 700
 - waitForAnimationToEnd:
     timeout: 1000
@@ -90,8 +90,8 @@ name: 85 Guide depuis une fiche
     timeout: 1000
 - takeScreenshot: g-3-puis-bas
 - swipe:
-    start: "30%,40%"
-    end: "85%,40%"
+    start: "45%,45%"
+    end: "90%,45%"
     duration: 700
 - waitForAnimationToEnd:
     timeout: 1000
