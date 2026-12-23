@@ -59,12 +59,40 @@ env:
 - takeScreenshot: jardin-1-trace-vide
 - tapOn:
     point: "38%,38%"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
 - tapOn:
     point: "62%,38%"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
 - tapOn:
     point: "62%,55%"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
 - tapOn:
     point: "38%,55%"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runFlow:
+    when:
+      visible: ".*coin de votre jardin.*"
+    commands:
+      - tapOn:
+          point: "62%,38%"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          point: "38%,55%"
+      - waitForAnimationToEnd:
+          timeout: 2000
 - takeScreenshot: jardin-2-quatre-coins
 - tapOn: "(.*[,.] )?(Valider la zone)([,.] .*)?"
 - extendedWaitUntil:
