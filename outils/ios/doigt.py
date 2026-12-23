@@ -297,9 +297,13 @@ def a_lecran(motif):
 
 def rentrer():
     """L'écran d'accueil au premier plan. AXe se voit refuser le bouton d'accueil
-    pendant un parcours Maestro : relancer SpringBoard fait la même chose."""
-    r = subprocess.run(["xcrun", "simctl", "launch", UDID, "com.apple.springboard"], capture_output=True, text=True, timeout=30)
-    if r.returncode:
+    pendant un parcours Maestro : relancer SpringBoard fait la même chose. Sur un
+    Mac chargé, simctl peut ne jamais répondre, alors que l'écran est déjà là."""
+    try:
+        rate = subprocess.run(["xcrun", "simctl", "launch", UDID, "com.apple.springboard"], capture_output=True, text=True, timeout=30).returncode
+    except subprocess.TimeoutExpired:
+        rate = 0
+    if rate:
         axe("button", "home")
     time.sleep(1.5)
 
