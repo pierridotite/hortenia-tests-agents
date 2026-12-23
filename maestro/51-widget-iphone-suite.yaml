@@ -181,29 +181,36 @@ name: 51 Widget iPhone, la suite
     file: js/doigt.js
     env:
       GESTE: "/cases?nom=p-7-cases"
+- evalScript: ${output.titre = output.doigt.titre}
 - tapOn:
     point: ${output.doigt.cases[0]}
 - takeScreenshot: p-7-coche-1
-- waitForAnimationToEnd:
-    timeout: 1500
+# Le serveur a ce geste, l'appli toujours fermée. Sur un Mac chargé, iOS met plusieurs secondes
+# à réveiller le widget (sept le 23/12) : on regarde jusqu'à ce que ce soit parti.
+- evalScript: ${output.faits = []}
+- evalScript: ${output.essais = 0}
+- repeat:
+    while:
+      true: ${output.essais < 12 && !(output.faits.length > 0 && output.faits[0].envoye)}
+    commands:
+      - evalScript: ${output.essais = output.essais + 1}
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/depot?nom=p-7-depot"
+      - evalScript: ${output.faits = output.doigt.faits || []}
 - takeScreenshot: p-7-coche-2
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: p-7-coche-3
-# Le serveur a ce geste, l'appli toujours fermée ; ceux d'avant sont partis pareil, ou l'appli s'en est chargée
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/depot?nom=p-7-depot"
-- evalScript: ${output.faits = output.doigt.faits || []}
 - evalScript: ${output.envoyes = output.faits.filter(function (f) { return f.envoye }).length}
 - evalScript: ${output.partis = output.faits.filter(function (f) { return f.envoye || f.repris }).length}
 # Le reste du widget ouvre l'appli
 - evalScript: ${output.ouvert = false}
 - tapOn:
-    text: "Semaine.gagn.*|Rien.à.faire.*|Vera.*"
-    index: 0
-    optional: true
+    point: ${output.titre}
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Profil)([,.] .*)?"
     timeout: 25000

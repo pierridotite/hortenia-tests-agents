@@ -12,7 +12,7 @@ AXe sur le simulateur. Petit serveur local ; un parcours Maestro l'appelle par
   /etat?nom=X                                          les textes de l'écran, écrits dans X.json
   /widget?nom=X&taille=petite                          l'icône de l'appli changée en widget, le doigt gardé dessus (iOS 18 et après)
   /ou?label=REGEX&nom=X&haut=0.5                       où est un élément visible, « x,y » en points, sans le toucher
-  /cases?nom=X                                         où sont les « Fait » du widget posé, « x,y » en points
+  /cases?nom=X                                         où sont les « Fait » du widget posé, et son titre, « x,y » en points
   /toucher?label=REGEX&nom=X&dx=0&dy=0&temps=0.3,1,4   touche un élément visible, puis une capture à chacun de ces temps
   /depot?nom=X                                         ce que l'appli et ses widgets se sont laissé (groupe d'applis)
 
@@ -400,7 +400,8 @@ def cases(q):
     n = max(a_lecran(rf"^{q.get('icone', 'Vernelia')}$"), key=lambda n: n["l"] * n["h"])
     f = photo(q["nom"])
     from PIL import Image
-    return {"cases": ronds(f, (n["x"], n["y"], n["l"], n["h"]), Image.open(f).width / noeuds()[0]["l"])}
+    return {"cases": ronds(f, (n["x"], n["y"], n["l"], n["h"]), Image.open(f).width / noeuds()[0]["l"]),
+            "titre": f"{round(n['x'] + n['l'] * 0.3)},{round(n['y'] + n['h'] * 0.24)}"}  # hors des cases : ouvre l'appli
 
 
 def ou(q):
