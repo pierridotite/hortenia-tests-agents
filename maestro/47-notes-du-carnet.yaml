@@ -98,7 +98,7 @@ name: 47 Notes du carnet
             - waitForAnimationToEnd:
                 timeout: 4000
       - tapOn:
-          text: "(?i)(Ajouter|Terminé|Add|Done|Choisir)"
+          text: "(?i)(Ajouter|Terminé|Add|Done|Choisir|Choose)"
           optional: true
       - waitForAnimationToEnd:
           timeout: 3000
