@@ -124,18 +124,45 @@ name: 41 Widget iPhone
       - waitForAnimationToEnd:
           timeout: 3000
       - takeScreenshot: i-6-accueil-galerie
-# L'appli fermée : le widget fait seul le travail
+# L'appli fermée : le widget fait seul le travail. S'il reste un geste
+# aujourd'hui, le petit widget le montre et le coche.
 - stopApp
 - extendedWaitUntil:
-    visible: "Marquer.comme.fait.*"
+    visible: "Marquer.comme.fait.*|Votre.jardin"
     timeout: 20000
 - takeScreenshot: i-7-pose
+- repeat:
+    times: 5
+    while:
+      visible: "Marquer.comme.fait.*"
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/toucher?label=^Marquer comme fait&nom=i-7-fait&temps=0.3,1,1.7,3,6"
+            EXIGE: "non"
+# Puis le jardin dessiné prend la place : WidgetKit laissait tout le widget
+# vide quand sa photo était trop grande
+- extendedWaitUntil:
+    visible: "Votre.jardin"
+    timeout: 20000
+- takeScreenshot: i-7-jardin
+# Le moyen montre toute la semaine : le petit s'agrandit par son menu
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/toucher?label=^Marquer comme fait&nom=i-7-fait&temps=0.3,1,1.7,3,6"
+      GESTE: "/widget?nom=i-8-moyen&taille=moyenne"
       EXIGE: "non"
-# Le doigt n'a pas vu le bouton : celui de Maestro
+- extendedWaitUntil:
+    visible: "Marquer.comme.fait.*"
+    timeout: 20000
+- takeScreenshot: i-8-pose
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/toucher?label=^Marquer comme fait&nom=i-8-fait&temps=0.3,1,1.7,3,6"
+      EXIGE: "non"
+# Le doigt n'a pas vu la case : celui de Maestro
 - runFlow:
     when:
       true: ${!output.doigt.ok}
@@ -144,36 +171,26 @@ name: 41 Widget iPhone
           text: "Marquer.comme.fait.*"
           index: 0
           waitToSettleTimeoutMs: 50
-      - takeScreenshot: i-7-fait-maestro-1
+      - takeScreenshot: i-8-fait-maestro-1
       - waitForAnimationToEnd:
           timeout: 1500
-      - takeScreenshot: i-7-fait-maestro-2
+      - takeScreenshot: i-8-fait-maestro-2
       - waitForAnimationToEnd:
           timeout: 6000
-      - takeScreenshot: i-7-fait-maestro-3
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/depot?nom=i-7-depot"
-      EXIGE: "non"
-# Le serveur l'a déjà, l'appli toujours fermée
-- evalScript: ${output.envoye = !!(output.doigt.faits && output.doigt.faits[0] && output.doigt.faits[0].envoye)}
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/toucher?label=^Marquer comme fait&nom=i-8-second&temps=0.3,1,1.7,3,6"
-      EXIGE: "non"
+      - takeScreenshot: i-8-fait-maestro-3
 - runScript:
     file: js/doigt.js
     env:
       GESTE: "/depot?nom=i-8-depot"
       EXIGE: "non"
+# Le serveur l'a déjà, l'appli toujours fermée
+- evalScript: ${output.envoye = !!(output.doigt.faits && output.doigt.faits[0] && output.doigt.faits[0].envoye)}
 - takeScreenshot: i-8-accueil
 # Le reste du widget ouvre le jardin
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/toucher?label=^Marquer comme fait&dx=50&dy=-60&nom=i-9-ouvrir&temps=2,6"
+      GESTE: "/toucher?label=^Marquer comme fait|^Tout est fait&dx=230&nom=i-9-ouvrir&temps=2,6"
       EXIGE: "non"
 - runFlow:
     when:

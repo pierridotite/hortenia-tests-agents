@@ -320,7 +320,7 @@ def widget(q):
     """Comme l'appli le montre : le doigt gardé sur son icône, puis une taille.
     Juste après l'installation, iOS n'a pas toujours encore lu les widgets : les
     tailles manquent au menu, on le rouvre un peu plus tard."""
-    taille = {"petite": "petite taille|^small", "moyenne": "taille moyenne|^medium"}[q.get("taille", "petite")]
+    taille = {"petite": "petite taille|small", "moyenne": "taille moyenne|moyenne taille|medium"}[q.get("taille", "petite")]
     rentrer()
     for essai in range(6):
         n = aller_a_l_icone(q.get("icone", "Vernelia"))
