@@ -23,6 +23,13 @@ name: 77 Mise à jour depuis la 2.0.1
     timeout: 6000
 - takeScreenshot: m-a1-planning
 - tapOn:
+    text: "Prochain.geste.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m-a1-jour
+- tapOn:
     text: "Marquer.comme.fait.*"
     index: 0
     optional: true
@@ -68,8 +75,10 @@ name: 77 Mise à jour depuis la 2.0.1
     visible: "Nouvelle.note"
     timeout: 10000
 - inputText: "Note en ligne"
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
-    text: "Enregistrer"
+    point: "92%,7%"
 - waitForAnimationToEnd:
     timeout: 6000
 - runFlow:
@@ -527,8 +536,10 @@ name: 77 Mise à jour depuis la 2.0.1
     visible: "Nouvelle.note"
     timeout: 10000
 - inputText: "Note sans reseau"
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
-    text: "Enregistrer"
+    point: "92%,7%"
 - waitForAnimationToEnd:
     timeout: 6000
 - runFlow:
