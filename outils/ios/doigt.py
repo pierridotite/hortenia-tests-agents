@@ -28,6 +28,8 @@ repere = {}
 def axe(*a, delai=60):
     # Machine chargée : AXe refuse parfois un geste sans rien envoyer, on le rejoue
     for essai in range(6):
+        if essai == 3 and a[0] == "tap":  # trois refus : le même appui, demandé autrement
+            a = ("touch", *a[1:], "--down", "--up", "--delay", .08)
         r = subprocess.run(["axe", *map(str, a), "--udid", UDID], capture_output=True, text=True, timeout=delai)
         if r.returncode == 0 or "No input was sent" not in r.stderr + r.stdout:
             break
@@ -334,7 +336,14 @@ def widget(q):
         photo(f"{q['nom']}-{essai + 1}-menu")
         l = a_lecran(taille)
         if l:
-            une_fois("tap", "-x", round(l[0]["x"] + l[0]["l"] / 2), "-y", round(l[0]["y"] + l[0]["h"] / 2))
+            try:
+                une_fois("tap", "-x", round(l[0]["x"] + l[0]["l"] / 2), "-y", round(l[0]["y"] + l[0]["h"] / 2))
+            except RuntimeError as e:  # rien n'est parti : le menu se referme, on reprend depuis l'icône
+                if "No input was sent" not in str(e) or essai == 5:
+                    raise
+                rentrer()
+                time.sleep(4)
+                continue
             time.sleep(3)
             photo(f"{q['nom']}-{essai + 1}-pose")
             return {"menus": essai + 1, "taille": l[0]["label"]}
