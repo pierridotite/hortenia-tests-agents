@@ -29,6 +29,14 @@ name: 51 Widget iPhone, la suite
     file: js/doigt.js
     env:
       GESTE: "/widget?nom=p-2-petit"
+      EXIGE: "non"
+# AXe refusé par le simulateur (vu sur iOS 26) : le doigt de Maestro fait la même chose
+- runFlow:
+    when:
+      true: ${!output.doigt.ok}
+    file: sous/widget-icone.yaml
+    env:
+      TAILLE: "petite taille|small"
 - stopApp
 - waitForAnimationToEnd:
     timeout: 4000
@@ -149,6 +157,13 @@ name: 51 Widget iPhone, la suite
     file: js/doigt.js
     env:
       GESTE: "/widget?nom=p-7-moyen&taille=moyenne"
+      EXIGE: "non"
+- runFlow:
+    when:
+      true: ${!output.doigt.ok}
+    file: sous/widget-icone.yaml
+    env:
+      TAILLE: "taille moyenne|moyenne taille|medium"
 - extendedWaitUntil:
     visible: "Marquer.comme.fait.*"
     timeout: 20000
