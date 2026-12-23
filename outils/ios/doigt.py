@@ -11,6 +11,7 @@ AXe sur le simulateur. Petit serveur local ; un parcours Maestro l'appelle par
   /memes?a=X&b=Y                                       deux captures : part de pixels différents sur le plan
   /etat?nom=X                                          les textes de l'écran, écrits dans X.json
   /widget?nom=X&taille=petite                          l'icône de l'appli changée en widget, le doigt gardé dessus (iOS 18 et après)
+  /ou?label=REGEX&nom=X&haut=0.5                       où est un élément visible, « x,y » en points, sans le toucher
   /cases?nom=X                                         où sont les « Fait » du widget posé, « x,y » en points
   /toucher?label=REGEX&nom=X&dx=0&dy=0&temps=0.3,1,4   touche un élément visible, puis une capture à chacun de ces temps
   /depot?nom=X                                         ce que l'appli et ses widgets se sont laissé (groupe d'applis)
@@ -302,10 +303,11 @@ def etat(q):
 
 
 def a_lecran(motif):
-    """Ce que l'on voit sous ce nom : l'écran d'accueil garde aussi ses autres pages, à côté."""
+    """Ce que l'on voit sous ce nom : l'écran d'accueil garde aussi ses autres pages, à côté.
+    Le premier nœud est l'écran entier, au nom de l'appli ouverte : il ne compte pas."""
     l = noeuds()
     largeur, hauteur = l[0]["l"], l[0]["h"]
-    return [n for n in l if re.search(motif, n["label"], re.I) and n["l"] > 0
+    return [n for n in l[1:] if re.search(motif, n["label"], re.I) and n["l"] > 0
             and 0 < n["x"] + n["l"] / 2 < largeur and 0 < n["y"] + n["h"] / 2 < hauteur]
 
 
@@ -339,9 +341,12 @@ def widget(q):
     Juste après l'installation, iOS n'a pas toujours encore lu les widgets : les
     tailles manquent au menu, on le rouvre un peu plus tard."""
     taille = {"petite": "petite taille|small", "moyenne": "taille moyenne|moyenne taille|medium"}[q.get("taille", "petite")]
+    icone = q.get("icone", "Vernelia")
     rentrer()
     for essai in range(6):
-        n = aller_a_l_icone(q.get("icone", "Vernelia"))
+        if re.search(rf"^{icone}", noeuds()[0]["label"]):  # l'appui coupé a ouvert l'appli
+            rentrer()
+        n = aller_a_l_icone(icone)
         x, y = round(n["x"] + n["l"] / 2), round(n["y"] + n["h"] * .4)
         une_fois("touch", "-x", x, "-y", y, "--down", "--up", "--delay", 1)  # plus long, iOS passe au rangement des icônes
         time.sleep(1.5)
@@ -398,6 +403,17 @@ def cases(q):
     return {"cases": ronds(f, (n["x"], n["y"], n["l"], n["h"]), Image.open(f).width / noeuds()[0]["l"])}
 
 
+def ou(q):
+    """Le simulateur refuse parfois tous les gestes d'AXe, qui lit encore l'écran :
+    il dit où toucher, et c'est Maestro qui touche."""
+    l = a_lecran(q["label"])
+    photo(q["nom"])
+    if not l:
+        raise RuntimeError(f"introuvable à l'écran : {q['label']}")
+    n = l[0]
+    return {"point": f"{round(n['x'] + n['l'] / 2)},{round(n['y'] + n['h'] * float(q.get('haut', .5)))}", "label": n["label"]}
+
+
 def toucher(q):
     """Un seul toucher, sans rejouer : on regarde ce qu'il fait, seconde par seconde."""
     l = a_lecran(q["label"])
@@ -443,7 +459,7 @@ def depot(q):
 
 
 ROUTES = {"/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat,
-          "/widget": widget, "/cases": cases, "/toucher": toucher, "/depot": depot}
+          "/widget": widget, "/ou": ou, "/cases": cases, "/toucher": toucher, "/depot": depot}
 
 
 class Doigt(BaseHTTPRequestHandler):

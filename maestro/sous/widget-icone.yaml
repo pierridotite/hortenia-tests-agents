@@ -1,28 +1,60 @@
 # Le widget posé depuis l'icône de l'appli, par le doigt de Maestro : quand AXe voit
-# ses gestes refusés par le simulateur (outils/ios/doigt.py, route /widget).
+# ses gestes refusés par le simulateur (outils/ios/doigt.py, route /widget). Il lit
+# encore l'écran : /ou dit où toucher. Un appui long de Maestro dure trois secondes et
+# iOS passe alors au rangement des icônes : une seconde sur place ouvre le menu.
 # TAILLE : le nom de la taille au menu de l'icône, en minuscules, « petite taille|small ».
 appId: com.hortenia.app
 name: Widget posé depuis l'icône
 ---
-- pressKey: Home
-- waitForAnimationToEnd:
-    timeout: 3000
+- evalScript: ${output.widgetPose = false}
 - repeat:
-    times: 4
+    times: 3
     while:
-      notVisible: "Vernelia.*"
+      true: ${!output.widgetPose}
     commands:
-      - swipe:
-          direction: LEFT
+      - pressKey: Home
       - waitForAnimationToEnd:
-          timeout: 2000
-- longPressOn: "Vernelia.*"
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: widget-icone-menu
-- tapOn:
-    text: ".*(${TAILLE}).*"
-    index: 0
+          timeout: 3000
+      - repeat:
+          times: 4
+          while:
+            notVisible: "Vernelia.*"
+          commands:
+            - swipe:
+                direction: LEFT
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runScript:
+          file: ../js/doigt.js
+          env:
+            GESTE: "/ou?nom=widget-icone&label=^Vernelia&haut=0.4"
+            EXIGE: "non"
+      - runFlow:
+          when:
+            true: ${output.doigt.ok}
+          commands:
+            - swipe:
+                start: ${output.doigt.point}
+                end: ${output.doigt.point}
+                duration: 1000
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - takeScreenshot: widget-icone-menu
+            - runScript:
+                file: ../js/doigt.js
+                env:
+                  GESTE: "/ou?nom=widget-taille&label=${TAILLE}"
+                  EXIGE: "non"
+            - runFlow:
+                when:
+                  true: ${output.doigt.ok}
+                commands:
+                  - tapOn:
+                      point: ${output.doigt.point}
+                  - evalScript: ${output.widgetPose = true}
+- assertTrue:
+    condition: ${output.widgetPose}
+    label: "Le widget est posé depuis l'icône"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: widget-icone-pose
