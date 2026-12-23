@@ -1,0 +1,139 @@
+# 2.1.0 (160) : « La lune » dit le jour (racines, feuilles, fleurs, fruits) et la prochaine pleine lune ; la roue du Planning ouvre une seule
+# page, une seule heure de rappel, et le retour ramène au Planning.
+appId: com.hortenia.app
+name: 78 Lune et réglages du Planning
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: ".*(degrés|°).*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "La.lune"
+    direction: DOWN
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 2000
+- swipe:
+    start: "50%,70%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-1-lune
+- assertVisible: ".*[Jj]our.(racines|feuilles|fleurs|fruits).*"
+- assertVisible: ".*[Pp]leine.lune.*"
+- swipe:
+    start: "50%,70%"
+    end: "50%,45%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-1-lune-bas
+- tapOn:
+    text: "Retour|Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: r-2-planning
+- tapOn:
+    text: "Réglages.du.planning"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: r-3-reglages
+- swipe:
+    start: "50%,75%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-3-bas
+- tapOn:
+    text: "Choisir.les.notifications.reçues"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-4-depliees
+- swipe:
+    start: "50%,75%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-4-bas
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=r-4"
+- swipe:
+    start: "50%,35%"
+    end: "50%,80%"
+    duration: 400
+- swipe:
+    start: "50%,35%"
+    end: "50%,80%"
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Lune"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-5-lune-coupee
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Retour"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: r-6-planning
+- assertVisible: ".*Réglages.du.planning.*"
+- tapOn:
+    text: "Réglages.du.planning"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: r-7-gardee
+- scrollUntilVisible:
+    element:
+      text: "Heure.des.rappels.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    text: "Heure.des.rappels.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: r-8-heure
