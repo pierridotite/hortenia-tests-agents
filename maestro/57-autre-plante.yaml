@@ -64,8 +64,8 @@ name: 57 Diagnostic, une autre plante
     commands:
       - tapOn:
           point: "16%,38%"
-      - waitForAnimationToEnd:
-          timeout: 6000
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
 - runFlow:
     when:
       platform: iOS
@@ -74,21 +74,6 @@ name: 57 Diagnostic, une autre plante
           text: "(Photo|Image),.*"
           index: 0
           optional: true
-      - waitForAnimationToEnd:
-          timeout: 4000
-- extendedWaitUntil:
-    visible: "Lancer.le.diagnostic.*"
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: y-1-verifier
-- tapOn:
-    text: "Lancer.le.diagnostic.*"
-    index: 0
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 1000
-    optional: true
 - takeScreenshot: y-1-envoi
 - extendedWaitUntil:
     visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
@@ -132,8 +117,8 @@ name: 57 Diagnostic, une autre plante
           commands:
             - tapOn:
                 point: "16%,38%"
-            - waitForAnimationToEnd:
-                timeout: 6000
+                retryTapIfNoChange: false
+                waitToSettleTimeoutMs: 50
       - runFlow:
           when:
             platform: iOS
@@ -142,21 +127,6 @@ name: 57 Diagnostic, une autre plante
                 text: "(Photo|Image),.*"
                 index: 0
                 optional: true
-            - waitForAnimationToEnd:
-                timeout: 4000
-      - extendedWaitUntil:
-          visible: "Lancer.le.diagnostic.*"
-          timeout: 30000
-      - waitForAnimationToEnd:
-          timeout: 2000
-      - takeScreenshot: y-3-verifier
-      - tapOn:
-          text: "Lancer.le.diagnostic.*"
-          index: 0
-      - extendedWaitUntil:
-          visible: "attente.sans.texte"
-          timeout: 1000
-          optional: true
       - takeScreenshot: y-3-envoi
       - extendedWaitUntil:
           visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
@@ -180,6 +150,8 @@ name: 57 Diagnostic, une autre plante
       - tapOn:
           text: "Fraisier"
           index: 0
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
       - extendedWaitUntil:
           visible: "attente.sans.texte"
           timeout: 1000

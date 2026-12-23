@@ -64,8 +64,8 @@ name: 56 Diagnostic, plante du jardin
     commands:
       - tapOn:
           point: "16%,38%"
-      - waitForAnimationToEnd:
-          timeout: 6000
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
 - runFlow:
     when:
       platform: iOS
@@ -74,21 +74,6 @@ name: 56 Diagnostic, plante du jardin
           text: "(Photo|Image),.*"
           index: 0
           optional: true
-      - waitForAnimationToEnd:
-          timeout: 4000
-- extendedWaitUntil:
-    visible: "Lancer.le.diagnostic.*"
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: y-1-verifier
-- tapOn:
-    text: "Lancer.le.diagnostic.*"
-    index: 0
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 1000
-    optional: true
 - takeScreenshot: y-1-envoi
 - extendedWaitUntil:
     visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
@@ -105,6 +90,8 @@ name: 56 Diagnostic, plante du jardin
       - assertVisible: "Cresson.alénois([,.] .*)?"
       - tapOn:
           text: "Cassissier([,.] .*)?"
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
       - extendedWaitUntil:
           visible: "attente.sans.texte"
           timeout: 1000
@@ -172,8 +159,8 @@ name: 56 Diagnostic, plante du jardin
           commands:
             - tapOn:
                 point: "16%,38%"
-            - waitForAnimationToEnd:
-                timeout: 6000
+                retryTapIfNoChange: false
+                waitToSettleTimeoutMs: 50
       - runFlow:
           when:
             platform: iOS
@@ -182,21 +169,6 @@ name: 56 Diagnostic, plante du jardin
                 text: "(Photo|Image),.*"
                 index: 0
                 optional: true
-            - waitForAnimationToEnd:
-                timeout: 4000
-      - extendedWaitUntil:
-          visible: "Lancer.le.diagnostic.*"
-          timeout: 30000
-      - waitForAnimationToEnd:
-          timeout: 2000
-      - takeScreenshot: y-4-verifier
-      - tapOn:
-          text: "Lancer.le.diagnostic.*"
-          index: 0
-      - extendedWaitUntil:
-          visible: "attente.sans.texte"
-          timeout: 1000
-          optional: true
       - takeScreenshot: y-4-envoi
       - extendedWaitUntil:
           visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
