@@ -410,8 +410,9 @@ def ou(q):
     photo(q["nom"])
     if not l:
         raise RuntimeError(f"introuvable à l'écran : {q['label']}")
-    n = l[0]
-    return {"point": f"{round(n['x'] + n['l'] / 2)},{round(n['y'] + n['h'] * float(q.get('haut', .5)))}", "label": n["label"]}
+    n, e = l[0], noeuds()[0]
+    x, y = n["x"] + n["l"] / 2, n["y"] + n["h"] * float(q.get("haut", .5))
+    return {"point": f"{round(x)},{round(y)}", "cent": [round(100 * x / e["l"]), round(100 * y / e["h"])], "label": n["label"]}
 
 
 def toucher(q):
