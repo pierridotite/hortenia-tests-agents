@@ -2,6 +2,15 @@
 # iPhone : les deux touchers par le doigt simulé, Maestro met jusqu'à 9 s entre les deux sur un Mac chargé.
 appId: com.hortenia.app
 ---
+# Sur un petit iPhone, le geste peut être sous les onglets du bas
+- scrollUntilVisible:
+    element:
+      text: ${output.geste}
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - tapOn:
     text: ${output.geste}
     index: 0
