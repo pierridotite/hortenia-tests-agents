@@ -258,13 +258,18 @@ def tuer(q):
     return {"ok": False, "erreur": "l'appli reste en vie"}
 
 
+debut_journal = "01-01 00:00:00.000"
+
+
 def journal(q):
-    """Ce que le téléphone a noté depuis « vider=1 » sur l'appli : ses propres
-    lignes, et ce que le système lui fait (lancée, figée, fermée)."""
-    if q.get("vider"):
-        adb("logcat", "-b", "all", "-c")
-        return {}
-    brut_ = adb("logcat", "-b", "main,system,crash,events", "-d", "-v", "threadtime")
+    """Ce que le téléphone a noté depuis « depuis=1 » sur l'appli : ses propres
+    lignes, et ce que le système lui fait (lancée, figée, fermée). Sans jamais
+    vider son journal : le banc y lit le numéro de l'appareil."""
+    global debut_journal
+    if q.get("depuis"):
+        debut_journal = adb("shell", "date", "+'%m-%d %H:%M:%S.000'").strip()
+        return {"depuis": debut_journal}
+    brut_ = adb("logcat", "-b", "main,system,crash,events", "-d", "-v", "threadtime", "-t", debut_journal)  # adb protège lui-même les mots de logcat
     pids = set(re.findall(rf"Start proc (\d+):{re.escape(APPLI)}", brut_)) | set(adb("shell", "pidof", APPLI).split())
     lignes = [x for x in brut_.splitlines() if APPLI in x or (x.split() + [""] * 3)[2] in pids]
     with open(f"{d.SORTIE}/{q['nom']}-telephone.txt", "w") as f:

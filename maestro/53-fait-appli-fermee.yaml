@@ -50,7 +50,7 @@ name: 53 Fait, appli fermée
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/journal?vider=1"
+      GESTE: "/journal?depuis=1"
 - runScript:
     file: js/doigt.js
     env:
@@ -98,7 +98,7 @@ name: 53 Fait, appli fermée
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/journal?vider=1"
+      GESTE: "/journal?depuis=1"
 - runScript:
     file: js/doigt.js
     env:
