@@ -209,7 +209,8 @@ def autoriser(q):
 
 
 def banc(q):
-    r = subprocess.run([sys.executable, "outils/site_tests.py", *q["args"].split()], capture_output=True, text=True, timeout=120)
+    r = subprocess.run([sys.executable, "outils/site_tests.py", *q["args"].split()], capture_output=True, text=True, timeout=120,
+                       env={k: v for k, v in os.environ.items() if k != "UDID"})  # UDID le ferait chercher un iPhone
     with open(f"{d.SORTIE}/{q['nom']}-banc.txt", "a") as f:
         f.write(f"$ {q['args']}\n{r.stdout}{r.stderr}\n")
     try:
