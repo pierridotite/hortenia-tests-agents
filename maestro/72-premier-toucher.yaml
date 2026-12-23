@@ -62,11 +62,23 @@ name: 72 Premier toucher
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: t-1-tape
-- tapOn:
-    text: ".*Allium.sativum.*"
-    index: 0
-    retryTapIfNoChange: false
-    waitToSettleTimeoutMs: 50
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: ".*Allium.sativum.*"
+          index: 0
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "35%,43%"
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
 - extendedWaitUntil:
     visible: "attente.sans.texte"
     timeout: 2000
