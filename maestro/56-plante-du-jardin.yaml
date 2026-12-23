@@ -190,18 +190,52 @@ name: 56 Diagnostic, plante du jardin
       - waitForAnimationToEnd:
           timeout: 3000
       - takeScreenshot: y-4-reponse-posee
+      - tapOn:
+          text: "Cassissier([,.] .*)?"
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 1000
+          optional: true
+      - takeScreenshot: y-5-reprise
+      - extendedWaitUntil:
+          visible: "Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.cette.semaine|Pas.de.résultat.cette.fois"
+          timeout: 90000
+      - takeScreenshot: y-5-resultat
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: y-5-resultat-pose
       - swipe:
           direction: UP
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
-      - takeScreenshot: y-4-bas-1
+      - takeScreenshot: y-5-bas-1
       - swipe:
           direction: UP
           duration: 700
       - waitForAnimationToEnd:
           timeout: 2000
-      - takeScreenshot: y-4-bas-2
+      - takeScreenshot: y-5-bas-2
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-5-bas-3
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-5-bas-4
+      - swipe:
+          direction: UP
+          duration: 700
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: y-5-bas-5
 - runFlow:
     when:
       notVisible: ".*Quelle.est.cette.plante.*"
