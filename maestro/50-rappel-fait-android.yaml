@@ -94,7 +94,7 @@ name: 50 Fait sur un rappel, Android
     text: "Fait"
     optional: true
 - extendedWaitUntil:
-    notVisible: "Pailler les fraisiers.*"
+    notVisible: ".*ailler les fraisiers.*"
     timeout: 25000
     optional: true
 - runScript:
@@ -127,7 +127,7 @@ name: 50 Fait sur un rappel, Android
     env:
       GESTE: "/volet?nom=r-3&attendre=120"
 - tapOn:
-    text: "Pailler les fraisiers.*"
+    text: ".*ailler les fraisiers.*"
     index: 0
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Planning|Continuer)([,.] .*)?|Marquer comme fait.*"
