@@ -48,6 +48,12 @@ name: 55 Bas du téléphone
     optional: true
 - waitForAnimationToEnd:
     timeout: 5000
+- takeScreenshot: z-5-vera-arrivee
+- tapOn:
+    text: "Sur.la.leçon.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: z-5-vera-clavier
 - hideKeyboard:
     optional: true
