@@ -1,0 +1,151 @@
+# Le bouton « Fait » d'un rappel sur Android, appli fermée par le système, et
+# rien d'autre (la seule partie du parcours 52 qui échouait) : une fois comme au
+# matin, une fois avec un Android qui ne fige plus l'appli. Le journal du
+# téléphone dit ce qui s'est passé entre le doigt et le serveur.
+# Chaque étape est photographiée avant tout jugement : les contrôles sont à la fin.
+appId: com.hortenia.app
+name: 53 Fait, appli fermée
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+# La permission, puis un lancement : l'appli envoie son adresse au serveur
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/autoriser"
+- launchApp:
+    stopApp: true
+# Au deuxième lancement, l'appli demande l'accord pour la mesure des publicités
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Planning|Refuser)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Planning)([,.] .*)?"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 8000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/banc?nom=r-0&args=imposer T10=B"
+      EXIGE: "non"
+
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# 1. Fermée par le système, comme au matin
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tuer"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/journal?vider=1"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pousser?nom=r-1&args=rappel_jour geste=un version=B"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-1&attendre=120"
+- tapOn:
+    text: "Fait"
+    optional: true
+- extendedWaitUntil:
+    notVisible: ".*ailler les fraisiers.*"
+    timeout: 60000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-1-apres"
+      EXIGE: "non"
+- evalScript: ${output.reste1 = output.doigt.neuves.length}
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/journal?nom=r-1"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/ranger"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/banc?nom=r-1&args=evenements 40"
+      EXIGE: "non"
+- evalScript: "${output.coches1 = (output.doigt.reponse.evenements || []).filter(function (e) { return e.evenement == 'tache_cochee' && e.proprietes.depuis == 'notification' }).length}"
+
+# 2. La même chose, Android ne fige plus l'appli
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tuer"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/journal?vider=1"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pousser?nom=r-2&args=rappel_jour geste=un version=B"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-2&attendre=120"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/degeler"
+      EXIGE: "non"
+- tapOn:
+    text: "Fait"
+    optional: true
+- extendedWaitUntil:
+    notVisible: ".*ailler les fraisiers.*"
+    timeout: 60000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-2-apres"
+      EXIGE: "non"
+- evalScript: ${output.reste2 = output.doigt.neuves.length}
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/journal?nom=r-2"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/ranger"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/banc?nom=r-2&args=evenements 40"
+      EXIGE: "non"
+- evalScript: "${output.coches2 = (output.doigt.reponse.evenements || []).filter(function (e) { return e.evenement == 'tache_cochee' && e.proprietes.depuis == 'notification' }).length}"
+
+- assertTrue:
+    condition: ${output.reste1 == 0 && output.coches1 == 1}
+    label: "Appli fermée : « Fait » coche le geste et le rappel s'en va"
+- assertTrue:
+    condition: ${output.reste2 == 0 && output.coches2 == 2}
+    label: "La même chose quand Android ne fige pas l'appli"

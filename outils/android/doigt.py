@@ -9,7 +9,8 @@ En plus : /dessin?…&pouce=oui (posé au bord avant le tour) ou &paume=oui (pos
 Les vraies notifications (serveur, Google, téléphone) : /autoriser (la permission, sans la
 fenêtre du système), /banc?args=imposer T10=B (outils/site_tests.py), /pousser?args=rappel_jour geste=un version=B,
 /volet?nom=X&attendre=90 (celle qui vient d'arriver : son titre, ses boutons, qui l'a posée),
-/tuer (l'appli fermée par le système, comme après une nuit), /ranger (le volet refermé)."""
+/tuer (l'appli fermée par le système, comme après une nuit), /ranger (le volet refermé),
+/journal (ce que le téléphone a noté sur l'appli), /degeler (Android ne la fige plus)."""
 import json, os, re, struct, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as ET
 from http.server import HTTPServer
@@ -257,9 +258,29 @@ def tuer(q):
     return {"ok": False, "erreur": "l'appli reste en vie"}
 
 
+def journal(q):
+    """Ce que le téléphone a noté depuis « vider=1 » sur l'appli : ses propres
+    lignes, et ce que le système lui fait (lancée, figée, fermée)."""
+    if q.get("vider"):
+        adb("logcat", "-b", "all", "-c")
+        return {}
+    brut_ = adb("logcat", "-b", "main,system,crash,events", "-d", "-v", "threadtime")
+    pids = set(re.findall(rf"Start proc (\d+):{re.escape(APPLI)}", brut_)) | set(adb("shell", "pidof", APPLI).split())
+    lignes = [x for x in brut_.splitlines() if APPLI in x or (x.split() + [""] * 3)[2] in pids]
+    with open(f"{d.SORTIE}/{q['nom']}-telephone.txt", "w") as f:
+        f.write("\n".join(lignes) + "\n")
+    return {"lignes": len(lignes), "figee": [x.strip()[:160] for x in lignes if re.search(r"freez|froze", x, re.I)][-6:]}
+
+
+def degeler(q):
+    """Dix secondes après son dernier travail, Android 14 et plus fige une appli
+    en arrière-plan. Ici, plus jamais, pour savoir si c'est lui qui l'arrête."""
+    return {"reponse": adb("shell", "am", "unfreeze", "--sticky", APPLI).strip()[-200:]}
+
+
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
 d.ROUTES.update({"/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/autoriser": autoriser, "/banc": banc,
-                 "/pousser": pousser, "/volet": volet, "/ranger": ranger, "/tuer": tuer})
+                 "/pousser": pousser, "/volet": volet, "/ranger": ranger, "/tuer": tuer, "/journal": journal, "/degeler": degeler})
 
 if __name__ == "__main__":
     HTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8765), d.Doigt).serve_forever()
