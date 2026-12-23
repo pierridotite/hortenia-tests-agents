@@ -43,6 +43,16 @@ def axe(*a, delai=60):
     return r.stdout
 
 
+def une_fois(*a):
+    """Un geste qu'il ne faut pas rejouer. Sur iOS 27, AXe se dit parfois coupé
+    alors que le geste est passé : c'est l'écran qui dira ce qu'il en est."""
+    try:
+        axe(*a)
+    except RuntimeError as e:
+        if "may have been sent" not in str(e):
+            raise
+
+
 def photo(nom):
     f = f"{SORTIE}/{nom}.png"
     subprocess.run(["xcrun", "simctl", "io", UDID, "screenshot", f], capture_output=True, timeout=30)
@@ -315,17 +325,17 @@ def widget(q):
     for essai in range(6):
         n = aller_a_l_icone(q.get("icone", "Vernelia"))
         x, y = round(n["x"] + n["l"] / 2), round(n["y"] + n["h"] * .4)
-        axe("touch", "-x", x, "-y", y, "--down", "--up", "--delay", 1)  # plus long, iOS passe au rangement des icônes
+        une_fois("touch", "-x", x, "-y", y, "--down", "--up", "--delay", 1)  # plus long, iOS passe au rangement des icônes
         time.sleep(1.5)
         photo(f"{q['nom']}-{essai + 1}-menu")
         l = a_lecran(taille)
         if l:
-            axe("tap", "-x", round(l[0]["x"] + l[0]["l"] / 2), "-y", round(l[0]["y"] + l[0]["h"] / 2))
+            une_fois("tap", "-x", round(l[0]["x"] + l[0]["l"] / 2), "-y", round(l[0]["y"] + l[0]["h"] / 2))
             time.sleep(3)
             photo(f"{q['nom']}-{essai + 1}-pose")
             return {"menus": essai + 1, "taille": l[0]["label"]}
         brut(f"{q['nom']}-{essai + 1}")
-        axe("tap", "-x", 8, "-y", 8)  # à côté du menu : il se ferme
+        une_fois("tap", "-x", 8, "-y", 8)  # à côté du menu : il se ferme
         time.sleep(6)
     raise RuntimeError("aucune taille de widget au menu de l'icône")
 
@@ -339,7 +349,7 @@ def toucher(q):
     n = l[int(q.get("i", 0))]
     x, y = n["x"] + n["l"] / 2 + float(q.get("dx", 0)), n["y"] + n["h"] / 2 + float(q.get("dy", 0))
     photo(f"{q['nom']}-0")
-    axe("tap", "-x", round(x), "-y", round(y))
+    une_fois("tap", "-x", round(x), "-y", round(y))
     debut, prises = time.time(), []
     for t in [float(v) for v in q.get("temps", "1").split(",")]:
         time.sleep(max(0, t - (time.time() - debut)))
