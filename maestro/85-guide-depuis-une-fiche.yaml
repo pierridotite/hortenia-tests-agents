@@ -28,7 +28,7 @@ name: 85 Guide depuis une fiche
 - waitForAnimationToEnd:
     timeout: 4000
 - tapOn:
-    text: "Voir.la.fiche.*"
+    text: "(.*[ :.]+)?[Vv]oir.la.fiche.*"
     index: 0
 - waitForAnimationToEnd:
     timeout: 6000
