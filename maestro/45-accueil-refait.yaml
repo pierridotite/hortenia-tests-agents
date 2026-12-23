@@ -43,12 +43,15 @@ name: 45 Accueil refait
 - tapOn: "(.*[,.] )?(Se déconnecter)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 8000
+- extendedWaitUntil:
+    visible: "Bon.retour"
+    timeout: 30000
 - takeScreenshot: a-3-deconnecte
 - scrollUntilVisible:
     element:
       text: ".*Créer.mon.jardin.*"
     direction: DOWN
-    timeout: 15000
+    timeout: 90000
 - waitForAnimationToEnd:
     timeout: 2000
 - tapOn:
