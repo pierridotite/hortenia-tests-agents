@@ -10,7 +10,10 @@ Les vraies notifications (serveur, Google, téléphone) : /autoriser (la permiss
 fenêtre du système), /banc?args=imposer T10=B (outils/site_tests.py), /pousser?args=rappel_jour geste=un version=B,
 /volet?nom=X&attendre=90 (celle qui vient d'arriver : son titre, ses boutons, qui l'a posée),
 /tuer (l'appli fermée par le système, comme après une nuit), /ranger (le volet refermé),
-/journal (ce que le téléphone a noté sur l'appli), /degeler (Android ne la fige plus)."""
+/journal (ce que le téléphone a noté sur l'appli), /degeler (Android ne la fige plus).
+
+Celles que l'appli a confiées au téléphone pour plus tard (les rappels de Vera) : /prevues
+(leurs heures), /avancer (l'horloge passe juste après la prochaine, qui part aussitôt)."""
 import json, os, re, struct, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as ET
 from http.server import HTTPServer
@@ -283,9 +286,27 @@ def degeler(q):
     return {"reponse": adb("shell", "am", "unfreeze", "--sticky", APPLI).strip()[-200:]}
 
 
+def prevues(q=None):
+    vues = {int(w) // 1000 for w, tag in re.findall(rf"Alarm\{{\w+ type \d origWhen (\d+) whenElapsed -?\d+ {re.escape(APPLI)}\}}\s+tag=(\S+)",
+                                                   adb("shell", "dumpsys", "alarm")) if "expo.modules.notifications" in tag}
+    return {"quand": sorted(vues), "prevues": [adb("shell", "date", "-d", f"@{s}", "+%d/%m_%H:%M").strip() for s in sorted(vues)]}
+
+
+def avancer(q):
+    p = prevues()
+    if not p["quand"]:
+        return {"ok": False, "erreur": "aucune notification prévue sur le téléphone"}
+    connues.clear()
+    connues.update(n["cle"] for n in notifications())
+    adb("shell", "settings", "put", "global", "auto_time", "0")
+    adb("shell", "date", f"@{p['quand'][0] + 60 * int(q.get('minutes', 30))}")
+    return {"prevues": p["prevues"], "maintenant": adb("shell", "date", "+%d/%m_%H:%M").strip()}
+
+
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
 d.ROUTES.update({"/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/autoriser": autoriser, "/banc": banc,
-                 "/pousser": pousser, "/volet": volet, "/ranger": ranger, "/tuer": tuer, "/journal": journal, "/degeler": degeler})
+                 "/pousser": pousser, "/volet": volet, "/ranger": ranger, "/tuer": tuer, "/journal": journal, "/degeler": degeler,
+                 "/prevues": prevues, "/avancer": avancer})
 
 if __name__ == "__main__":
     HTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8765), d.Doigt).serve_forever()

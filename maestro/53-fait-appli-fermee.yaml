@@ -1,8 +1,8 @@
-# Le bouton « Fait » d'un rappel sur Android, appli fermée par le système, et
-# rien d'autre (la seule partie du parcours 52 qui échouait) : une fois comme au
-# matin, une fois avec un Android qui ne fige plus l'appli. Le journal du
-# téléphone dit ce qui s'est passé entre le doigt et le serveur.
-# Chaque étape est photographiée avant tout jugement : les contrôles sont à la fin.
+# Les boutons d'un rappel sur Android quand l'appli est fermée : « Fait » (le serveur coche, le
+# rappel s'en va, l'appli reste fermée) et « Plus tard ce soir » (un rappel de Vera, redit à
+# 20 h 30). Puis l'appli s'ouvre comme d'habitude, juste après un « Fait » ou plus tard, quand
+# son moteur sans écran s'est déjà arrêté. Chaque étape est photographiée, le journal du
+# téléphone gardé ; les contrôles sont à la fin.
 appId: com.hortenia.app
 name: 53 Fait, appli fermée
 ---
@@ -86,8 +86,10 @@ name: 53 Fait, appli fermée
     notVisible: ".*ailler les fraisiers.*"
     timeout: 60000
     optional: true
-- waitForAnimationToEnd:
-    timeout: 6000
+- extendedWaitUntil:
+    visible: "Rien.de.tel.a.l.ecran"
+    timeout: 3000
+    optional: true
 - runScript:
     file: js/doigt.js
     env:
@@ -97,24 +99,30 @@ name: 53 Fait, appli fermée
 - runScript:
     file: js/doigt.js
     env:
+      GESTE: "/ranger"
+- evalScript: ${output.coches1 = 0}
+- repeat:
+    times: 9
+    while:
+      true: ${output.coches1 < 2}
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/banc?nom=r-1&args=evenements 40"
+            EXIGE: "non"
+      - evalScript: "${output.coches1 = (output.doigt.reponse.evenements || []).filter(function (e) { return e.evenement == 'tache_cochee' && e.proprietes.depuis == 'notification' }).length}"
+      - extendedWaitUntil:
+          visible: "Rien.de.tel.a.l.ecran"
+          timeout: 5000
+          optional: true
+- runScript:
+    file: js/doigt.js
+    env:
       GESTE: "/journal?nom=r-1"
       EXIGE: "non"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/ranger"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/banc?nom=r-1&args=evenements 40"
-      EXIGE: "non"
-- evalScript: "${output.coches1 = (output.doigt.reponse.evenements || []).filter(function (e) { return e.evenement == 'tache_cochee' && e.proprietes.depuis == 'notification' }).length}"
 
-# 2. La même chose, Android ne fige plus l'appli
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/tuer"
+# 2. Encore un, dans la foulée : l'appli n'est pas refermée, son moteur sans écran s'est arrêté
 - runScript:
     file: js/doigt.js
     env:
@@ -127,11 +135,6 @@ name: 53 Fait, appli fermée
     file: js/doigt.js
     env:
       GESTE: "/volet?nom=r-2&attendre=120"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/degeler"
-      EXIGE: "non"
 - tapOn:
     text: "Fait"
     optional: true
@@ -139,8 +142,10 @@ name: 53 Fait, appli fermée
     notVisible: ".*ailler les fraisiers.*"
     timeout: 60000
     optional: true
-- waitForAnimationToEnd:
-    timeout: 6000
+- extendedWaitUntil:
+    visible: "Rien.de.tel.a.l.ecran"
+    timeout: 3000
+    optional: true
 - runScript:
     file: js/doigt.js
     env:
@@ -150,22 +155,232 @@ name: 53 Fait, appli fermée
 - runScript:
     file: js/doigt.js
     env:
+      GESTE: "/ranger"
+- evalScript: ${output.coches2 = 0}
+- repeat:
+    times: 9
+    while:
+      true: ${output.coches2 < 3}
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/banc?nom=r-2&args=evenements 40"
+            EXIGE: "non"
+      - evalScript: "${output.coches2 = (output.doigt.reponse.evenements || []).filter(function (e) { return e.evenement == 'tache_cochee' && e.proprietes.depuis == 'notification' }).length}"
+      - extendedWaitUntil:
+          visible: "Rien.de.tel.a.l.ecran"
+          timeout: 5000
+          optional: true
+
+# 3. L'appli s'ouvre ensuite comme d'habitude
+- evalScript: ${output.ouverte2 = false}
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Planning|Continuer|Fermer)([,.] .*)?"
+    timeout: 60000
+    optional: true
+- takeScreenshot: r-2-ouverte
+- extendedWaitUntil:
+    visible: "Rien.de.tel.a.l.ecran"
+    timeout: 6000
+    optional: true
+- takeScreenshot: r-2-ouverte-6s
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Planning|Continuer|Fermer)([,.] .*)?"
+    commands:
+      - evalScript: ${output.ouverte2 = true}
+- runScript:
+    file: js/doigt.js
+    env:
       GESTE: "/journal?nom=r-2"
+      EXIGE: "non"
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# 4. Fermée, « Fait », et l'appli ouverte aussitôt
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tuer"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/journal?depuis=1"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pousser?nom=r-3&args=rappel_jour geste=un version=B"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-3&attendre=120"
+- tapOn:
+    text: "Fait"
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/ranger"
+- evalScript: ${output.ouverte3 = false}
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Planning|Continuer|Fermer)([,.] .*)?"
+    timeout: 60000
+    optional: true
+- takeScreenshot: r-3-ouverte
+- extendedWaitUntil:
+    visible: "Rien.de.tel.a.l.ecran"
+    timeout: 6000
+    optional: true
+- takeScreenshot: r-3-ouverte-6s
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Planning|Continuer|Fermer)([,.] .*)?"
+    commands:
+      - evalScript: ${output.ouverte3 = true}
+- evalScript: ${output.coches3 = 0}
+- repeat:
+    times: 9
+    while:
+      true: ${output.coches3 < 4}
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/banc?nom=r-3&args=evenements 40"
+            EXIGE: "non"
+      - evalScript: "${output.coches3 = (output.doigt.reponse.evenements || []).filter(function (e) { return e.evenement == 'tache_cochee' && e.proprietes.depuis == 'notification' }).length}"
+      - extendedWaitUntil:
+          visible: "Rien.de.tel.a.l.ecran"
+          timeout: 5000
+          optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/journal?nom=r-3"
+      EXIGE: "non"
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# 5. Fermée, et le rappel lui-même touché, pas son bouton : il ouvre l'appli, comme avant
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tuer"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/journal?depuis=1"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pousser?nom=r-4&args=rappel_jour geste=un version=B"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=r-4&attendre=120"
+- tapOn:
+    text: ".*ailler les fraisiers.*"
+    optional: true
+- evalScript: ${output.ouverte4 = false}
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Planning|Continuer|Fermer)([,.] .*)?"
+    timeout: 60000
+    optional: true
+- takeScreenshot: r-4-ouverte
+- extendedWaitUntil:
+    visible: "Rien.de.tel.a.l.ecran"
+    timeout: 6000
+    optional: true
+- takeScreenshot: r-4-ouverte-6s
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Planning|Continuer|Fermer)([,.] .*)?"
+    commands:
+      - evalScript: ${output.ouverte4 = true}
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/journal?nom=r-4"
+      EXIGE: "non"
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# 6. Un rappel de Vera, posé par l'appli sur le téléphone : l'horloge avance jusqu'à lui.
+# « Plus tard ce soir » le redit à 20 h 30, l'appli toujours fermée.
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tuer"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/journal?depuis=1"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/avancer?nom=v-1"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=v-1&attendre=120"
+      EXIGE: "non"
+- tapOn:
+    text: "Plus tard ce soir"
+    optional: true
+- extendedWaitUntil:
+    visible: "Rien.de.tel.a.l.ecran"
+    timeout: 3000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/volet?nom=v-1-apres"
+      EXIGE: "non"
+- evalScript: ${output.reste5 = output.doigt.neuves.length}
+- extendedWaitUntil:
+    visible: "Rien.de.tel.a.l.ecran"
+    timeout: 12000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/prevues?nom=v-1"
+      EXIGE: "non"
+- evalScript: "${output.ceSoir = (output.doigt.prevues || []).filter(function (h) { return h.slice(-5) == '20:30' }).length}"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/journal?nom=v-1"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
     env:
       GESTE: "/ranger"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/banc?nom=r-2&args=evenements 40"
-      EXIGE: "non"
-- evalScript: "${output.coches2 = (output.doigt.reponse.evenements || []).filter(function (e) { return e.evenement == 'tache_cochee' && e.proprietes.depuis == 'notification' }).length}"
 
 - assertTrue:
     condition: ${output.reste1 == 0 && output.coches1 == 2}
     label: "Appli fermée : « Fait » coche le geste et le rappel s'en va"
 - assertTrue:
     condition: ${output.reste2 == 0 && output.coches2 == 3}
-    label: "La même chose quand Android ne fige pas l'appli"
+    label: "Un deuxième « Fait » dans la foulée"
+- assertTrue:
+    condition: ${output.ouverte2}
+    label: "L'appli s'ouvre ensuite comme d'habitude"
+- assertTrue:
+    condition: ${output.ouverte3 && output.coches3 == 4}
+    label: "L'appli ouverte juste après « Fait »"
+- assertTrue:
+    condition: ${output.ouverte4}
+    label: "Le rappel touché ouvre l'appli"
+- assertTrue:
+    condition: ${output.reste5 == 0 && output.ceSoir > 0}
+    label: "« Plus tard ce soir » redit le rappel à 20 h 30"
