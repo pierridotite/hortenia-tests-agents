@@ -36,7 +36,7 @@ name: 46 Petit widget
     optional: true
 - takeScreenshot: w-2-jardin
 - tapOn:
-    text: "(.*[,.] )?(Fait|C.est.fait)([,.] .*)?"
+    text: "Marquer.comme.fait.*"
     optional: true
 - waitForAnimationToEnd:
     timeout: 6000
@@ -49,66 +49,26 @@ name: 46 Petit widget
     timeout: 12000
     optional: true
 - takeScreenshot: w-2-apres
-- pressKey: Home
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: w-3-accueil
-- swipe:
-    start: 15%, 50%
-    end: 85%, 50%
-    duration: 400
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: w-3-a-gauche
-- pressKey: Home
-- waitForAnimationToEnd:
-    timeout: 3000
+# L'écran d'accueil d'iOS au doigt simulé : appui long, « + » ou « Modifier », la galerie, Vernelia, « Ajouter le widget »
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/suite?nom=w-ios&pas=home;tenir:200,560;^(Modifier|Edit|Ajouter)$;^(Ajouter.un.widget|Add.Widget);(Rechercher|Search);ecrire:Vernelia;^Vernelia;(Ajouter.le.widget|Add.Widget);^(OK|Terminé|Done)$;attendre:6"
+      EXIGE: "non"
+- takeScreenshot: w-9-pose
+# Second chemin : l'appui long sur l'icône de l'appli propose les tailles du widget
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/suite?nom=w-icone&pas=home;home;attendre:2"
+      EXIGE: "non"
 - longPressOn:
-    point: "50%,72%"
-- waitForAnimationToEnd:
-    timeout: 4000
-- takeScreenshot: w-4-tremble
-# iOS 26 : « + » en haut à gauche, ou « Modifier » puis « Ajouter un widget »
-- tapOn:
-    point: "20%,4%"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: w-5-menu
-- tapOn:
-    text: "Ajouter un widget|Ajouter widget|Add Widget|Ajouter des widgets"
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: w-6-galerie
-- tapOn:
-    text: "Rechercher.*|Search.*"
-    optional: true
-- inputText:
     text: "Vernelia"
     optional: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: w-7-cherche
-- tapOn:
-    text: "Vernelia.*"
-    index: 1
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: w-8-tailles
-- tapOn:
-    text: ".*(Ajouter le widget|Ajouter un widget|Add Widget).*"
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- tapOn:
-    text: "OK|Terminé|Done"
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: w-9-pose
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 20000
-    optional: true
-- takeScreenshot: w-10-apres
+- takeScreenshot: w-11-icone
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/suite?nom=w-icone-menu&pas=attendre:1;(Petit|Small|widget|Widget);attendre:6"
+      EXIGE: "non"
+- takeScreenshot: w-12-icone

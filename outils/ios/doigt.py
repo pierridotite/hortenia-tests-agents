@@ -283,8 +283,14 @@ def presser(q):
                 raise RuntimeError(f"introuvable : {motif}")
             time.sleep(0.1)
         n = l[-1]
-        axe("tap", "-x", n["x"] + n["l"] / 2, "-y", n["y"] + n["h"] / 2)
-        return time.time()
+        for essai in range(5):  # AXe refuse parfois un appui quand le Mac est chargé
+            try:
+                axe("tap", "-x", n["x"] + n["l"] / 2, "-y", n["y"] + n["h"] / 2)
+                return time.time()
+            except RuntimeError as e:
+                if "refused" not in str(e) or essai == 4:
+                    raise
+                time.sleep(0.4)
     t0 = toucher(q["label"])
     if not q.get("puis"):
         return {"touche": q["label"]}
@@ -293,7 +299,40 @@ def presser(q):
     return {"apres": round(t1 - t0, 1)}
 
 
-ROUTES = {"/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
+def suite(q):
+    """Des pas séparés par « ; » : home, tenir:x,y, point:x,y, REGEX (toucher ce nom), attendre:s. Photo et noms à chaque pas."""
+    dit = []
+    for k, pas in enumerate(q["pas"].split(";")):
+        try:
+            if pas == "home":
+                axe("button", "home")
+            elif pas.startswith("attendre:"):
+                time.sleep(float(pas[9:]))
+            elif pas.startswith(("tenir:", "point:")):
+                x, y = pas[6:].split(",")
+                if pas[0] == "t":
+                    axe("touch", "-x", x, "-y", y, "--down", "--up", "--delay", "1.6")
+                else:
+                    axe("tap", "-x", x, "-y", y)
+            elif pas.startswith("ecrire:"):
+                axe("type", pas[7:])
+            else:
+                n = trouver(pas, 0, 6)
+                axe("tap", "-x", n["x"] + n["l"] / 2, "-y", n["y"] + n["h"] / 2)
+            vu = "ok"
+        except Exception as e:
+            vu = str(e)[:160]
+        time.sleep(1.5)
+        photo(f"{q['nom']}-{k}")
+        try:
+            noms = [f"{n['label']}@{round(n['x'] + n['l'] / 2)},{round(n['y'] + n['h'] / 2)}" for n in noeuds() if n["label"]][:40]
+        except Exception:
+            noms = []
+        dit.append({"pas": pas, "vu": vu, "noms": noms})
+    return {"suite": dit}
+
+
+ROUTES = {"/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
 
 
 class Doigt(BaseHTTPRequestHandler):
