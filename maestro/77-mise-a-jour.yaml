@@ -420,12 +420,12 @@ name: 77 Mise à jour depuis la 2.0.1
           timeout: 4000
       - scrollUntilVisible:
           element:
-            text: "À.faire.cette.semaine.*"
+            text: "À.faire.cette.semaine"
           direction: DOWN
           timeout: 10000
           optional: true
       - tapOn:
-          text: "À.faire.cette.semaine.*"
+          text: "À.faire.cette.semaine"
           index: 0
           optional: true
       - waitForAnimationToEnd:
@@ -473,12 +473,12 @@ name: 77 Mise à jour depuis la 2.0.1
           timeout: 4000
       - scrollUntilVisible:
           element:
-            text: "Votre.chemin.*"
+            text: "Votre.chemin"
           direction: DOWN
           timeout: 10000
           optional: true
       - tapOn:
-          text: "Votre.chemin.*"
+          text: "Votre.chemin"
           index: 0
           optional: true
       - waitForAnimationToEnd:

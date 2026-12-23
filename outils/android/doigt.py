@@ -194,12 +194,14 @@ def installer(q):
 def reseau(q):
     coupe = q["etat"] == "coupe"
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable" if coupe else "disable")
-    fin = time.time() + 40
+    # pas de ping : l'émulateur ne le laisse pas sortir. Une connexion, puis l'avis d'Android.
+    fin = time.time() + 60
     while True:
         time.sleep(2)
-        joint = "1 received" in adb("shell", "ping -c 1 -W 3 8.8.8.8")
+        joint = "OUVERT" in adb("shell", "echo | nc -w 4 1.1.1.1 443 >/dev/null 2>&1 && echo OUVERT")
         if joint != coupe or time.time() > fin:
-            return {"joint": joint, "ok": joint != coupe}
+            avion = adb("shell", "settings get global airplane_mode_on").strip()
+            return {"joint": joint, "avion": avion, "ok": avion == ("1" if coupe else "0")}
 
 
 def rappels(q):
