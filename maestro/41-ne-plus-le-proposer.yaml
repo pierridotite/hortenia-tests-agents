@@ -1,0 +1,97 @@
+# 2.1.0 (153) : Planning, un geste proposé écarté par « Pas pour vous ? Ne plus le proposer », rendu par « Annuler »,
+# écarté de nouveau ; il ne revient pas après relance.
+appId: com.hortenia.app
+name: 41 Ne plus le proposer
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e-0-jardin
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: e-1-planning
+- copyTextFrom:
+    text: "(Planter|Semer|Pailler|Protéger|Diviser|Récolter) .*, .*"
+    index: 0
+- evalScript: ${output.geste = maestro.copiedText.split(',')[0].replace(/[^A-Za-z0-9]/g, '.') + ',.*'}
+- evalScript: ${console.log('geste ' + output.geste)}
+- tapOn:
+    text: ${output.geste}
+    index: 0
+- extendedWaitUntil:
+    visible: "Modifier"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: e-2-fiche
+- scrollUntilVisible:
+    element:
+      text: ".*Ne.plus.le.proposer.*"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: e-2-fiche-bas
+- tapOn: ".*Ne.plus.le.proposer.*"
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: e-3-ecarte
+- tapOn: "Annuler"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: e-4-annule
+- assertVisible: ${output.geste}
+- tapOn:
+    text: ${output.geste}
+    index: 0
+- extendedWaitUntil:
+    visible: "Modifier"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element:
+      text: ".*Ne.plus.le.proposer.*"
+    direction: DOWN
+    timeout: 10000
+- tapOn: ".*Ne.plus.le.proposer.*"
+- waitForAnimationToEnd:
+    timeout: 9000
+- takeScreenshot: e-5-ecarte-encore
+- assertNotVisible: ${output.geste}
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: e-6-jardin
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: e-6-planning
+- assertNotVisible: ${output.geste}
+- swipe:
+    direction: UP
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: e-6-planning-bas
+- assertNotVisible: ${output.geste}
