@@ -1,5 +1,5 @@
 # Lecture seule : versionCodes envoyés à Google Play et état de chaque piste
-# (test interne, production...), nom des abonnements. Ne modifie rien. Clé : PLAY_SERVICE_ACCOUNT_JSON.
+# (test interne, production...), nom des abonnements et essais gratuits. Ne modifie rien. Clé : PLAY_SERVICE_ACCOUNT_JSON.
 name: Android - état Play
 
 on:
@@ -42,3 +42,13 @@ jobs:
               noms = ", ".join(f"{l['languageCode']} « {l['title']} »" for l in a.get("listings", []))
               formules = ", ".join(f"{b['basePlanId']} ({b['state']})" for b in a.get("basePlans", []))
               print(f"abonnement {a['productId']} : {noms} ; formules : {formules}")
+              # L'essai gratuit de chaque formule : son état, sa durée, ses pays
+              for b in a.get("basePlans", []):
+                  o = requests.get(f"{base}/subscriptions/{a['productId']}/basePlans/{b['basePlanId']}/offers?pageSize=50", headers=h, timeout=30)
+                  print(f"  {b['basePlanId']} : HTTP {o.status_code}, {len(b.get('regionalConfigs', []))} pays")
+                  for f in o.json().get("subscriptionOffers", []):
+                      phases = " puis ".join(
+                          f"{p.get('duration')} x{p.get('recurrenceCount')} " + ("gratuit" if any("free" in r for r in p.get("regionalConfigs", [])) else "payant")
+                          for p in f.get("phases", []))
+                      ouverts = [r["regionCode"] for r in f.get("regionalConfigs", []) if r.get("newSubscriberAvailability")]
+                      print(f"    offre {f['offerId']} ({f['state']}) : {phases} ; {len(ouverts)} pays ; France : {'oui' if 'FR' in ouverts else 'non'}")

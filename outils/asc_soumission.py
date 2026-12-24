@@ -9,6 +9,7 @@
               traité), écrit les nouveautés fr-FR.
 - age / age-messagerie : lit / coche « Messaging and Chat » du classement par âge.
 - abonnements : lit le nom des abonnements et le délai de grâce ; ne change rien.
+- essais    : lit l'essai gratuit de chaque abonnement (durée, dates, pays) ; ne change rien.
 - grace / grace-couper : règle le délai de grâce (16 jours, essais compris) / l'éteint.
 - captures-etat / captures : liste / remplace les captures iPhone en, de, es.
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
@@ -160,6 +161,29 @@ if action == "abonnements":
             f"{l['attributes']['locale']} « {l['attributes']['name']} » ({l['attributes'].get('state')})" for l in locs))
     g = api("GET", f"/v1/apps/{APP}/subscriptionGracePeriod", ok404=True)
     dire("délai de grâce : " + (json.dumps((g.get("data") or {}).get("attributes")) if g else "jamais réglé"))
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0)
+
+
+# « essais » (lecture seule) : l'essai gratuit attaché à chaque abonnement, avec
+# ses dates et ses pays. Une offre de lancement dont la date de fin est passée
+# n'est plus montrée au moment de payer, et l'appli ne le sait pas.
+if action == "essais":
+    for p, s in sorted(abonnements().items()):
+        offres, chemin = {}, f"/v1/subscriptions/{s['id']}/introductoryOffers?include=territory&limit=200"
+        while chemin:
+            page = api("GET", chemin)
+            for o in page["data"]:
+                a = o["attributes"]
+                cle = tuple(str(a.get(k) or "") for k in ("offerMode", "duration", "numberOfPeriods", "startDate", "endDate"))
+                pays = ((o.get("relationships") or {}).get("territory") or {}).get("data") or {}
+                offres.setdefault(cle, []).append(pays.get("id") or "tous")
+            suite = (page.get("links") or {}).get("next") or ""
+            chemin = suite.replace("https://api.appstoreconnect.apple.com", "")
+        dire(f"abonnement {p} ({s['attributes']['state']}) : {sum(map(len, offres.values()))} offre(s) de lancement")
+        for (mode, duree, nombre, debut, fin), pays in sorted(offres.items(), key=lambda x: -len(x[1])):
+            dire(f"  {mode} {duree} x{nombre}, du {debut or 'début'} au {fin or 'sans fin'} : {len(pays)} pays"
+                 f" ({', '.join(sorted(pays)[:6])}{'…' if len(pays) > 6 else ''}) ; France : {'oui' if {'FRA', 'tous'} & set(pays) else 'non'}")
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
 
