@@ -1,0 +1,246 @@
+# 2.1.0 (164) : l'offre redessinée ouverte par « 3D », le profil et les réglages ; filmée pour l'image qui change. Rien n'est acheté.
+appId: com.hortenia.app
+name: 109 Les portes de l'offre
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "3D|Voir.votre.jardin.en.3D"
+    index: 0
+- extendedWaitUntil:
+    visible: "Fermer"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- startRecording: o-1-3d-film
+- takeScreenshot: o-1-3d-1
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-1-3d-2
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-1-3d-3
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-1-3d-4
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-1-3d-5
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-1-3d-6
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-1-3d-7
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- stopRecording
+- swipe:
+    start: "50%,72%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: o-1-3d-bas
+- swipe:
+    start: "50%,35%"
+    end: "50%,75%"
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Fermer"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Fermer|Continuer.avec.la.version.gratuite|Non.merci"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: o-1-ferme
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: o-2-profil
+- scrollUntilVisible:
+    element:
+      text: ".*Passer.à.Vernelia.Plus.*"
+    direction: DOWN
+    timeout: 20000
+    optional: true
+- tapOn:
+    text: ".*Passer.à.Vernelia.Plus.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Fermer"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- startRecording: o-2-offre-film
+- takeScreenshot: o-2-offre-1
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-2-offre-2
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-2-offre-3
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-2-offre-4
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-2-offre-5
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-2-offre-6
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-2-offre-7
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- stopRecording
+- swipe:
+    start: "50%,72%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: o-2-offre-bas
+- swipe:
+    start: "50%,35%"
+    end: "50%,75%"
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Fermer"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Fermer|Continuer.avec.la.version.gratuite|Non.merci"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: o-2-ferme
+- runFlow: sous/reglages.yaml
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: o-3-parametres
+- tapOn:
+    text: "Vernelia.Plus.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Fermer"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 2000
+- startRecording: o-3-offre-film
+- takeScreenshot: o-3-offre-1
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-3-offre-2
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-3-offre-3
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-3-offre-4
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-3-offre-5
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-3-offre-6
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: o-3-offre-7
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- stopRecording
+- swipe:
+    start: "50%,72%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: o-3-offre-bas
+- swipe:
+    start: "50%,35%"
+    end: "50%,75%"
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Fermer"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Fermer|Continuer.avec.la.version.gratuite|Non.merci"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: o-3-ferme

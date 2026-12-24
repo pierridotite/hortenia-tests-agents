@@ -1,0 +1,270 @@
+# 2.1.0 (164) : le réseau coupé, la photo du mois et la note de l'année ; ce qui est dit, ce qui est coché, ce qui revient avec le réseau.
+appId: com.hortenia.app
+name: 106 Photo et note sans réseau
+---
+- addMedia:
+    - media/pousses.jpg
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/gestes.js
+    env:
+      QUOI: "photo,note"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "Photographier,.Prendre.la.photo.du.mois.*"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: h-1-planning
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=coupe"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Photographier,.Prendre.la.photo.du.mois.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "(?i)(Lorsque.vous.utilisez.*|Uniquement.cette.fois.*|Autoriser|OK|While.using.*|Allow)"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: "com.android.camera2:id/shutter_button"
+          optional: true
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: h-2-declenche
+      - tapOn:
+          id: "com.android.camera2:id/done_button"
+          optional: true
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 5000
+          optional: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: h-2-galerie
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - tapOn:
+                text: "Photo.prise.*"
+                index: 0
+                optional: true
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - tapOn:
+                text: "(Photo|Image),.*"
+                index: 0
+                optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: h-2-choisie
+      - tapOn:
+          text: "(?i)(Choisir|Terminé|Ajouter|Done|Choose|Add)"
+          optional: true
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 4000
+          optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: h-2-photo-coupee
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 20000
+    optional: true
+- takeScreenshot: h-2-photo-plus-tard
+- tapOn:
+    text: "OK"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-2-fermee
+- assertVisible: "Photographier,.Prendre.la.photo.du.mois.*"
+- tapOn:
+    text: "Écrire.ma.note,.Noter.l.année.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- inputText: "Les courges ont pris toute la place."
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Enregistrer"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: h-3-note-coupee
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 15000
+    optional: true
+- takeScreenshot: h-3-plus-tard
+- tapOn:
+    text: "OK"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-3-fermee
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=rendu"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 15000
+    optional: true
+- takeScreenshot: h-4-rendu
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: ".*Noter.l.année.*"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+    optional: true
+- takeScreenshot: h-4-planning
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: h-5-carnet
+- tapOn:
+    text: "Mon.jardin(,.*)?"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: h-5-ligne

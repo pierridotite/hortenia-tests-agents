@@ -1,0 +1,406 @@
+# 2.1.0 (164) : la photo du mois et la note depuis la carte du Jardin, puis depuis la page du geste de Vera.
+appId: com.hortenia.app
+name: 107 Gestes depuis le Jardin et Vera
+---
+- addMedia:
+    - media/pousses.jpg
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/gestes.js
+    env:
+      QUOI: "photo"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: i-1-carte
+- tapOn:
+    text: ".*Prendre.la.photo.du.mois.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: i-1-ouvert
+- tapOn:
+    text: "(?i)(Lorsque.vous.utilisez.*|Uniquement.cette.fois.*|Autoriser|OK|While.using.*|Allow)"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: "com.android.camera2:id/shutter_button"
+          optional: true
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: i-1-declenche
+      - tapOn:
+          id: "com.android.camera2:id/done_button"
+          optional: true
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 5000
+          optional: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: i-1-galerie
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - tapOn:
+                text: "Photo.prise.*"
+                index: 0
+                optional: true
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - tapOn:
+                text: "(Photo|Image),.*"
+                index: 0
+                optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: i-1-choisie
+      - tapOn:
+          text: "(?i)(Choisir|Terminé|Ajouter|Done|Choose|Add)"
+          optional: true
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 4000
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: i-1-apres
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: i-1-apres-b
+- runScript:
+    file: js/gestes.js
+    env:
+      QUOI: "note"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: i-2-carte
+- tapOn:
+    text: ".*Noter.l.année.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: i-2-note
+- inputText: "Ail et poireaux en forme."
+- tapOn:
+    text: "Enregistrer"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: i-2-apres
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: i-2-apres-b
+- runFlow:
+    when:
+      notVisible: "Voir.comment"
+    commands:
+      - tapOn:
+          point: "88%,59%"
+          retryTapIfNoChange: false
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: i-3-vera-1
+- runFlow:
+    when:
+      notVisible: "Voir.comment"
+    commands:
+      - tapOn:
+          point: "88%,59%"
+          retryTapIfNoChange: false
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: i-3-vera-2
+- runFlow:
+    when:
+      notVisible: "Voir.comment"
+    commands:
+      - tapOn:
+          point: "88%,59%"
+          retryTapIfNoChange: false
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: i-3-vera-3
+- runFlow:
+    when:
+      notVisible: "Voir.comment"
+    commands:
+      - tapOn:
+          point: "88%,59%"
+          retryTapIfNoChange: false
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: i-3-vera-4
+- runFlow:
+    when:
+      notVisible: "Voir.comment"
+    commands:
+      - tapOn:
+          point: "88%,59%"
+          retryTapIfNoChange: false
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: i-3-vera-5
+- runFlow:
+    when:
+      notVisible: "Voir.comment"
+    commands:
+      - tapOn:
+          point: "88%,59%"
+          retryTapIfNoChange: false
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: i-3-vera-6
+- runFlow:
+    when:
+      notVisible: "Voir.comment"
+    commands:
+      - tapOn:
+          point: "88%,59%"
+          retryTapIfNoChange: false
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: i-3-vera-7
+- runFlow:
+    when:
+      notVisible: "Voir.comment"
+    commands:
+      - tapOn:
+          point: "88%,59%"
+          retryTapIfNoChange: false
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: i-3-vera-8
+- tapOn:
+    text: "Voir.comment"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: i-4-geste
+- runFlow:
+    when:
+      notVisible: "Prendre.la.photo|Écrire.ma.note"
+    commands:
+      - tapOn:
+          text: "Un.autre.geste"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: i-4-autre-1
+- runFlow:
+    when:
+      notVisible: "Prendre.la.photo|Écrire.ma.note"
+    commands:
+      - tapOn:
+          text: "Un.autre.geste"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: i-4-autre-2
+- runFlow:
+    when:
+      notVisible: "Prendre.la.photo|Écrire.ma.note"
+    commands:
+      - tapOn:
+          text: "Un.autre.geste"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: i-4-autre-3
+- runFlow:
+    when:
+      notVisible: "Prendre.la.photo|Écrire.ma.note"
+    commands:
+      - tapOn:
+          text: "Un.autre.geste"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: i-4-autre-4
+- runFlow:
+    when:
+      visible: "Prendre.la.photo"
+    commands:
+      - tapOn:
+          text: "Prendre.la.photo"
+          index: 0
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 4000
+          optional: true
+      - tapOn:
+          text: "(?i)(Lorsque.vous.utilisez.*|Uniquement.cette.fois.*|Autoriser|OK|While.using.*|Allow)"
+          index: 0
+          optional: true
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - tapOn:
+                id: "com.android.camera2:id/shutter_button"
+                optional: true
+            - extendedWaitUntil:
+                visible: "attente.sans.texte"
+                timeout: 3000
+                optional: true
+            - takeScreenshot: i-5-declenche
+            - tapOn:
+                id: "com.android.camera2:id/done_button"
+                optional: true
+            - extendedWaitUntil:
+                visible: "attente.sans.texte"
+                timeout: 5000
+                optional: true
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - extendedWaitUntil:
+                visible: "attente.sans.texte"
+                timeout: 3000
+                optional: true
+            - takeScreenshot: i-5-galerie
+            - runFlow:
+                when:
+                  platform: Android
+                commands:
+                  - tapOn:
+                      text: "Photo.prise.*"
+                      index: 0
+                      optional: true
+            - runFlow:
+                when:
+                  platform: iOS
+                commands:
+                  - tapOn:
+                      text: "(Photo|Image),.*"
+                      index: 0
+                      optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+            - takeScreenshot: i-5-choisie
+            - tapOn:
+                text: "(?i)(Choisir|Terminé|Ajouter|Done|Choose|Add)"
+                optional: true
+            - extendedWaitUntil:
+                visible: "attente.sans.texte"
+                timeout: 4000
+                optional: true
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - takeScreenshot: i-5-photo-faite
+- runFlow:
+    when:
+      visible: "Écrire.ma.note"
+    commands:
+      - tapOn:
+          text: "Écrire.ma.note"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: i-5-note
+      - inputText: "Rien de malade cette saison."
+      - tapOn:
+          text: "Enregistrer"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - takeScreenshot: i-5-note-faite
+- tapOn:
+    text: "Voir.mon.jardin"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: i-6-jardin

@@ -1,0 +1,489 @@
+# 2.1.0 (164) : le nom du jardin, blanc à toute heure, au jardin, en serre, au balcon et à l'intérieur. Android : l'horloge avance de l'aube au crépuscule.
+appId: com.hortenia.app
+name: 108 Le nom en blanc
+---
+- runFlow:
+    file: sous/arrivee-draveil.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "oui"
+      QUATRE: "oui"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: n-0-jardin
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Ma.serre)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: n-0-serre
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.balcon)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: n-0-balcon
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: n-0-interieur
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/heure?avance=12"
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+          timeout: 90000
+      - runFlow: sous/fenetres.yaml
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer|Super.*|Merci.*"
+                optional: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin"
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.jardin)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-1-jardin
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Ma.serre)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-1-serre
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.balcon)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-1-balcon
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-1-interieur
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/heure?avance=3"
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+          timeout: 90000
+      - runFlow: sous/fenetres.yaml
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer|Super.*|Merci.*"
+                optional: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin"
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.jardin)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-2-jardin
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Ma.serre)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-2-serre
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.balcon)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-2-balcon
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-2-interieur
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/heure?avance=2"
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+          timeout: 90000
+      - runFlow: sous/fenetres.yaml
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer|Super.*|Merci.*"
+                optional: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin"
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.jardin)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-3-jardin
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Ma.serre)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-3-serre
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.balcon)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-3-balcon
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-3-interieur
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/heure?avance=2"
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+          timeout: 90000
+      - runFlow: sous/fenetres.yaml
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer|Super.*|Merci.*"
+                optional: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin"
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.jardin)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-4-jardin
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Ma.serre)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-4-serre
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.balcon)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-4-balcon
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-4-interieur
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/heure?avance=2"
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+          timeout: 90000
+      - runFlow: sous/fenetres.yaml
+      - runFlow:
+          when:
+            visible: "Nouveau.badge.*"
+          commands:
+            - tapOn:
+                text: "Fermer|Continuer|Super.*|Merci.*"
+                optional: true
+      - extendedWaitUntil:
+          visible: "Voir le plan de mon jardin"
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.jardin)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-5-jardin
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Ma.serre)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-5-serre
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.balcon)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-5-balcon
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - takeScreenshot: n-5-interieur

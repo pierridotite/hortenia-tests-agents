@@ -1,0 +1,276 @@
+# 2.1.0 (164) : Montréal, Dakar, Marrakech, et « 12 rue des Lilas » sans ville : la liste, puis la touche « Rechercher ».
+appId: com.hortenia.app
+name: 114 Villes du monde
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: "Je.débute.*|Refuser"
+    timeout: 60000
+- tapOn:
+    text: "Refuser"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Je.débute.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Jardin, potager.*|Jardin"
+    timeout: 20000
+- tapOn:
+    text: "Jardin, potager.*|Jardin"
+    index: 0
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "Où.est.votre.jardin.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ville, code postal ou adresse|Ville ou adresse"
+    index: 0
+- inputText: "Montreal"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- takeScreenshot: m-1-tapee
+- tapOn:
+    text: ".*Canada.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: m-1-lieu
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: "Je.débute.*|Refuser"
+    timeout: 60000
+- tapOn:
+    text: "Refuser"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Je.débute.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Jardin, potager.*|Jardin"
+    timeout: 20000
+- tapOn:
+    text: "Jardin, potager.*|Jardin"
+    index: 0
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "Où.est.votre.jardin.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ville, code postal ou adresse|Ville ou adresse"
+    index: 0
+- inputText: "Dakar"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- takeScreenshot: m-2-tapee
+- tapOn:
+    text: ".*Sénégal.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: m-2-lieu
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: "Je.débute.*|Refuser"
+    timeout: 60000
+- tapOn:
+    text: "Refuser"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Je.débute.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Jardin, potager.*|Jardin"
+    timeout: 20000
+- tapOn:
+    text: "Jardin, potager.*|Jardin"
+    index: 0
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "Où.est.votre.jardin.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ville, code postal ou adresse|Ville ou adresse"
+    index: 0
+- inputText: "12 rue des Lilas"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- takeScreenshot: m-3-tapee
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- takeScreenshot: m-3-rechercher
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- takeScreenshot: m-3-plus-tard
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: "Je.débute.*|Refuser"
+    timeout: 60000
+- tapOn:
+    text: "Refuser"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Je.débute.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Jardin, potager.*|Jardin"
+    timeout: 20000
+- tapOn:
+    text: "Jardin, potager.*|Jardin"
+    index: 0
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "Où.est.votre.jardin.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ville, code postal ou adresse|Ville ou adresse"
+    index: 0
+- inputText: "Marrakech"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- takeScreenshot: m-4-tapee
+- tapOn:
+    text: ".*Maroc.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: m-4-lieu
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: "Je.débute.*|Refuser"
+    timeout: 60000
+- tapOn:
+    text: "Refuser"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Je.débute.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Jardin, potager.*|Jardin"
+    timeout: 20000
+- tapOn:
+    text: "Jardin, potager.*|Jardin"
+    index: 0
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "Où.est.votre.jardin.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ville, code postal ou adresse|Ville ou adresse"
+    index: 0
+- inputText: "Draveil"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- takeScreenshot: m-5-tapee
+- tapOn:
+    text: "Essonne, France"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: m-5-lieu
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: "Je.débute.*|Refuser"
+    timeout: 60000
+- tapOn:
+    text: "Refuser"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Je.débute.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Jardin, potager.*|Jardin"
+    timeout: 20000
+- tapOn:
+    text: "Jardin, potager.*|Jardin"
+    index: 0
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "Où.est.votre.jardin.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ville, code postal ou adresse|Ville ou adresse"
+    index: 0
+- inputText: "Montreal"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: m-6-rechercher
