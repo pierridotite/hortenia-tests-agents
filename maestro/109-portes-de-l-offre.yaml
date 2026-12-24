@@ -13,7 +13,7 @@ name: 109 Les portes de l'offre
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn:
-    text: "3D|Voir.votre.jardin.en.3D"
+    text: "3D|Voir.votre.jardin.en.3D.*"
     index: 0
 - extendedWaitUntil:
     visible: "Fermer"
@@ -24,37 +24,47 @@ name: 109 Les portes de l'offre
 - takeScreenshot: o-1-3d-1
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-1-3d-2
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-1-3d-3
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-1-3d-4
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-1-3d-5
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-1-3d-6
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-1-3d-7
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
+    optional: true
+- takeScreenshot: o-1-3d-8
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- takeScreenshot: o-1-3d-9
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
     optional: true
 - stopRecording
 - swipe:
@@ -112,37 +122,47 @@ name: 109 Les portes de l'offre
 - takeScreenshot: o-2-offre-1
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-2-offre-2
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-2-offre-3
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-2-offre-4
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-2-offre-5
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-2-offre-6
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-2-offre-7
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
+    optional: true
+- takeScreenshot: o-2-offre-8
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- takeScreenshot: o-2-offre-9
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
     optional: true
 - stopRecording
 - swipe:
@@ -186,37 +206,47 @@ name: 109 Les portes de l'offre
 - takeScreenshot: o-3-offre-1
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-3-offre-2
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-3-offre-3
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-3-offre-4
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-3-offre-5
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-3-offre-6
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
     optional: true
 - takeScreenshot: o-3-offre-7
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 2000
+    timeout: 1000
+    optional: true
+- takeScreenshot: o-3-offre-8
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- takeScreenshot: o-3-offre-9
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
     optional: true
 - stopRecording
 - swipe:
