@@ -59,9 +59,12 @@ name: 102 Ce que dit Vera sous la pluie
     visible: "attente.sans.texte"
     timeout: 5000
     optional: true
-- tapOn:
-    text: "Votre.liste"
-    optional: true
+- runFlow:
+    when:
+      notVisible: "Votre.liste"
+    commands:
+      - hideKeyboard:
+          optional: true
 - tapOn:
     text: "Ajouter.*\\d+.*plantes?.*"
 - extendedWaitUntil:
@@ -292,9 +295,12 @@ name: 102 Ce que dit Vera sous la pluie
     visible: "attente.sans.texte"
     timeout: 5000
     optional: true
-- tapOn:
-    text: "Votre.liste"
-    optional: true
+- runFlow:
+    when:
+      notVisible: "Votre.liste"
+    commands:
+      - hideKeyboard:
+          optional: true
 - tapOn:
     text: "Ajouter.*\\d+.*plantes?.*"
 - extendedWaitUntil:
@@ -525,9 +531,12 @@ name: 102 Ce que dit Vera sous la pluie
     visible: "attente.sans.texte"
     timeout: 5000
     optional: true
-- tapOn:
-    text: "Votre.liste"
-    optional: true
+- runFlow:
+    when:
+      notVisible: "Votre.liste"
+    commands:
+      - hideKeyboard:
+          optional: true
 - tapOn:
     text: "Ajouter.*\\d+.*plantes?.*"
 - extendedWaitUntil:
