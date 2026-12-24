@@ -9,29 +9,20 @@ permissions:
   contents: read
 
 jobs:
-  etat:
+  ventes:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
-      - run: python3 -m pip install -q --break-system-packages google-auth requests
-      - name: Pistes
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install -q --break-system-packages google-auth requests "pyjwt[crypto]"
+      - name: Totaux des ventes (lecture seule)
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        shell: python
-        run: |
-          import json, os, requests
-          from google.oauth2 import service_account
-          from google.auth.transport.requests import Request
-          cred = service_account.Credentials.from_service_account_info(json.loads(os.environ["PLAY_SERVICE_ACCOUNT_JSON"]), scopes=["https://www.googleapis.com/auth/androidpublisher"])
-          cred.refresh(Request())
-          h = {"Authorization": f"Bearer {cred.token}"}
-          base = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.hortenia.app"
-          edit = requests.post(f"{base}/edits", headers=h, timeout=30).json()["id"]
-          try:
-              b = requests.get(f"{base}/edits/{edit}/bundles", headers=h, timeout=30).json().get("bundles", [])
-              print("derniers bundles :", sorted(x["versionCode"] for x in b)[-5:])
-              for t in requests.get(f"{base}/edits/{edit}/tracks", headers=h, timeout=30).json().get("tracks", []):
-                  for r in t.get("releases", []):
-                      print(t["track"], r.get("name"), r.get("versionCodes"), r.get("status"), r.get("userFraction", ""))
-          finally:
-              requests.delete(f"{base}/edits/{edit}", headers=h, timeout=30)
+          ASC_CLE: ${{ secrets.ASC_API_KEY_P8 }}
+        run: python3 outils/ventes_agregees.py
+      - run: bash outils/chiffrer.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ventes-chiffrees
+          path: resultats.chiffres/
+          retention-days: 1
