@@ -1,0 +1,48 @@
+# 2.1.0 (164), Android animations=oui : l'image de l'offre qui passe d'une ligne à l'autre, filmée dès l'ouverture. Rien n'est acheté.
+appId: com.hortenia.app
+name: 117 L'offre filmée
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- startRecording: o-film
+- tapOn:
+    text: "3D|Voir.votre.jardin.en.3D.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 22000
+    optional: true
+- tapOn:
+    text: "Votre.plan.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1500
+    optional: true
+- tapOn:
+    text: "Diagnostics.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1500
+    optional: true
+- tapOn:
+    text: "Vera.sans.limite.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1500
+    optional: true
+- tapOn:
+    text: "Alertes.gel.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1500
+    optional: true
+- stopRecording
+- takeScreenshot: o-fin
