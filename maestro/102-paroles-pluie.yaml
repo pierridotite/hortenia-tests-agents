@@ -49,7 +49,7 @@ name: 102 Ce que dit Vera sous la pluie
     timeout: 15000
 - tapOn:
     text: "Rechercher.*|.*basilic….*"
-- inputText: "laitue, épinard, mâche"
+- inputText: "laitue, roquette, poireau"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: q-tserre-liste
