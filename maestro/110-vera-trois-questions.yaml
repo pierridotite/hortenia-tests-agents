@@ -161,7 +161,7 @@ name: 110 Vera, trois questions prises
     timeout: 2000
 - takeScreenshot: q-5-bas
 - tapOn:
-    text: ".*(Essayer|Passer.à.Vernelia).*"
+    text: "Continuer,.*offerts"
     index: 0
     optional: true
 - waitForAnimationToEnd:

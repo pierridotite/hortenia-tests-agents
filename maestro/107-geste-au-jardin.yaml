@@ -121,6 +121,37 @@ name: 107 Gestes depuis le Jardin et Vera
     timeout: 4000
     optional: true
 - takeScreenshot: i-1-apres-b
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: i-1-clos
 - runScript:
     file: js/gestes.js
     env:
@@ -162,6 +193,24 @@ name: 107 Gestes depuis le Jardin et Vera
     timeout: 4000
     optional: true
 - takeScreenshot: i-2-apres-b
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
 - runFlow:
     when:
       notVisible: "Voir.comment"

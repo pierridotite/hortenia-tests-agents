@@ -84,6 +84,23 @@ name: 108 Le nom en blanc
       - launchApp:
           stopApp: true
       - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 12000
+          optional: true
+      - runFlow:
+          when:
+            visible: "Restaurer|Essayer.*"
+          commands:
+            - takeScreenshot: n-offre-1
+            - tapOn:
+                text: "Fermer"
+                index: 0
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
           visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
           timeout: 90000
       - runFlow: sous/fenetres.yaml
@@ -163,6 +180,23 @@ name: 108 Le nom en blanc
           file: js/doigt.js
           env:
             GESTE: "/heure?avance=3"
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 12000
+          optional: true
+      - runFlow:
+          when:
+            visible: "Restaurer|Essayer.*"
+          commands:
+            - takeScreenshot: n-offre-2
+            - tapOn:
+                text: "Fermer"
+                index: 0
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
       - launchApp:
           stopApp: true
       - extendedWaitUntil:
@@ -248,6 +282,23 @@ name: 108 Le nom en blanc
       - launchApp:
           stopApp: true
       - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 12000
+          optional: true
+      - runFlow:
+          when:
+            visible: "Restaurer|Essayer.*"
+          commands:
+            - takeScreenshot: n-offre-3
+            - tapOn:
+                text: "Fermer"
+                index: 0
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
           visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
           timeout: 90000
       - runFlow: sous/fenetres.yaml
@@ -330,6 +381,23 @@ name: 108 Le nom en blanc
       - launchApp:
           stopApp: true
       - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 12000
+          optional: true
+      - runFlow:
+          when:
+            visible: "Restaurer|Essayer.*"
+          commands:
+            - takeScreenshot: n-offre-4
+            - tapOn:
+                text: "Fermer"
+                index: 0
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
           visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
           timeout: 90000
       - runFlow: sous/fenetres.yaml
@@ -409,6 +477,23 @@ name: 108 Le nom en blanc
           file: js/doigt.js
           env:
             GESTE: "/heure?avance=2"
+      - launchApp:
+          stopApp: true
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 12000
+          optional: true
+      - runFlow:
+          when:
+            visible: "Restaurer|Essayer.*"
+          commands:
+            - takeScreenshot: n-offre-5
+            - tapOn:
+                text: "Fermer"
+                index: 0
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
       - launchApp:
           stopApp: true
       - extendedWaitUntil:

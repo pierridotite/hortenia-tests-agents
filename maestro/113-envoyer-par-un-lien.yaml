@@ -127,7 +127,7 @@ name: 113 Envoyer par un lien
     optional: true
 - takeScreenshot: e-1-feuille-b
 - tapOn:
-    text: "Envoyer.*"
+    text: "Envoyer(?!.l.image).*"
     index: 0
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -269,7 +269,7 @@ name: 113 Envoyer par un lien
     timeout: 8000
 - takeScreenshot: e-6-coupe
 - tapOn:
-    text: "Envoyer.*"
+    text: "Envoyer(?!.l.image).*"
     index: 0
     optional: true
 - extendedWaitUntil:
@@ -294,7 +294,7 @@ name: 113 Envoyer par un lien
     timeout: 3000
 - takeScreenshot: e-6-revenu
 - tapOn:
-    text: "OK"
+    text: "OK|Compris"
     optional: true
 - runScript:
     file: js/doigt.js
