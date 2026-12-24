@@ -6,7 +6,9 @@
 #   REF=<branche>       où lire les parcours (et le script de l'appli)
 #   SCRIPT_NEUF=1       remplace le script du build par celui de REF, à parties
 #                       natives égales : quelques minutes au lieu de quarante
-#   PARCOURS=           vide = tous
+#   PARCOURS=           vide = tous, sur un seul iPhone
+#   LOTS=               ou un iPhone par lot, cinq à la fois, « + » entre deux
+#                       parcours du même lot
 name: iOS - leçons hors production
 
 on:
@@ -23,9 +25,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  reglages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lots: ${{ steps.lire.outputs.lots }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: lire
+        run: |
+          lu() { sed -n "s/^$1=//p" banc-cours.env | head -1; }
+          LOTS=$(lu LOTS); [ -n "$LOTS" ] || LOTS=$(lu PARCOURS | tr -s ' ' '+')
+          echo "lots=$(echo "$LOTS" | python3 -c 'import json,re,sys; print(json.dumps([x for x in sys.stdin.read().split() if re.fullmatch(r"[a-z0-9+-]+", x)] or [""]))')" | tee -a "$GITHUB_OUTPUT"
+
   ios:
+    needs: reglages
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        lot: ${{ fromJSON(needs.reglages.outputs.lots) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -123,9 +144,10 @@ jobs:
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "600000"
+          LOT: ${{ matrix.lot }}
         run: |
           APPDIR=$(find app -maxdepth 3 -name "*.app" -type d | head -1)
-          bash "$RUNNER_TEMP/code/tools/banc-cours/ios.sh" "$UDID" "$APPDIR" resultats/parcours $PARCOURS | tee -a "$GITHUB_STEP_SUMMARY"
+          bash "$RUNNER_TEMP/code/tools/banc-cours/ios.sh" "$UDID" "$APPDIR" resultats/parcours ${LOT//+/ } | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
 
       - name: Chiffrer les résultats
@@ -137,7 +159,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: resultats-chiffres-banc-cours-ios
+          name: resultats-chiffres-banc-cours-ios-${{ strategy.job-index }}
           path: resultats.chiffres/
           retention-days: 7
 
