@@ -53,8 +53,6 @@ name: 102 Ce que dit Vera sous la pluie
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: q-tserre-liste
-- hideKeyboard:
-    optional: true
 - waitForAnimationToEnd:
     timeout: 2000
 - tapOn:
@@ -281,8 +279,6 @@ name: 102 Ce que dit Vera sous la pluie
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: q-tbalcon-liste
-- hideKeyboard:
-    optional: true
 - waitForAnimationToEnd:
     timeout: 2000
 - tapOn:
@@ -509,8 +505,6 @@ name: 102 Ce que dit Vera sous la pluie
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: q-tinterieur-liste
-- hideKeyboard:
-    optional: true
 - waitForAnimationToEnd:
     timeout: 2000
 - tapOn:

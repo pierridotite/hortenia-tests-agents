@@ -79,6 +79,41 @@ name: 97 Météo en allemand
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: d-3-meteo-5
+- swipe:
+    start: "50%,70%"
+    end: "50%,45%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: d-3-meteo-6
+- swipe:
+    start: "50%,70%"
+    end: "50%,45%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: d-3-meteo-7
+- swipe:
+    start: "50%,70%"
+    end: "50%,45%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: d-3-meteo-8
+- swipe:
+    start: "50%,70%"
+    end: "50%,45%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: d-3-meteo-9
+- swipe:
+    start: "50%,70%"
+    end: "50%,45%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: d-3-meteo-10
 - tapOn:
     text: "Zurück|Schließen"
     index: 0
