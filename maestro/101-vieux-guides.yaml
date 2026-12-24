@@ -28,7 +28,7 @@ name: 101 Vieux guides
     timeout: 15000
 - tapOn:
     text: "Rechercher.*|.*basilic….*"
-- inputText: "consoude, grande ortie"
+- inputText: "grande ortie, consoude"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: q-o-liste
@@ -107,7 +107,7 @@ name: 101 Vieux guides
     timeout: 6000
 - takeScreenshot: o-1-carnet
 - tapOn:
-    text: "(Grande.)?([Cc]onsoude|[Oo]rtie).*"
+    text: "Grande.ortie.*"
     index: 0
 - waitForAnimationToEnd:
     timeout: 5000
@@ -126,7 +126,7 @@ name: 101 Vieux guides
 - takeScreenshot: o-2-fiche
 - scrollUntilVisible:
     element:
-      text: ".*([Pp]urin|[Cc]onsoude.:|[Oo]rtie.:).*"
+      text: ".*[Pp]urin.d.ortie.*"
     direction: DOWN
     timeout: 60000
     centerElement: true
@@ -135,9 +135,8 @@ name: 101 Vieux guides
     timeout: 2000
 - takeScreenshot: o-3-guides
 - tapOn:
-    text: ".*([Pp]urin|[Cc]onsoude.:|[Oo]rtie.:).*"
+    text: ".*[Pp]urin.d.ortie.*"
     index: 0
-    optional: true
 - waitForAnimationToEnd:
     timeout: 7000
 - takeScreenshot: o-4-guide

@@ -57,7 +57,13 @@ name: 95 Serre, balcon, intérieur sous le gel et la neige
 - waitForAnimationToEnd:
     timeout: 6000
 - tapOn:
+    text: "Choisir.des.plantes"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
     text: "Ajouter.une.plante"
+    optional: true
 - extendedWaitUntil:
     visible: "Rechercher.*|.*basilic….*"
     timeout: 15000

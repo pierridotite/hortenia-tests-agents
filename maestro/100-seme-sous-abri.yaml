@@ -189,5 +189,22 @@ name: 100 Semé sous abri
     duration: 700
 - waitForAnimationToEnd:
     timeout: 2000
-- takeScreenshot: s-5-plante-bas
+- tapOn:
+    text: "(.*[ :.]+)?[Vv]oir.la.fiche.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: s-6-fiche
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: s-6-fiche-posee
+- swipe:
+    start: "50%,72%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: s-6-fiche-bas
 - assertVisible: "[\\s\\S]*[Pp]lanter.en.mai[\\s\\S]*"
