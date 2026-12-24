@@ -1,7 +1,7 @@
 """Ventes lues chez Google et Apple, en LECTURE SEULE : totaux par mois, produit et pays.
 Aucun numéro de commande, aucune ville, aucune personne dans la sortie ; elle est chiffrée ensuite
 (outils/chiffrer.sh). Le journal public ne dit que les codes HTTP et le nombre de lignes."""
-import collections, csv, gzip, io, json, os, time, urllib.parse, zipfile
+import collections, csv, gzip, io, json, os, re, time, urllib.parse, zipfile
 import jwt, requests
 from google.auth.transport.requests import Request
 from google.oauth2 import service_account
@@ -9,6 +9,10 @@ from google.oauth2 import service_account
 APPLI, APP = "com.hortenia.app", "6737479478"
 DEV = "9142549139896000473"
 sortie = {}
+
+
+def mois(nom):
+    return re.search(r"20\d{4}", nom).group()
 
 
 def google():
@@ -24,6 +28,7 @@ def google():
             r = requests.get(f"{gcs}{seau}/o", headers=h, params={"prefix": quoi, "maxResults": 1000}, timeout=60)
             objets = [o["name"] for o in r.json().get("items", [])] if r.ok else []
             print("google", quoi, "HTTP", r.status_code, len(objets), "fichiers")
+            sortie.setdefault("noms", []).extend(objets)
             for nom in objets:
                 if not any(m in nom for m in ("202609", "202610", "202611", "202612")):
                     continue
@@ -32,19 +37,23 @@ def google():
                     print("google fichier HTTP", z.status_code); continue
                 arch = zipfile.ZipFile(io.BytesIO(z.content))
                 for f in arch.namelist():
-                    for x in csv.DictReader(io.StringIO(arch.read(f).decode("utf-8-sig"))):
+                    brut = arch.read(f)
+                    texte = brut.decode("utf-16" if brut[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+                    lignes = list(csv.DictReader(io.StringIO(texte)))
+                    sortie.setdefault("entetes", []).append([nom, len(lignes), list(lignes[0]) if lignes else texte[:0], sorted({str(x.get("Product ID") or x.get("Product id")) for x in lignes})])
+                    for x in lignes:
                         n = lambda k: float((x.get(k) or "0").replace(",", "") or 0)
                         if quoi == "earnings/":
                             if APPLI not in (x.get("Product id") or x.get("Product ID") or ""):
                                 continue
-                            c = (nom[-10:-4], x.get("Transaction Type"), x.get("Base Plan ID"), x.get("Offer ID"), x.get("Buyer Country"), x.get("Buyer Currency"),
+                            c = (mois(nom), x.get("Transaction Type"), x.get("Base Plan ID"), x.get("Offer ID"), x.get("Buyer Country"), x.get("Buyer Currency"),
                                  x.get("Amount (Buyer Currency)"), x.get("Merchant Currency"), x.get("Service Fee %"))
                             g = gains[c]; g[0] += 1; g[1] += n("Amount (Buyer Currency)"); g[2] += n("Amount (Merchant Currency)")
                         else:
                             if x.get("Product ID") != APPLI and APPLI not in str(x.get("Product ID")):
                                 continue
                             commandes.add(x["Order Number"])
-                            c = (nom[-10:-4], x.get("Financial Status"), x.get("Base Plan ID"), x.get("Country of Buyer"), x.get("Currency of Sale"), x.get("Item Price"))
+                            c = (mois(nom), x.get("Financial Status"), x.get("Base Plan ID"), x.get("Country of Buyer"), x.get("Currency of Sale"), x.get("Item Price"))
                             g = ventes[c]; g[0] += 1; g[1] += n("Taxes Collected"); g[2] += n("Charged Amount")
     sortie["google_gains"] = [[*k, *v] for k, v in gains.items()]
     sortie["google_ventes"] = [[*k, *v] for k, v in ventes.items()]
