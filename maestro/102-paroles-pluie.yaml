@@ -55,6 +55,13 @@ name: 102 Ce que dit Vera sous la pluie
 - takeScreenshot: q-tserre-liste
 - waitForAnimationToEnd:
     timeout: 2000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: "Votre.liste"
+    optional: true
 - tapOn:
     text: "Ajouter.*\\d+.*plantes?.*"
 - extendedWaitUntil:
@@ -281,6 +288,13 @@ name: 102 Ce que dit Vera sous la pluie
 - takeScreenshot: q-tbalcon-liste
 - waitForAnimationToEnd:
     timeout: 2000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: "Votre.liste"
+    optional: true
 - tapOn:
     text: "Ajouter.*\\d+.*plantes?.*"
 - extendedWaitUntil:
@@ -507,6 +521,13 @@ name: 102 Ce que dit Vera sous la pluie
 - takeScreenshot: q-tinterieur-liste
 - waitForAnimationToEnd:
     timeout: 2000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: "Votre.liste"
+    optional: true
 - tapOn:
     text: "Ajouter.*\\d+.*plantes?.*"
 - extendedWaitUntil:

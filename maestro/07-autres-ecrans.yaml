@@ -8,6 +8,11 @@ name: 07 Autres écrans
       CONTOUR: "non"
       LIEU: ${LIEU_CHOISI}
       RECHERCHE: "non"
+- extendedWaitUntil:
+    visible: "Refuser"
+    timeout: 9000
+    optional: true
+- runFlow: sous/fenetres.yaml
 - tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -15,8 +20,12 @@ name: 07 Autres écrans
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    visible: "(.*[,.] )?(Profil)([,.] .*)?|Refuser"
     timeout: 60000
+- extendedWaitUntil:
+    visible: "Refuser"
+    timeout: 9000
+    optional: true
 - runFlow: sous/fenetres.yaml
 - tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
 - waitForAnimationToEnd:
