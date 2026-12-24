@@ -1,4 +1,4 @@
-# 2.1.0 (164), Android animations=oui : l'image de l'offre qui passe d'une ligne à l'autre, filmée dès l'ouverture. Rien n'est acheté.
+# 2.1.0 (164) : l'image de l'offre qui passe d'une ligne à l'autre, filmée dès l'ouverture. Rien n'est acheté.
 appId: com.hortenia.app
 name: 117 L'offre filmée
 ---
@@ -12,6 +12,23 @@ name: 117 L'offre filmée
       DEUX: "non"
 - waitForAnimationToEnd:
     timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/animations?echelle=1"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/images?remise=oui"
 - startRecording: o-film
 - tapOn:
     text: "3D|Voir.votre.jardin.en.3D.*"
@@ -20,6 +37,10 @@ name: 117 L'offre filmée
     visible: "attente.sans.texte"
     timeout: 22000
     optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/images?nom=o-visite"
 - tapOn:
     text: "Votre.plan.*"
     index: 0
@@ -45,4 +66,8 @@ name: 117 L'offre filmée
     waitToSettleTimeoutMs: 1500
     optional: true
 - stopRecording
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/animations?echelle=0"
 - takeScreenshot: o-fin

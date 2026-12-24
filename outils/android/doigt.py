@@ -220,6 +220,23 @@ def heure(q):
     return {"ok": True, "heure": adb("shell", "date").strip()}
 
 
+def animations(q):
+    """Rend au téléphone ses animations (coupées par le banc) : le reste du parcours les voit. ?echelle=1"""
+    for r in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        adb("shell", f"settings put global {r} {q.get('echelle', '1')}")
+    return {"ok": True, "echelle": adb("shell", "settings get global animator_duration_scale").strip()}
+
+
+def images(q):
+    """Ce qu'Android compte des images dessinées par l'appli : ?remise=oui avant, sans rien ensuite."""
+    if q.get("remise") == "oui":
+        adb("shell", "dumpsys", "gfxinfo", d.APPLI, "reset")
+        return {"ok": True}
+    t = adb("shell", "dumpsys", "gfxinfo", d.APPLI)
+    open(f"{d.SORTIE}/{q['nom']}-gfxinfo.txt", "w").write(t)
+    return {"ok": True, "lignes": [l.strip() for l in t.splitlines() if re.match(r"\s*(Total frames|Janky frames|\d+th percentile)", l)][:6]}
+
+
 def rappels(q):
     """Ce qu'expo-notifications garde pour plus tard, et les alarmes du système."""
     x = adb("shell", f"cat /data/data/{d.APPLI}/shared_prefs/expo.modules.notifications.SharedPreferencesNotificationsStore.xml")
@@ -230,7 +247,7 @@ def rappels(q):
 
 
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
-d.ROUTES.update({"/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure})
+d.ROUTES.update({"/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/images": images})
 
 if __name__ == "__main__":
     HTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8765), d.Doigt).serve_forever()
