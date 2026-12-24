@@ -1,0 +1,232 @@
+# 2.1.0 (162) : un vieux guide (purin, consoude) lu en entier : plus de « [Image : … ] », ni de traits bas.
+appId: com.hortenia.app
+name: 101 Vieux guides
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ajouter.une.plante"
+- extendedWaitUntil:
+    visible: "Rechercher.*|.*basilic….*"
+    timeout: 15000
+- tapOn:
+    text: "Rechercher.*|.*basilic….*"
+- inputText: "consoude, grande ortie"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-o-liste
+- hideKeyboard:
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Ajouter.*\\d+.*plantes?.*"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-o-apres-1
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-o-apres-2
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-o-apres-3
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-o-apres-4
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-o-apres-5
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-o-apres-6
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-o-apres-7
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-o-apres-8
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: o-1-carnet
+- tapOn:
+    text: "(Grande.)?([Cc]onsoude|[Oo]rtie).*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[ :.]+)?[Vv]oir.la.fiche.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: o-2-fiche
+- scrollUntilVisible:
+    element:
+      text: ".*([Pp]urin|[Cc]onsoude.:|[Oo]rtie.:).*"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: o-3-guides
+- tapOn:
+    text: ".*([Pp]urin|[Cc]onsoude.:|[Oo]rtie.:).*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 7000
+- takeScreenshot: o-4-guide
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-1
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-2
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-3
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-4
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-5
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-6
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-7
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-8
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-9
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-10
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-11
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"
+- swipe:
+    start: "50%,75%"
+    end: "50%,20%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: o-5-12
+- assertNotVisible: "[\\s\\S]*(\\[Image|Texte.ALT|_Durée)[\\s\\S]*"

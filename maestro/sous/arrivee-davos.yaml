@@ -1,0 +1,387 @@
+# Copie de arrivee.yaml à Davos, écrite par gen162.py : les valeurs de l'en-tête l'emportent sur celles de l'appelant.
+# Onboarding complet d'un nouveau téléphone, jusqu'à l'accueil du jardin
+# (compte invité) : niveau, Jardin, ville, tracé de 4 coins, plantes de
+# saison, « Votre jardin est prêt », paywall fermé sans rien acheter.
+# Accueil de la 2.0.0 (Vernelia) depuis le 13/12 ; contour à coins glissés depuis la 2.1.0 (22/12).
+# CONTOUR : doigt (tour dessiné au doigt, 2.1.0 build 146, iPhone seulement).
+# CONTOUR : parties (deux parties dessinées au doigt, build 159).
+# L'appelant donne CONTOUR : oui (contour réglé par ses mesures) ou non (« Plus tard »), et
+# LIEU : oui (ville cherchée) ou non (« Je le ferai plus tard »), et
+# RECHERCHE : oui (« tomate » tapée au clavier) ou non (plantes de saison proposées).
+appId: com.hortenia.app
+env:
+  VILLE: Davos
+  VILLE_DETAIL: ".*(Suisse|Grisons).*"
+---
+# REFAIT: "oui" : l'accueil une seconde fois, après « Se déconnecter » ; l'offre ne doit pas revenir
+- runFlow:
+    when:
+      true: ${typeof REFAIT === 'undefined' || REFAIT != 'oui'}
+    commands:
+      - launchApp:
+          clearState: true
+          permissions:
+            all: deny
+- runFlow: fenetres.yaml
+# 2.1.0 (146) : le premier écran pose la question du niveau, une touche répond.
+# Avant : « Commencer », puis le niveau et « Continuer ».
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Commencer|Je débute)([,.] .*)?"
+    timeout: 60000
+- runFlow: fenetres.yaml
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: jardin-0-accueil
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Commencer)([,.] .*)?"
+      notVisible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    commands:
+      - tapOn: "(.*[,.] )?(Commencer)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 6000
+      # Machine chargée : le toucher peut se perdre
+      - runFlow:
+          when:
+            visible: "Commencer"
+            notVisible: "(.*[,.] )?(Je débute)([,.] .*)?"
+          commands:
+            - takeScreenshot: jardin-0-commencer-perdu
+            - tapOn: "Commencer"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    timeout: 20000
+- tapOn: "(.*[,.] )?(Je débute)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "Je débute.*"
+    commands:
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Continuer)([,.] .*)?"
+          commands:
+            - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+      # Machine chargée : la première touche peut se perdre
+      - runFlow:
+          when:
+            visible: "Où.en.êtes.vous.*"
+          commands:
+            - takeScreenshot: jardin-0-touche-perdue
+            - tapOn: "(.*[,.] )?(Je débute)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Jardin)([,.] .*)?"
+    timeout: 15000
+- takeScreenshot: jardin-0-coins
+- tapOn: "(.*[,.] )?(Jardin)([,.] .*)?"
+# DEUX: "oui" : un balcon en plus, pour glisser d'un espace à l'autre
+- runFlow:
+    when:
+      true: ${typeof DEUX !== 'undefined' && DEUX == 'oui'}
+    commands:
+      - tapOn: "(.*[,.] )?(Balcon.*)([,.] .*)?"
+      # QUATRE: "oui" : une serre et un intérieur en plus
+      - runFlow:
+          when:
+            true: ${typeof QUATRE !== 'undefined' && QUATRE == 'oui'}
+          commands:
+            - scrollUntilVisible:
+                element:
+                  text: "Serre"
+                direction: DOWN
+                optional: true
+            - tapOn: "Serre"
+            - tapOn: "Intérieur"
+            - takeScreenshot: jardin-0-quatre
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    direction: DOWN
+- tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Où.est.votre.jardin.\\?)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: jardin-1-ou
+# LIEU: "non" : « Je le ferai plus tard » (jardin sans lieu)
+- runFlow:
+    when:
+      true: ${LIEU == 'non'}
+    commands:
+      - tapOn: "(.*[,.] )?(Je.le.ferai.plus.tard)([,.] .*)?"
+- runFlow:
+    when:
+      true: ${LIEU != 'non'}
+    commands:
+      - tapOn: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+      - inputText: ${VILLE}
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
+          timeout: 15000
+      - tapOn: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(Votre.jardin.est.ici.\\?)([,.] .*)?"
+          timeout: 20000
+      # 146 : la photo se place, puis on en fait le tour du doigt (CONTOUR: doigt) ou « Plus tard »
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - runFlow:
+          when:
+            visible: "Dessiner.mon.jardin|S.approcher"
+          commands:
+            - takeScreenshot: jardin-1-viser
+            - runFlow:
+                when:
+                  true: ${CONTOUR != 'doigt' && CONTOUR != 'parties'}
+                commands:
+                  - tapOn: "Plus.tard"
+            - runFlow:
+                when:
+                  true: ${CONTOUR == 'doigt'}
+                file: trace.yaml
+            - runFlow:
+                when:
+                  true: ${CONTOUR == 'parties'}
+                file: trace-parties.yaml
+      # 2.1.0 : « Oui, il est ici » pose un contour, réglé par ses mesures ou laissé pour plus tard
+      - takeScreenshot: jardin-1-lieu
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Oui,.il.est.ici)([,.] .*)?"
+          commands:
+            - tapOn: "(.*[,.] )?(Oui,.il.est.ici)([,.] .*)?"
+            - extendedWaitUntil:
+                visible: "(.*[,.] )?(Quel est son contour.*)([,.] .*)?"
+                timeout: 20000
+            - waitForAnimationToEnd:
+                timeout: 5000
+            - takeScreenshot: jardin-1-contour-pose
+            - runFlow:
+                when:
+                  true: ${CONTOUR != 'oui'}
+                commands:
+                  - tapOn: "(.*[,.] )?(Plus.tard)([,.] .*)?"
+            - runFlow:
+                when:
+                  true: ${CONTOUR == 'oui'}
+                commands:
+                  - tapOn: "(.*[,.] )?(Je.connais.ses.mesures)([,.] .*)?"
+                  - extendedWaitUntil:
+                      visible: "(.*[,.] )?(Ses mesures)([,.] .*)?"
+                      timeout: 10000
+                  - waitForAnimationToEnd:
+                      timeout: 3000
+                  - inputText: "8"
+                  - tapOn:
+                      text: "Longueur"
+                      index: 1
+                      optional: true
+                  - inputText: "12"
+                  - takeScreenshot: jardin-2-mesures
+                  - tapOn: "(.*[,.] )?(Appliquer)([,.] .*)?"
+                  - waitForAnimationToEnd:
+                      timeout: 4000
+                  - takeScreenshot: jardin-2-contour-regle
+                  - tapOn: "(.*[,.] )?(Valider le contour)([,.] .*)?"
+                  - extendedWaitUntil:
+                      visible: "(.*[,.] )?(Contour dessiné.*)([,.] .*)?"
+                      timeout: 15000
+                  - takeScreenshot: jardin-3-contour-valide
+                  - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+      # Avant la 2.1.0 : quatre coins à toucher
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Tracer la zone, pour la surface|Tracer mon jardin)([,.] .*)?"
+          commands:
+            - tapOn: "(.*[,.] )?(Tracer la zone, pour la surface|Tracer mon jardin)([,.] .*)?"
+            - extendedWaitUntil:
+                visible: "(.*[,.] )?(Tracez votre zone)([,.] .*)?"
+                timeout: 15000
+            - waitForAnimationToEnd:
+                timeout: 5000
+            - takeScreenshot: jardin-1-trace-vide
+            - tapOn:
+                point: "38%,38%"
+            - tapOn:
+                point: "62%,38%"
+            - tapOn:
+                point: "62%,55%"
+            - tapOn:
+                point: "38%,55%"
+            - takeScreenshot: jardin-2-quatre-coins
+            - tapOn: "(.*[,.] )?(Valider la zone)([,.] .*)?"
+            - extendedWaitUntil:
+                visible: "(.*[,.] )?(Zone tracée · \\d{1,4} m²)([,.] .*)?"
+                timeout: 15000
+            - takeScreenshot: jardin-3-zone-tracee
+            - tapOn: "(.*[,.] )?(Placer mon jardin ici)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: jardin-3-plantes
+# PLANTE cherchée au clavier (2.1.0 : le champ perdait le clavier), sinon les suggestions
+- runFlow:
+    when:
+      true: ${RECHERCHE == 'oui'}
+    commands:
+      - tapOn: "Rechercher.une.plante.*"
+      - inputText: "tomate"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      # iPhone SE en très gros texte (150) : le premier toucher n'ouvrait pas le clavier
+      - runFlow:
+          when:
+            notVisible: "\\d+.résultats?"
+          commands:
+            - takeScreenshot: jardin-3-toucher-perdu
+            - tapOn: "Rechercher.une.plante.*"
+            - inputText: "tomate"
+            - waitForAnimationToEnd:
+                timeout: 4000
+      - takeScreenshot: jardin-3-recherche-plante
+      - tapOn:
+          # pas « Tomate » : le clavier d'Android la propose aussi, et c'est lui qu'on touchait
+          text: "Tomate.cerise.*"
+          below: "\\d+.résultats?"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: jardin-3-plante-cochee
+      # AUTRE: "oui" : une seconde recherche, la première plante restant cochée (150)
+      - runFlow:
+          when:
+            true: ${typeof AUTRE !== 'undefined' && AUTRE == 'oui'}
+          commands:
+            - tapOn: "Effacer"
+            - tapOn:
+                text: "Rechercher.une.plante.*"
+                optional: true
+            - inputText: "ail"
+            - waitForAnimationToEnd:
+                timeout: 4000
+            - takeScreenshot: jardin-3-autre-recherche
+            - tapOn: "Ail.blanc.*"
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - takeScreenshot: jardin-3-deux-cochees
+      - pressKey: Enter
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(Continuer)([,.] .*)?"
+          timeout: 10000
+      - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+- runFlow:
+    when:
+      true: ${RECHERCHE != 'oui'}
+    commands:
+      # 1.8.7 (123/160) : « Ajouter Ail, Cresson alénois et Échalote grise » (plantes nommées) ;
+      # « Ajouter : Ail » (le + d'une plante) et « Ajouter 3 plantes » ne correspondent pas.
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
+          timeout: 20000
+      - tapOn: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
+      # Toucher parfois perdu sur iPhone (18/11, B) : le bouton reste, on retouche
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
+          commands:
+            - tapOn: "(.*[,.] )?(Ajouter (ces \\d+ plantes|cette plante) de saison|Ajouter \\p{Lu}[\\s\\S]*)"
+            - waitForAnimationToEnd:
+                timeout: 5000
+# B : les plantes ajoutées, « Voir ma saison », la préparation, puis « Votre saison à … »
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Voir ma saison)([,.] .*)?"
+    commands:
+      - tapOn: "(.*[,.] )?(Voir ma saison)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Votre.jardin.est.prêt.*|Votre.saison.*|Découvrir.mon.jardin.*)([,.] .*)?"
+    timeout: 40000
+- takeScreenshot: jardin-4-pret
+# 2.1.0 (143) : la fin de l'accueil fait voyager le jardin de décembre à la première récolte
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: jardin-4-pret-fin
+- runFlow:
+    when:
+      true: ${typeof REFAIT !== 'undefined' && REFAIT == 'oui'}
+    commands:
+      # une attente de 15 s : la page ne doit pas partir seule
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 15000
+          optional: true
+      - takeScreenshot: jardin-4-refait-reste
+      - assertVisible: "(.*[,.] )?(Votre.jardin.est.prêt.*)([,.] .*)?"
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Découvrir.mon.jardin.*|Continuer)([,.] .*)?"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "(.*[,.] )?(Découvrir.mon.jardin.*|Continuer)([,.] .*)?"
+- runFlow:
+    when:
+      true: ${typeof REFAIT === 'undefined' || REFAIT != 'oui'}
+    commands:
+      # Version B de T1 : demande de notifications ; version B de T4 : « Essayez tout de suite »
+      - runFlow: fenetres.yaml
+      # Le téléphone simulé perd parfois la fin d'un toucher : une seconde fois, une seule
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Découvrir.mon.jardin.*)([,.] .*)?"
+          commands:
+            - takeScreenshot: jardin-4-toucher-perdu
+            - tapOn: "(.*[,.] )?(Découvrir.mon.jardin.*)([,.] .*)?"
+            - runFlow: fenetres.yaml
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Essayez tout de suite)([,.] .*)?"
+          commands:
+            - tapOn: "(.*[,.] )?(Passer)([,.] .*)?"
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(Fermer)([,.] .*)?"
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: jardin-5-paywall-onboarding
+      - tapOn: "(.*[,.] )?(Fermer)([,.] .*)?"
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Fermer)([,.] .*)?"
+          commands:
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - tapOn:
+                text: "(.*[,.] )?(Fermer)([,.] .*)?"
+                optional: true
+      - runFlow:
+          when:
+            visible: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard)([,.] .*)?"
+          commands:
+            - tapOn: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard)([,.] .*)?"
+      # Machine chargée : l'offre des 14 jours peut arriver après les deux premiers touchers
+      - runFlow:
+          when:
+            visible: "Essayer.pour.*"
+          commands:
+            - tapOn:
+                text: "(.*[,.] )?(Fermer)([,.] .*)?"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 4000
+- runFlow:
+    when:
+      true: ${typeof REFAIT !== 'undefined' && REFAIT == 'oui'}
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: jardin-5-refait-apres
+      - assertNotVisible: "Essayer.pour.*"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    timeout: 45000
+- runFlow: fenetres.yaml

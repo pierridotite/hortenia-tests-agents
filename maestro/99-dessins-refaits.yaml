@@ -1,0 +1,557 @@
+# 2.1.0 (162) : les exercices redessinés : fenêtre, rempotage, trou de l'arbre, sécateur, voile. Rien n'est publié.
+appId: com.hortenia.app
+name: 99 Dessins refaits
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- openLink: com.hortenia.app://cours/bonne_lumiere
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "lecteur-commencer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: x-bonne_lumiere-0
+- extendedWaitUntil:
+    visible:
+      id: "scene-fenetre"
+    timeout: 8000
+    optional: true
+- swipe:
+    from:
+      id: "scene-fenetre"
+    direction: RIGHT
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: x-bonne_lumiere-loin
+- swipe:
+    from:
+      id: "scene-fenetre"
+    direction: LEFT
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: x-bonne_lumiere-pres
+- tapOn:
+    id: "scene-fenetre"
+    point: "50%,60%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-bonne_lumiere-1
+- tapOn:
+    id: "scene-fenetre"
+    point: "50%,60%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-bonne_lumiere-2
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- openLink: com.hortenia.app://cours/rempoter
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "lecteur-commencer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: x-rempoter-0
+- extendedWaitUntil:
+    visible:
+      id: "scene-rempoter-vue"
+    timeout: 8000
+    optional: true
+- tapOn:
+    id: "scene-rempoter-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-rempoter-1
+- tapOn:
+    id: "scene-rempoter-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-rempoter-2
+- tapOn:
+    id: "scene-rempoter-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-rempoter-3
+- tapOn:
+    id: "scene-rempoter-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-rempoter-4
+- tapOn:
+    id: "scene-rempoter-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-rempoter-5
+- tapOn:
+    id: "scene-rempoter-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-rempoter-6
+- tapOn:
+    id: "scene-rempoter-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-rempoter-7
+- tapOn:
+    id: "scene-rempoter-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-rempoter-8
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- openLink: com.hortenia.app://cours/planter_arbre
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "lecteur-commencer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: x-planter_arbre-0
+- extendedWaitUntil:
+    visible:
+      id: "scene-arbre"
+    timeout: 8000
+    optional: true
+- swipe:
+    from:
+      id: "scene-arbre"
+    direction: DOWN
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: x-planter_arbre-creuse
+- tapOn:
+    id: "scene-arbre"
+    point: "50%,60%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-planter_arbre-1
+- tapOn:
+    id: "scene-arbre"
+    point: "50%,60%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-planter_arbre-2
+- tapOn:
+    id: "scene-arbre"
+    point: "50%,60%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-planter_arbre-3
+- tapOn:
+    id: "scene-arbre"
+    point: "50%,60%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-planter_arbre-4
+- tapOn:
+    id: "scene-arbre"
+    point: "50%,60%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-planter_arbre-5
+- tapOn:
+    id: "scene-arbre"
+    point: "50%,60%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-planter_arbre-6
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- openLink: com.hortenia.app://cours/tailler_hiver
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "lecteur-commencer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: x-tailler_hiver-0
+- extendedWaitUntil:
+    visible:
+      id: "scene-taille-arbre"
+    timeout: 8000
+    optional: true
+- tapOn:
+    id: "scene-taille-arbre"
+    point: "78%,40%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: x-tailler_hiver-faux
+- tapOn:
+    id: "scene-taille-arbre"
+    point: "28%,61%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-tailler_hiver-mort
+- tapOn:
+    id: "scene-taille-arbre"
+    point: "60%,53%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-tailler_hiver-croise
+- tapOn:
+    id: "scene-taille-arbre"
+    point: "47%,44%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-tailler_hiver-centre
+- tapOn:
+    id: "scene-taille-avril"
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: x-tailler_hiver-avril
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- openLink: com.hortenia.app://cours/gel_fleurs
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    id: "lecteur-commencer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: "lecteur-suivant"
+- waitForAnimationToEnd:
+    timeout: 2000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: x-gel_fleurs-0
+- extendedWaitUntil:
+    visible:
+      id: "scene-voiler-vue"
+    timeout: 8000
+    optional: true
+- tapOn:
+    id: "scene-voiler-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-gel_fleurs-1
+- tapOn:
+    id: "scene-voiler-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-gel_fleurs-2
+- tapOn:
+    id: "scene-voiler-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-gel_fleurs-3
+- tapOn:
+    id: "scene-voiler-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-gel_fleurs-4
+- tapOn:
+    id: "scene-voiler-vue"
+    point: "50%,55%"
+    retryTapIfNoChange: false
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: x-gel_fleurs-5
+- tapOn:
+    id: "scene-voiler-juillet"
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- takeScreenshot: x-gel_fleurs-juillet
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
