@@ -1,10 +1,10 @@
-# 2.1.0 (162), Innsbruck, jour de forte pluie : jardin, serre vide puis plantée, balcon, plantes d'intérieur ; Jardin, Météo, Planning.
+# 2.1.0 (162), Saint-Gall, jour de forte pluie : jardin, serre vide puis plantée, balcon, plantes d'intérieur ; Jardin, Météo, Planning.
 # La pluie ne suffit ni à la serre ni aux pots, et « aujourd'hui » se lit « aujourd'hui ».
 appId: com.hortenia.app
 name: 94 Serre, balcon, intérieur sous la pluie
 ---
 - runFlow:
-    file: sous/arrivee-innsbruck.yaml
+    file: sous/arrivee-saint-gall.yaml
     env:
       CONTOUR: "non"
       LIEU: "oui"

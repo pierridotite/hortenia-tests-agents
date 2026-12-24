@@ -1,9 +1,9 @@
-# 2.1.0 (162), Cayenne : la forte pluie du lendemain se dit « demain » au Planning ; Jardin et Météo d'un pays sans hiver.
+# 2.1.0 (162), Glaris : la forte pluie du lendemain se dit « demain » au Planning.
 appId: com.hortenia.app
 name: 96 Pluie de demain
 ---
 - runFlow:
-    file: sous/arrivee-cayenne.yaml
+    file: sous/arrivee-glaris.yaml
     env:
       CONTOUR: "non"
       LIEU: "oui"

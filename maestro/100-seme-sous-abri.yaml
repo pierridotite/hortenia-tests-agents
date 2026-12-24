@@ -129,7 +129,7 @@ name: 100 Semé sous abri
     timeout: 4000
 - takeScreenshot: s-3-geste
 - tapOn:
-    text: "Marquer.comme.fait.*"
+    text: "C.est.fait"
     index: 0
     optional: true
 - waitForAnimationToEnd:
@@ -178,7 +178,7 @@ name: 100 Semé sous abri
     timeout: 20000
     optional: true
 - tapOn:
-    text: "[Pp]iment.*"
+    text: "[Pp]iment.antillais.*"
     index: 0
 - waitForAnimationToEnd:
     timeout: 6000

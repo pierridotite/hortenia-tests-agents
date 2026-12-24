@@ -261,14 +261,6 @@ name: 99 Dessins refaits
       id: "scene-arbre"
     timeout: 8000
     optional: true
-- swipe:
-    from:
-      id: "scene-arbre"
-    direction: DOWN
-    duration: 900
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: x-planter_arbre-creuse
 - tapOn:
     id: "scene-arbre"
     point: "50%,60%"
@@ -299,6 +291,21 @@ name: 99 Dessins refaits
     timeout: 3000
     optional: true
 - takeScreenshot: x-planter_arbre-3
+- swipe:
+    from:
+      id: "scene-arbre"
+    direction: DOWN
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: x-planter_arbre-trop
+- swipe:
+    start: "50%,42%"
+    end: "50%,36%"
+    duration: 900
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: x-planter_arbre-remonte
 - tapOn:
     id: "scene-arbre"
     point: "50%,60%"
@@ -308,7 +315,7 @@ name: 99 Dessins refaits
     visible: "attente.sans.texte"
     timeout: 3000
     optional: true
-- takeScreenshot: x-planter_arbre-4
+- takeScreenshot: x-planter_arbre-b-1
 - tapOn:
     id: "scene-arbre"
     point: "50%,60%"
@@ -318,7 +325,7 @@ name: 99 Dessins refaits
     visible: "attente.sans.texte"
     timeout: 3000
     optional: true
-- takeScreenshot: x-planter_arbre-5
+- takeScreenshot: x-planter_arbre-b-2
 - tapOn:
     id: "scene-arbre"
     point: "50%,60%"
@@ -328,7 +335,7 @@ name: 99 Dessins refaits
     visible: "attente.sans.texte"
     timeout: 3000
     optional: true
-- takeScreenshot: x-planter_arbre-6
+- takeScreenshot: x-planter_arbre-b-3
 - launchApp:
     stopApp: true
 - extendedWaitUntil:

@@ -111,6 +111,13 @@ name: 101 Vieux guides
     index: 0
 - waitForAnimationToEnd:
     timeout: 5000
+- swipe:
+    start: "50%,72%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: o-1-ouverte
 - tapOn:
     text: "(.*[ :.]+)?[Vv]oir.la.fiche.*"
     index: 0

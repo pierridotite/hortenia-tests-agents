@@ -3,6 +3,14 @@ appId: com.hortenia.app
 name: 92 Vigne, glycine, camélia
 ---
 - runFlow:
+    when:
+      platform: Android
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/heure?avance=6"
+- runFlow:
     file: sous/arrivee.yaml
     env:
       CONTOUR: "non"
@@ -116,12 +124,13 @@ name: 92 Vigne, glycine, camélia
       LARG: "10"
       LONG: "8"
 - takeScreenshot: w-3-plan
-- scrollUntilVisible:
-    element:
-      text: "Ajouter.:.[Vv]igne.*"
-    direction: RIGHT
-    timeout: 8000
-    optional: true
+- swipe:
+    start: "85%,84%"
+    end: "20%,84%"
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: w-3-palette
 - tapOn:
     text: "Ajouter.:.[Vv]igne.*"
     index: 0
@@ -129,32 +138,20 @@ name: 92 Vigne, glycine, camélia
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: w-4-igne
-- scrollUntilVisible:
-    element:
-      text: "Ajouter.:.[Gg]lycine.*"
-    direction: RIGHT
-    timeout: 8000
-    optional: true
 - tapOn:
     text: "Ajouter.:.[Gg]lycine.*"
     index: 0
     optional: true
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: w-4-lycin
-- scrollUntilVisible:
-    element:
-      text: "Ajouter.:.[Cc]amélia.*"
-    direction: RIGHT
-    timeout: 8000
-    optional: true
+- takeScreenshot: w-4-lycine
 - tapOn:
     text: "Ajouter.:.[Cc]amélia.*"
     index: 0
     optional: true
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: w-4-ameli
+- takeScreenshot: w-4-amelia
 - tapOn:
     text: "(.*[,.] )?(3D)([,.] .*)?"
 - waitForAnimationToEnd:
@@ -165,6 +162,12 @@ name: 92 Vigne, glycine, camélia
     timeout: 4000
     optional: true
 - takeScreenshot: w-5-3d-posee
+- tapOn:
+    text: "Fermer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w-6-3d-derriere
 - runScript:
     file: js/doigt.js
     env:

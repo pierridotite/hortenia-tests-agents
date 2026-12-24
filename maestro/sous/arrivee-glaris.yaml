@@ -1,4 +1,4 @@
-# Copie de arrivee.yaml à Innsbruck, écrite par gen162.py : les valeurs de l'en-tête l'emportent sur celles de l'appelant.
+# Copie de arrivee.yaml à Glaris, écrite par gen162.py : les valeurs de l'en-tête l'emportent sur celles de l'appelant.
 # Onboarding complet d'un nouveau téléphone, jusqu'à l'accueil du jardin
 # (compte invité) : niveau, Jardin, ville, tracé de 4 coins, plantes de
 # saison, « Votre jardin est prêt », paywall fermé sans rien acheter.
@@ -10,8 +10,8 @@
 # RECHERCHE : oui (« tomate » tapée au clavier) ou non (plantes de saison proposées).
 appId: com.hortenia.app
 env:
-  VILLE: Innsbruck
-  VILLE_DETAIL: ".*(Tyrol|Autriche|Tirol).*"
+  VILLE: Glaris
+  VILLE_DETAIL: ".*Suisse.*"
 ---
 # REFAIT: "oui" : l'accueil une seconde fois, après « Se déconnecter » ; l'offre ne doit pas revenir
 - runFlow:
