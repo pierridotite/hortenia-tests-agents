@@ -1,4 +1,4 @@
-# 2.1.0 (165, serveur du 25/12) : deux comptes de test ; le premier invite le second, qui accepte, écrit une note, et le premier la lit. Aucun vrai membre.
+# 2.1.0 (165, serveur du 25/12) : deux comptes de test ; le premier invite le second, qui accepte et voit le jardin partagé. Aucun vrai membre.
 appId: com.hortenia.app
 name: 134 Jardinier invité par un compte gratuit
 ---
@@ -52,7 +52,6 @@ name: 134 Jardinier invité par un compte gratuit
     index: 0
 - waitForAnimationToEnd:
     timeout: 4000
-- takeScreenshot: v-1-champ
 - tapOn:
     text: "E-mail.de.la.personne"
     optional: true
@@ -75,7 +74,6 @@ name: 134 Jardinier invité par un compte gratuit
     visible: "attente.sans.texte"
     timeout: 3000
     optional: true
-- takeScreenshot: v-2-envoyee-b
 - launchApp:
     clearState: true
     permissions:
@@ -120,32 +118,21 @@ name: 134 Jardinier invité par un compte gratuit
     optional: true
 - takeScreenshot: v-3-jardin
 - tapOn:
-    text: "Notifications.*|.*[Nn]otification.*"
+    text: "Notifications,.*non.lues?|Notifications"
     index: 0
-    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: v-4-notifications
 - tapOn:
-    text: "Accepter.*"
+    text: "Accepter"
     index: 0
-    optional: true
 - waitForAnimationToEnd:
-    timeout: 6000
+    timeout: 3000
 - takeScreenshot: v-4-acceptee
-- tapOn:
-    text: ".*invit.*"
-    index: 0
-    optional: true
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
     timeout: 5000
-- takeScreenshot: v-4-touchee
-- tapOn:
-    text: "Accepter.*"
-    index: 0
     optional: true
-- waitForAnimationToEnd:
-    timeout: 6000
 - takeScreenshot: v-4-acceptee-b
 - launchApp:
     stopApp: true
@@ -173,3 +160,104 @@ name: 134 Jardinier invité par un compte gratuit
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: v-5-menu
+- tapOn:
+    text: "Mon.jardin(,.*)?"
+    index: 2
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: v-6-partage
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: v-6-carnet
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: v-6-ail
+- tapOn:
+    text: "Ajouter.:.Note.*"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "Vu avec Jeanne"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          point: "89%,9%"
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: v-7-note
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: ".*Je.débute.*|Refuser"
+    timeout: 60000
+- tapOn:
+    text: "Refuser"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "J.ai.déjà.un.compte"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "vous@exemple.fr"
+    optional: true
+- inputText: "${EMAIL}"
+- tapOn:
+    text: "(?i).*(mot de passe|caractères).*"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- inputText: ${MOT_DE_PASSE}
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: v-8-saisie
+- tapOn:
+    text: "Se.connecter"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: v-8-jardin
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: v-8-carnet
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: v-9-note-lue
