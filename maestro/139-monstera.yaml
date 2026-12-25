@@ -298,7 +298,7 @@ name: 139 Monstera, rempoter en mars
     timeout: 2000
 - takeScreenshot: k-4-eteint-tache
 - tapOn:
-    text: "Rempoter.le.(monstera|pothos)"
+    text: "Rempoter.le.(monstera|pothos)([,.].*)?"
     index: 0
     optional: true
 - waitForAnimationToEnd:
@@ -470,7 +470,7 @@ name: 139 Monstera, rempoter en mars
     timeout: 2000
 - takeScreenshot: k-5-allume-tache
 - tapOn:
-    text: "Rempoter.le.(monstera|pothos)"
+    text: "Rempoter.le.(monstera|pothos)([,.].*)?"
     index: 0
     optional: true
 - waitForAnimationToEnd:
@@ -546,7 +546,7 @@ name: 139 Monstera, rempoter en mars
     timeout: 5000
 - takeScreenshot: k-6-carnet
 - tapOn:
-    text: "Voir.la.fiche"
+    text: "Voir.la.fiche.*"
     index: 0
     optional: true
 - waitForAnimationToEnd:
