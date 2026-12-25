@@ -85,6 +85,11 @@ name: 141 Le premier jour
 - waitForAnimationToEnd:
     timeout: 1000
 - takeScreenshot: j-5-ferme-3
+- tapOn:
+    text: "Plus.tard"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - extendedWaitUntil:
     visible: "attente.sans.texte"
     timeout: 6000

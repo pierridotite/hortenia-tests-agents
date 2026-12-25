@@ -1,0 +1,429 @@
+# 2.2.0 (168 et 175) : serveur d'essai et `decale=18` : le geste du premier soir, puis « Votre poireau a-t-il poussé ? » au troisième jour, encore là au cinquième, et la coupe au dixième. Le téléphone et le serveur avancent ensemble.
+appId: com.hortenia.app
+name: 152 Le poireau, trois, cinq et dix jours après
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=k-0-soir"
+      EXIGE: "non"
+- tapOn:
+    text: "Voir.comment.*|.*Voir.comment"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-0-comment
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-0-comment-1
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^C.est fait$|^Marquer comme fait|^Fait$&ecart=0&i=0&puis=1&nom=k-0-fait"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=900&nom=k-0-apres"
+      EXIGE: "non"
+- tapOn:
+    text: "Fermer|Plus.tard|Continuer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Fermer|Plus.tard|Continuer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Plus.tard"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Retour|Fermer|Voir.mon.jardin"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=k-0-coche"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: k-0-planning
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=3&heures=12"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=66"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 20000
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=k-1-jour3"
+      EXIGE: "non"
+- takeScreenshot: k-1-jour3-b
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=5&heures=12"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=48"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 20000
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=k-2-jour5"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: k-2-planning
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Voir.comment.*|.*Voir.comment"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-2-comment
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-2-comment-1
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^C.est fait$|^Marquer comme fait|^Fait$&ecart=0&i=0&puis=1&nom=k-2-fait"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=900&nom=k-2-apres"
+      EXIGE: "non"
+- tapOn:
+    text: "Fermer|Plus.tard|Continuer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Fermer|Plus.tard|Continuer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Plus.tard"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Retour|Fermer|Voir.mon.jardin"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=k-2-coche"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=k-3-jour5-coche"
+      EXIGE: "non"
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=10&heures=12"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=120"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 20000
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=k-4-jour10"
+      EXIGE: "non"
+- tapOn:
+    text: "Voir.comment.*|.*Voir.comment"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-4-comment
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-4-comment-1
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^C.est fait$|^Marquer comme fait|^Fait$&ecart=0&i=0&puis=1&nom=k-4-fait"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=900&nom=k-4-apres"
+      EXIGE: "non"
+- tapOn:
+    text: "Fermer|Plus.tard|Continuer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Fermer|Plus.tard|Continuer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Plus.tard"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Retour|Fermer|Voir.mon.jardin"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=k-4-coche"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=k-5-coupe"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: k-5-planning
