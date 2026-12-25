@@ -91,6 +91,10 @@ env:
       - inputText: ${P1}
       - waitForAnimationToEnd:
           timeout: 4000
+      # la barre du clavier propose le même mot : on la range d'abord
+      - pressKey: Enter
+      - waitForAnimationToEnd:
+          timeout: 3000
       - tapOn:
           text: "${P1}([,.] .*)?"
           below: "\\d+.résultats?"
@@ -107,13 +111,16 @@ env:
             - inputText: ${P2}
             - waitForAnimationToEnd:
                 timeout: 4000
+            # la barre du clavier propose le même mot : on la range d'abord
+            - pressKey: Enter
+            - waitForAnimationToEnd:
+                timeout: 3000
             - tapOn:
                 text: "${P2}([,.] .*)?"
                 below: "\\d+.résultats?"
             - waitForAnimationToEnd:
                 timeout: 3000
       - takeScreenshot: l-3-cochees
-      - pressKey: Enter
       - waitForAnimationToEnd:
           timeout: 3000
       - runFlow:
