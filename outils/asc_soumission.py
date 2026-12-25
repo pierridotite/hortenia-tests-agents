@@ -16,6 +16,9 @@
               une nouvelle version de chaque abonnement ; rien ne part en revue.
 - abonnements-envoyer : envoie ces versions préparées en revue.
 - captures-etat / captures : liste / remplace les captures iPhone et iPad fr, en, de, es.
+- renvoyer-verifier / renvoyer-captures : la version qui attend dans la file d'Apple prend de
+              nouvelles captures et repart, en une seule commande (voir plus bas) ;
+              « renvoyer-verifier » contrôle les images et l'état, sans rien toucher.
 - testflight : lit l'état TestFlight du build et des derniers builds ; ne change rien.
 - fiche-etat / fiche-voir / fiche : lit, compare puis écrit nom, sous-titre,
               description, mots clés, texte promotionnel, copyright de la version
@@ -28,6 +31,7 @@ import json, os, sys, time, urllib.error, urllib.request
 import jwt
 
 APP = "6737479478"
+APPLE = os.environ.get("ASC_REPETITION") or "https://api.appstoreconnect.apple.com"
 KID, ISS = "K78XTPTD68", "b959d263-8901-4728-981d-4a1ae2458181"
 CLE = os.environ["ASC_CLE"]
 action, version, build = sys.argv[1:4]
@@ -43,11 +47,11 @@ def jeton():
 
 
 def api(methode, chemin, corps=None, ok404=False):
-    # GET et PATCH sont rejoués (5 essais, 30 s d'écart) sur une erreur 5xx ou un délai dépassé :
+    # GET, PATCH et DELETE sont rejoués (5 essais, 30 s d'écart) sur une erreur 5xx ou un délai dépassé :
     # App Store Connect a des pannes qui vont et viennent. POST n'est jamais rejoué (doublon possible).
-    essais = 5 if methode in ("GET", "PATCH") else 1
+    essais = 5 if methode in ("GET", "PATCH", "DELETE") else 1
     for n in range(1, essais + 1):
-        req = urllib.request.Request("https://api.appstoreconnect.apple.com" + chemin, method=methode,
+        req = urllib.request.Request(APPLE + chemin, method=methode,
                                      data=json.dumps(corps).encode() if corps is not None else None,
                                      headers={"Authorization": f"Bearer {jeton()}", "Content-Type": "application/json"})
         try:
@@ -164,9 +168,9 @@ if action == "testflight":
 # les nouvelles). Une langue sans dossier ne change pas.
 if action in ("captures", "captures-etat"):
     import hashlib, glob
-    DOSSIERS = {"fr-FR": "fr", "en-GB": "en", "en-US": "en", "de-DE": "de", "es-ES": "es"}
     JEUX = {"APP_IPHONE_67": "ios", "APP_IPAD_PRO_3GEN_129": "ipad"}
     RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stores", "captures-ios")
+    DOSSIERS = {"fr-FR": "fr", "en-GB": "en", "en-US": "us" if os.path.isdir(os.path.join(RACINE, "us")) else "en", "de-DE": "de", "es-ES": "es"}
     v, _ = version_ios()
     if not v:
         sys.exit(f"version {version} introuvable")
@@ -224,6 +228,225 @@ if action in ("captures", "captures-etat"):
                     dire(f"contrôle {l['attributes']['locale']} {j['attributes']['screenshotDisplayType']} : " + ", ".join(f"{e} {etats.count(e)}" for e in sorted(set(etats))))
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
+
+
+# « renvoyer-captures » (oui de Pierre du 25/12/2026) : la version VERSION attend
+# dans la file d'Apple, ses captures sont fermées. Une seule commande la retire,
+# pose les nouvelles et la renvoie, pour qu'elle reste dehors quelques minutes.
+# - Rien n'est retiré tant que toutes les images ne sont pas bonnes sur place :
+#   nombre, noms, format, dimensions, mêmes images dans chaque langue.
+# - Une version qu'Apple examine déjà (IN_REVIEW), ou acceptée, n'est pas touchée.
+# - Rejouable : arrêtée après le retrait, la commande reprend où elle en était.
+# - Une sorte d'écran sans nouvelle image dans aucune langue garde les siennes.
+if action in ("renvoyer-captures", "renvoyer-verifier"):
+    import glob, hashlib, struct
+    from concurrent.futures import ThreadPoolExecutor
+    RACINE = os.environ.get("CAPTURES_IOS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stores", "captures-ios")
+    DOSSIERS = {"fr-FR": "fr", "en-GB": "en", "en-US": "us" if os.path.isdir(os.path.join(RACINE, "us")) else "en", "de-DE": "de", "es-ES": "es"}
+    FORMATS = {"APP_IPHONE_67": ("ios", {(1320, 2868), (1290, 2796)}), "APP_IPAD_PRO_3GEN_129": ("ipad", {(2064, 2752), (2048, 2732)})}
+    ATTENTE = float(os.environ.get("ASC_ATTENTE", "5"))
+    MODIFIABLE = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")
+
+    def dimensions(f):
+        # largeur et hauteur d'un JPEG, lues dans son entête
+        d = open(f, "rb").read()
+        if d[:2] != b"\xff\xd8":
+            sys.exit(f"{f} : pas un JPEG")
+        i = 2
+        while i < len(d) - 9:
+            if d[i] != 0xFF:
+                break
+            m = d[i + 1]
+            if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
+                h, l, n = struct.unpack(">HHB", d[i + 5:i + 10])
+                if n != 3:
+                    sys.exit(f"{f} : {n} couleurs au lieu de 3")
+                return l, h
+            i += 2 + struct.unpack(">H", d[i + 2:i + 4])[0]
+        sys.exit(f"{f} : dimensions illisibles")
+
+    # 1. les images, avant tout le reste
+    images = {}
+    for sorte, (debut, tailles) in FORMATS.items():
+        par_langue = {d: sorted(glob.glob(os.path.join(RACINE, d, f"{debut}-*.jpg"))) for d in dict.fromkeys(DOSSIERS.values())}
+        if not any(par_langue.values()):
+            dire(f"{sorte} : aucune nouvelle image, celles d'Apple restent")
+            continue
+        noms = {d: [os.path.basename(f) for f in l] for d, l in par_langue.items()}
+        nombres = {len(l) for l in noms.values()}
+        if len(nombres) != 1 or not 3 <= max(nombres) <= 10:
+            sys.exit(f"{sorte} : pas le même nombre d'images partout, ou pas entre 3 et 10 : " + ", ".join(f"{d} {len(l)}" for d, l in noms.items()))
+        suite = [f"{debut}-{n:02d}.jpg" for n in range(1, max(nombres) + 1)]
+        for d, l in noms.items():
+            if l != suite:
+                sys.exit(f"{sorte} {d} : noms inattendus {l}")
+        toutes_tailles = {dimensions(f) for l in par_langue.values() for f in l}
+        if len(toutes_tailles) != 1 or not toutes_tailles <= tailles:
+            sys.exit(f"{sorte} : dimensions refusées {sorted(toutes_tailles)}")
+        lourdes = [f for l in par_langue.values() for f in l if os.path.getsize(f) > 8_000_000]
+        if lourdes:
+            sys.exit(f"{sorte} : images de plus de 8 Mo : {lourdes}")
+        images[sorte] = par_langue
+        dire(f"{sorte} : {max(nombres)} images dans {', '.join(par_langue)}, {toutes_tailles.pop()}")
+    if not images:
+        sys.exit("aucune nouvelle image")
+
+    # 2. la version, chez Apple
+    v, _ = version_ios()
+    if not v:
+        sys.exit(f"version {version} introuvable")
+    etat = v["attributes"]["appStoreState"]
+    dire(f"version {version} : {etat}, sortie {v['attributes'].get('releaseType')}")
+    if etat not in (*MODIFIABLE, "WAITING_FOR_REVIEW"):
+        sys.exit(f"version {version} : {etat}. Rien n'a été touché.")
+    attache = api("GET", f"/v1/appStoreVersions/{v['id']}/build")["data"]
+    if not attache or attache["attributes"]["version"] != build:
+        sys.exit(f"le build attaché n'est pas le {build} : {attache and attache['attributes']['version']}. Rien n'a été touché.")
+    langues = {l["attributes"]["locale"]: l for l in api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")["data"]}
+    if set(langues) != set(DOSSIERS):
+        sys.exit(f"langues inattendues : {sorted(langues)}. Rien n'a été touché.")
+    vides = [c for c, l in langues.items() if not (l["attributes"].get("whatsNew") or "").strip()]
+    if vides:
+        sys.exit(f"nouveautés vides : {vides}. Rien n'a été touché.")
+
+    def envoi_de_la_version():
+        subs = api("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS"
+                          "&filter[state]=READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES&limit=10")["data"]
+        for sub in subs:
+            items = api("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion&limit=20")["data"]
+            if any((i["relationships"].get("appStoreVersion", {}).get("data") or {}).get("id") == v["id"] for i in items):
+                return sub, len(items)
+        return None, 0
+
+    sub, nombre = envoi_de_la_version()
+    dire(f"envoi en revue : {sub['id']} ({sub['attributes']['state']}, {nombre} élément(s))" if sub else "envoi en revue : aucun")
+    if etat == "WAITING_FOR_REVIEW" and (not sub or sub["attributes"]["state"] != "WAITING_FOR_REVIEW" or nombre != 1):
+        sys.exit("l'envoi en revue n'est pas celui attendu. Rien n'a été touché.")
+    if action == "renvoyer-verifier":
+        dire("tout est prêt, rien n'a été touché")
+        open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+        sys.exit(0)
+
+    # 3. la version sort de la file
+    depart = time.time()
+    if etat == "WAITING_FOR_REVIEW":
+        api("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"canceled": True}}})
+        for _ in range(120):
+            etat = api("GET", f"/v1/appStoreVersions/{v['id']}")["data"]["attributes"]["appStoreState"]
+            if etat in MODIFIABLE:
+                break
+            time.sleep(ATTENTE)
+        if etat not in MODIFIABLE:
+            sys.exit(f"dix minutes après le retrait, la version est {etat}")
+        dire(f"version {version} retirée de la file ({etat}), {time.time() - depart:.0f} s")
+
+    # 4. les captures, chaque jeu à la suite, les jeux en même temps
+    def poser(jeu, f):
+        donnees = open(f, "rb").read()
+        c = api("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": os.path.basename(f), "fileSize": len(donnees)},
+                "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": jeu}}}}})["data"]
+        for op in c["attributes"]["uploadOperations"]:
+            morceau = donnees[op["offset"]:op["offset"] + op["length"]]
+            req = urllib.request.Request(op["url"], data=morceau, method=op["method"],
+                                         headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+            urllib.request.urlopen(req, timeout=120).read()
+        api("PATCH", f"/v1/appScreenshots/{c['id']}", {"data": {"type": "appScreenshots", "id": c["id"],
+            "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(donnees).hexdigest()}}})
+
+    def captures_de(jeu):
+        return api("GET", f"/v1/appScreenshotSets/{jeu}/appScreenshots?limit=50")["data"]
+
+    def refaire(tache):
+        locale, sorte = tache
+        fichiers = images[sorte][DOSSIERS[locale]]
+        voulus = [(os.path.basename(f), hashlib.md5(open(f, "rb").read()).hexdigest()) for f in fichiers]
+        dernier = None
+        for _ in range(3):
+            try:
+                jeux = api("GET", f"/v1/appStoreVersionLocalizations/{langues[locale]['id']}/appScreenshotSets?limit=50")["data"]
+                jeu = next((j["id"] for j in jeux if j["attributes"]["screenshotDisplayType"] == sorte), None)
+                if not jeu:
+                    jeu = api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": sorte},
+                              "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": langues[locale]["id"]}}}}})["data"]["id"]
+                la = captures_de(jeu)
+                if [(c["attributes"]["fileName"], c["attributes"].get("sourceFileChecksum")) for c in la] != voulus:
+                    for c in la:
+                        api("DELETE", f"/v1/appScreenshots/{c['id']}", ok404=True)
+                    for f in fichiers:
+                        poser(jeu, f)
+                # Apple traite chaque image : toutes finies, dans l'ordre
+                for _ in range(120):
+                    la = captures_de(jeu)
+                    etats = [(c["attributes"].get("assetDeliveryState") or {}).get("state") for c in la]
+                    if "FAILED" in etats or etats and all(e == "COMPLETE" for e in etats):
+                        break
+                    time.sleep(ATTENTE)
+                noms = [c["attributes"]["fileName"] for c in la]
+                if all(e == "COMPLETE" for e in etats) and noms == [n for n, _ in voulus]:
+                    return f"{locale} : {sorte} = {len(noms)} captures, toutes traitées, dans l'ordre"
+                dernier = f"{noms} {etats} " + str([(c["attributes"].get("assetDeliveryState") or {}).get("errors") for c in la])[:600]
+                for c in la:
+                    api("DELETE", f"/v1/appScreenshots/{c['id']}", ok404=True)
+            except (SystemExit, urllib.error.URLError, TimeoutError, OSError) as e:
+                dernier = str(e)[:600]
+            print(f"{locale} {sorte} : à refaire ({dernier})")
+            time.sleep(ATTENTE)
+        raise RuntimeError(f"{locale} {sorte} : trois essais sans succès ({dernier})")
+
+    taches = [(c, s) for s in images for c in DOSSIERS]
+    with ThreadPoolExecutor(max_workers=5) as atelier:
+        for fini in [atelier.submit(refaire, t) for t in taches]:
+            dire(fini.result())
+    dire(f"captures posées, {time.time() - depart:.0f} s")
+
+    # les autres tailles d'iPhone et d'iPad, si une fiche en garde : vidées, Apple réduit les nouvelles
+    for locale, l in langues.items():
+        for j in api("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?limit=50")["data"]:
+            t = j["attributes"]["screenshotDisplayType"]
+            if t in FORMATS or not any(t.startswith("APP_" + s.split("_")[1]) for s in images):
+                continue
+            vieilles = captures_de(j["id"])
+            for c in vieilles:
+                api("DELETE", f"/v1/appScreenshots/{c['id']}", ok404=True)
+            if vieilles:
+                dire(f"{locale} : {t} vidé")
+
+    # 5. la version repart ; Apple refuse parfois quelques secondes, le temps de finir le retrait
+    def insister(quoi, faire):
+        for n in range(1, 41):
+            try:
+                return faire()
+            except SystemExit as e:
+                print(f"{quoi} : {str(e)[:300]} (essai {n})")
+                if n == 40:
+                    sys.exit(f"{quoi} : refusé 40 fois. La version est retirée et ses captures sont posées : lancer « soumettre ». {str(e)[:600]}")
+                time.sleep(ATTENTE)
+
+    def ouvrir():
+        ouverts = api("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=10")["data"]
+        for o in ouverts:
+            if not api("GET", f"/v1/reviewSubmissions/{o['id']}/items?limit=20")["data"]:
+                return o, False
+        s, _ = envoi_de_la_version()
+        if s:
+            return s, True
+        return api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+                   "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"], False
+
+    neuf, dedans = insister("envoi ouvert", ouvrir)
+    if not dedans:
+        insister("version jointe", lambda: api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
+            "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": neuf["id"]}},
+                              "appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}}))
+    insister("envoi", lambda: api("PATCH", f"/v1/reviewSubmissions/{neuf['id']}", {"data": {"type": "reviewSubmissions", "id": neuf["id"], "attributes": {"submitted": True}}}))
+    for _ in range(24):
+        etat = api("GET", f"/v1/appStoreVersions/{v['id']}")["data"]["attributes"]["appStoreState"]
+        if etat not in MODIFIABLE:
+            break
+        time.sleep(ATTENTE)
+    dire(f"version {version} renvoyée ({etat}, envoi {neuf['id']}) : hors de la file pendant {time.time() - depart:.0f} s")
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0 if etat not in MODIFIABLE else "la version n'est pas repartie")
 
 
 # « abonnements » (lecture seule) : le nom de chaque abonnement, langue par
