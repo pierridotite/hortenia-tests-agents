@@ -200,7 +200,14 @@ def trembler(q):
     n = trouver(q["label"], int(q.get("i", 0)))
     x, y, dx, dy = n["x"] + n["l"] / 2, n["y"] + n["h"] / 2, float(q["dx"]), float(q["dy"])
     pts = [(x + dx * f, y + dy * f) for f in (0, .35, .8, 1, .7)]
-    m = tracer(pts, float(q.get("duree", 0.16)))
+    for essai in range(5):  # AXe refuse parfois un geste quand le Mac est chargé, et ne trace pas un point immobile
+        try:
+            m = tracer(pts, float(q.get("duree", 0.16))) if dx or dy else (axe("tap", "-x", x, "-y", y), "tap")[1]
+            break
+        except RuntimeError as e:
+            if "refused" not in str(e) or essai == 4:
+                raise
+            time.sleep(4)
     time.sleep(2.2)
     if q.get("nom"):
         photo(q["nom"])
@@ -217,7 +224,7 @@ def auplan(q):
         noms = [n["label"] for n in l]
         if "Autres actions" in noms and "3D" in noms:
             return {"pas": pas}
-        n = next((n for m in ("^Plan$|^Voir le plan de mon jardin$", r"^(Fermer|Continuer avec la version gratuite|Non merci|Plus tard)$", "^Annuler$", "^(Retour|Back)$") for n in l if re.search(m, n["label"])), None)
+        n = next((n for m in (r"^(Fermer|Continuer avec la version gratuite|Non merci|Plus tard)$", "^Plan$|^Voir le plan de mon jardin$", "^Annuler$", "^(Retour|Back)$") for n in l if re.search(m, n["label"])), None)
         if n:
             pas.append(n["label"]); axe("tap", "-x", n["x"] + n["l"] / 2, "-y", n["y"] + n["h"] / 2)
         else:

@@ -179,11 +179,15 @@ name: 137 Plan, un doigt qui tremble
     optional: true
 - waitForAnimationToEnd:
     timeout: 2000
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/pince?ecart=2.4&nom=g-pince"
-      EXIGE: "non"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/pince?ecart=2.4&nom=g-pince"
+            EXIGE: "non"
 - runScript:
     file: js/doigt.js
     env:
@@ -240,11 +244,15 @@ name: 137 Plan, un doigt qui tremble
           env:
             GESTE: "/etat?nom=g-pince-3d-fin"
             EXIGE: "non"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/pince?ecart=0.4&nom=g-pince-loin"
-      EXIGE: "non"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/pince?ecart=0.4&nom=g-pince-loin"
+            EXIGE: "non"
 - takeScreenshot: g-3
 - runScript:
     file: js/doigt.js
