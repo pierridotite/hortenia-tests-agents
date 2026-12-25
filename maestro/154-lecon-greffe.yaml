@@ -92,7 +92,7 @@ name: 154 La greffe en fente et le chemin
             visible: "La.branche.est.fendue.*"
           commands:
             - tapOn:
-                point: "21%,43.6%"
+                point: "21%,44%"
             - waitForAnimationToEnd:
                 timeout: 1500
             - takeScreenshot: z-1-touche

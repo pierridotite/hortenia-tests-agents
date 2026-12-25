@@ -198,7 +198,7 @@ name: 151 Melbourne et La Réunion
       P2: "Ail"
       DEJA: "non"
       VILLE: "Saint-Denis Réunion"
-      VILLE_DETAIL: ".*Réunion.*"
+      VILLE_DETAIL: "La Réunion"
       GARDE: "non"
       COIN2: ""
       COIN3: ""
