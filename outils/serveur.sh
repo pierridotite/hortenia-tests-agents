@@ -34,5 +34,9 @@ else
   [ "$(dig +short admin.hortenia.com @127.0.0.1)" = 10.0.2.2 ] || { echo "le nom ne mène pas au serveur d'essai : arrêt"; exit 1; }
 fi
 curl -s -m 10 --cacert "$CA" https://eu.i.posthog.com/flags/ | grep -q '"requestId":"banc"' || { echo "le serveur d'essai ne répond pas à la place du vrai : arrêt"; exit 1; }
+if [[ "${TEMPS:-}" =~ ^[a-z]+$ ]]; then
+  curl -s -m 10 "http://127.0.0.1:8098/meteo?temps=$TEMPS" >/dev/null; sleep 6
+  for i in $(seq 1 30); do curl -s -m 5 --cacert "$CA" https://admin.hortenia.com/health >/dev/null && break; sleep 2; done; echo "temps demandé : $TEMPS"
+fi
 echo "SERVEUR_CA=$CA" >> "$GITHUB_ENV"
 echo "serveur d'essai en place"

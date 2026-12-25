@@ -1,0 +1,122 @@
+# 2.2.0 (168 et 175) : `jardin_beau`, serveur d'essai : chaque coin avec deux plantes déjà en place ; on regarde les pieds, les ombres et le nom.
+appId: com.hortenia.app
+name: 159 Verger, salon, balcon, serre et potager plantés
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Arbres"
+      P1: "Pommier"
+      P2: "Cerisier"
+      DEJA: "oui"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: g-1-verger
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 10000
+    optional: true
+- takeScreenshot: g-1-verger-b
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- takeScreenshot: g-1-verger-c
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Intérieur"
+      P1: "Monstera"
+      P2: "Pothos"
+      DEJA: "oui"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- takeScreenshot: g-2-salon
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Balcon"
+      P1: "Basilic"
+      P2: "Fraisier"
+      DEJA: "oui"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- takeScreenshot: g-3-balcon
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Serre"
+      P1: "Tomate"
+      P2: "Concombre"
+      DEJA: "oui"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- takeScreenshot: g-4-serre
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Courgette"
+      DEJA: "oui"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- takeScreenshot: g-5-jardin
