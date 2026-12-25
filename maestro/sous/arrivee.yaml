@@ -85,6 +85,16 @@ env:
       text: "(.*[,.] )?(Continuer)([,.] .*)?"
     direction: DOWN
 - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+# Machine chargée : le toucher de la case peut se perdre, « Continuer » reste alors gris
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "Où.poussent.*"
+    commands:
+      - takeScreenshot: case-perdue
+      - tapOn: "(.*[,.] )?(Jardin)([,.] .*)?"
+      - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Où.est.votre.jardin.\\?)([,.] .*)?"
     timeout: 15000

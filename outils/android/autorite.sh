@@ -3,12 +3,16 @@
 #   autorite.sh <ca.pem>      Android 14 et plus lisent /apex/com.android.conscrypt/cacerts
 H=$(openssl x509 -subject_hash_old -noout -in "$1").0
 timeout 30 adb push "$1" "/data/local/tmp/$H" >/dev/null
-timeout 60 adb shell "
+# zygote peut redémarrer pendant ce temps : jusqu'à quatre essais
+for essai in 1 2 3 4; do
+R=$(timeout 60 adb shell "
 D=/data/local/tmp/autorites; rm -rf \$D; mkdir -p \$D
 cp /apex/com.android.conscrypt/cacerts/* \$D/ 2>/dev/null || cp /system/etc/security/cacerts/* \$D/
 cp /data/local/tmp/$H \$D/
-mount -t tmpfs tmpfs /system/etc/security/cacerts && cp \$D/* /system/etc/security/cacerts/
+mount -t tmpfs tmpfs /system/etc/security/cacerts; cp \$D/* /system/etc/security/cacerts/
 chown root:root /system/etc/security/cacerts/*; chmod 644 /system/etc/security/cacerts/*; chcon u:object_r:system_security_cacerts_file:s0 /system/etc/security/cacerts /system/etc/security/cacerts/*
 for p in 1 \$(pidof zygote) \$(pidof zygote64); do nsenter --mount=/proc/\$p/ns/mnt -- /bin/mount --bind /system/etc/security/cacerts /apex/com.android.conscrypt/cacerts; done
 nsenter --mount=/proc/\$(pidof zygote64)/ns/mnt -- ls /apex/com.android.conscrypt/cacerts/$H
-"
+" 2>&1); echo "$R"
+grep -q "cacerts/$H\$" <<< "$R" && break; sleep 8
+done
