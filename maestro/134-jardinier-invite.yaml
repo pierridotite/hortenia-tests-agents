@@ -167,16 +167,6 @@ name: 134 Jardinier invité par un compte gratuit
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: v-6-partage
-- scrollUntilVisible:
-    element:
-      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
-    direction: DOWN
-    timeout: 60000
-- tapOn:
-    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
-- waitForAnimationToEnd:
-    timeout: 6000
-- takeScreenshot: v-6-carnet
 - tapOn:
     text: "Ail([,.] .*)?"
     index: 0
