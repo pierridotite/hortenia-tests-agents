@@ -1,0 +1,35 @@
+# Réglages Netlify de l'appli web (projet « hortenia-app », « Base directory » = Frontend), envoyés
+# avec le dossier déjà construit : Netlify ne construit rien. Le netlify.toml du dépôt de l'appli ne
+# convient pas ici : sa ligne « ignore » annule tout, exprès, pour qu'aucune fusion ne publie seule.
+
+[build]
+  command = "echo export deja construit"
+  publish = "dist"
+
+# Ancienne page de passage, encore ouverte par de vieux liens
+[[redirects]]
+  from = "/passage.html"
+  to = "/"
+  status = 301
+  force = true
+
+# Application à page unique : toutes les adresses rendent index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/_expo/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
