@@ -89,6 +89,15 @@ name: 154 La greffe en fente et le chemin
                 timeout: 1200
       - runFlow:
           when:
+            visible: "La.branche.est.fendue.*"
+          commands:
+            - tapOn:
+                point: "21%,43.6%"
+            - waitForAnimationToEnd:
+                timeout: 1500
+            - takeScreenshot: z-1-touche
+      - runFlow:
+          when:
             visible:
               id: "lecteur-verifier"
           commands:
