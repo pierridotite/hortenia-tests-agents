@@ -16,7 +16,7 @@ if [ "$PLATEFORME" = android ]; then
   # PostHog injoignable depuis l'émulateur (même contrôle que lancer_claude.sh)
   r=$(adb shell ping -c 1 -W 2 eu.i.posthog.com 2>&1 | head -1)
   ip=$(printf '%s' "$r" | grep -oE '\(([0-9]{1,3}\.){3}[0-9]{1,3}\)' | head -1 | tr -d '()')
-  case "$ip" in ""|0.0.0.0|127.*) echo "PostHog bloqué" ;; *) echo "PostHog joignable ($ip) : arrêt"; exit 1 ;; esac
+  case "$ip" in ""|0.0.0.0|127.*) echo "PostHog bloqué" ;; 10.0.2.2) [ -n "${SERVEUR_CA:-}" ] && echo "PostHog remplacé" || exit 1 ;; *) echo "PostHog joignable ($ip) : arrêt"; exit 1 ;; esac
   if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" != fr-FR ]; then
     # Appels bornés (18/11 : bloqué ici jusqu'à la limite du job, comme lancer_claude.sh)
     timeout 60 adb root >/dev/null 2>&1; sleep 3; timeout 120 adb wait-for-device
@@ -35,6 +35,8 @@ if [ "$PLATEFORME" = android ]; then
   [ -n "${TEXTE:-}" ] && adb shell settings put system font_scale "$TEXTE"
   adb shell "settings put secure show_ime_with_hard_keyboard 1; settings put secure stylus_handwriting_enabled 0; settings put global hide_error_dialogs 1; settings put system screen_off_timeout 1800000; settings put global heads_up_notifications_enabled 0"
   timeout 60 adb root >/dev/null 2>&1; sleep 3; timeout 60 adb wait-for-device
+  if [ -n "${SERVEUR_CA:-}" ]; then bash outils/android/autorite.sh "$SERVEUR_CA" > resultats/autorite.log 2>&1; grep -q '\.0$' resultats/autorite.log && echo "serveur d'essai accepté" || { echo "certificat refusé par l'émulateur"; exit 1; }; fi
+  [ -n "${FUSEAU:-}" ] && adb shell "setprop persist.sys.timezone $FUSEAU; cmd alarm set-timezone $FUSEAU" >/dev/null 2>&1
   [ -n "${POSITION:-}" ] && adb emu geo fix "${POSITION#*,}" "${POSITION%,*}" >/dev/null 2>&1
   # moteur de dessin des vues : lu au démarrage de chaque appli
   [ -n "${RENDU:-}" ] && timeout 20 adb shell setprop debug.hwui.renderer "$RENDU"
@@ -45,8 +47,13 @@ if [ "$PLATEFORME" = android ]; then
   APPAREIL_OPT=()
 else
   ip=$(dscacheutil -q host -a name eu.i.posthog.com | awk '/ip_address/{print $2; exit}')
-  if curl -s -m 8 -o /dev/null https://eu.i.posthog.com/decide/; then echo "PostHog joignable : arrêt"; exit 1; fi
-  echo "PostHog bloqué"
+  if [ -n "${SERVEUR_CA:-}" ]; then
+    curl -s -m 8 --cacert "$SERVEUR_CA" https://eu.i.posthog.com/flags/ | grep -q '"requestId":"banc"' || { echo "PostHog n'est pas remplacé : arrêt"; exit 1; }
+    echo "PostHog remplacé"; xcrun simctl keychain "$UDID" add-root-cert "$SERVEUR_CA"
+  else
+    if curl -s -m 8 -o /dev/null https://eu.i.posthog.com/decide/; then echo "PostHog joignable : arrêt"; exit 1; fi
+    echo "PostHog bloqué"
+  fi
   APPDIR=$(find app -maxdepth 3 -name "*.app" -type d | head -1)
   xcrun simctl install "$UDID" "$APPDIR" || { echo "installation impossible"; exit 1; }
   [ -n "${POSITION:-}" ] && xcrun simctl location "$UDID" set "$POSITION" 2>/dev/null

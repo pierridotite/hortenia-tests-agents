@@ -55,6 +55,14 @@ on:
         description: "Android, oui : animations du système gardées, comme un vrai téléphone (plus lent)"
         required: false
         default: ""
+      serveur:
+        description: "Branche ou commit privé : l'appli parle à ce serveur d'essai, sur une base vide, au lieu de la production"
+        required: false
+        default: ""
+      reglages:
+        description: "Avec serveur : « T53=B premier_geste=true jardin_beau=true »"
+        required: false
+        default: ""
       densite:
         description: "Android : densité de l'écran de 1080 de large (480 = 360 points, 420 = 411)"
         required: false
@@ -138,6 +146,16 @@ jobs:
             for ip in $(dig +short A "$h" @8.8.8.8 | grep -E '^[0-9.]+$'); do sudo iptables -I OUTPUT -d "$ip" -j REJECT; done
             for ip in $(dig +short AAAA "$h" @8.8.8.8 | grep ':'); do sudo ip6tables -I OUTPUT -d "$ip" -j REJECT; done
           done
+      - name: Serveur d'essai
+        if: ${{ inputs.serveur != '' }}
+        env:
+          JETON: ${{ secrets.APP_REPO_TOKEN }}
+          REF: ${{ inputs.serveur }}
+          REGLAGES: ${{ inputs.reglages }}
+        run: |
+          T53=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^T53=//p'); export T53
+          DRAPEAUX=$(tr ' ' '\n' <<< "$REGLAGES" | grep -v '^T53=' | tr '\n' ' '); export DRAPEAUX
+          bash outils/serveur.sh "$REF"
       - name: Accélération KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -154,6 +172,7 @@ jobs:
           BOUTONS: ${{ inputs.boutons }}
           TEXTE: ${{ inputs.texte }}
           RENDU: ${{ inputs.rendu }}
+          FUSEAU: ${{ inputs.fuseau }}
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
           TESTS_JETON: ${{ secrets.TESTS_JETON }}
           TESTS_SITE_MDP: ${{ secrets.TESTS_SITE_MDP }}
@@ -238,6 +257,16 @@ jobs:
           echo "block drop out quick proto { tcp udp } to { $(echo $IPS | tr ' ' ',') }" | sudo pfctl -a com.apple/hortenia -f - 2>/dev/null
           sudo pfctl -E 2>/dev/null || true
           sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
+      - name: Serveur d'essai
+        if: ${{ inputs.serveur != '' }}
+        env:
+          JETON: ${{ secrets.APP_REPO_TOKEN }}
+          REF: ${{ inputs.serveur }}
+          REGLAGES: ${{ inputs.reglages }}
+        run: |
+          T53=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^T53=//p'); export T53
+          DRAPEAUX=$(tr ' ' '\n' <<< "$REGLAGES" | grep -v '^T53=' | tr '\n' ' '); export DRAPEAUX
+          bash outils/serveur.sh "$REF"
       - name: Simulateur en français
         env:
           MODELE: ${{ inputs.appareil }}
