@@ -87,8 +87,12 @@ name: 135 Seize plantes, compte né avec la limite
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: q-s-liste
-- hideKeyboard:
-    optional: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard:
+          optional: true
 - waitForAnimationToEnd:
     timeout: 2000
 - tapOn:
