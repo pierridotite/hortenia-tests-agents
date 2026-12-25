@@ -1,5 +1,5 @@
 # Lecture seule : versionCodes envoyés à Google Play et état de chaque piste
-# (test interne, production...). Ne modifie rien. Clé : PLAY_SERVICE_ACCOUNT_JSON.
+# (test interne, production...), nom des abonnements. Ne modifie rien. Clé : PLAY_SERVICE_ACCOUNT_JSON.
 name: Android - état Play
 
 on:
@@ -35,3 +35,10 @@ jobs:
                       print(t["track"], r.get("name"), r.get("versionCodes"), r.get("status"), r.get("userFraction", ""))
           finally:
               requests.delete(f"{base}/edits/{edit}", headers=h, timeout=30)
+          # Le nom des abonnements, celui que Google montre au moment de payer
+          r = requests.get(f"{base}/subscriptions?pageSize=50", headers=h, timeout=30)
+          print("abonnements : HTTP", r.status_code)
+          for a in r.json().get("subscriptions", []):
+              noms = ", ".join(f"{l['languageCode']} « {l['title']} »" for l in a.get("listings", []))
+              formules = ", ".join(f"{b['basePlanId']} ({b['state']})" for b in a.get("basePlans", []))
+              print(f"abonnement {a['productId']} : {noms} ; formules : {formules}")
