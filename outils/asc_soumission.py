@@ -15,7 +15,12 @@
 - abonnements-langues : prépare ces textes en anglais, allemand et espagnol dans
               une nouvelle version de chaque abonnement ; rien ne part en revue.
 - abonnements-envoyer : envoie ces versions préparées en revue.
-- captures-etat / captures : liste / remplace les captures iPhone en, de, es.
+- captures-etat / captures : liste / remplace les captures iPhone et iPad fr, en, de, es.
+- testflight : lit l'état TestFlight du build et des derniers builds ; ne change rien.
+- fiche-etat / fiche-voir / fiche : lit, compare puis écrit nom, sous-titre,
+              description, mots clés, texte promotionnel, copyright de la version
+              et noms des abonnements (fichier stores/fiches/<nom>.json donné
+              dans « nouveautes »).
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
 """
@@ -110,17 +115,75 @@ if action in ("age", "age-messagerie"):
     sys.exit(0)
 
 
-# Captures iPhone par langue (stores/captures-ios/<en|de|es>/ios-NN.png, 1320 x 2868) :
-# « captures-etat » liste les jeux de captures de la version ; « captures » remplace
-# le jeu APP_IPHONE_67 des fiches en-GB, en-US, de-DE, es-ES (pas fr-FR).
+# « testflight » (lecture seule) : où en est le build VERSION (BUILD) dans
+# TestFlight, et comment les derniers builds ont été distribués. Le journal est
+# public : groupes sans leur nom ni leurs testeurs (type, distribution
+# automatique, nombre de testeurs, builds qu'ils reçoivent).
+if action == "testflight":
+    b = le_build()
+    if not b:
+        sys.exit(f"build {version} ({build}) absent")
+    a = b["attributes"]
+    dire(f"build {version} ({build}) : {a.get('processingState')}, envoyé le {a.get('uploadedDate')}, "
+         f"chiffrement non exempté={a.get('usesNonExemptEncryption')}, expiré={a.get('expired')}, public={a.get('buildAudienceType')}")
+    d = api("GET", f"/v1/builds/{b['id']}/buildBetaDetail")["data"]["attributes"]
+    dire(f"TestFlight : interne={d.get('internalBuildState')}, externe={d.get('externalBuildState')}, prévenir les testeurs={d.get('autoNotifyEnabled')}")
+    groupes = []
+    for n, g in enumerate(api("GET", f"/v1/apps/{APP}/betaGroups?limit=50")["data"], 1):
+        ga = g["attributes"]
+        testeurs = len(api("GET", f"/v1/betaGroups/{g['id']}/relationships/betaTesters?limit=200")["data"])
+        builds = {x["id"] for x in api("GET", f"/v1/betaGroups/{g['id']}/relationships/builds?limit=200")["data"]}
+        nom = f"groupe {n} ({'interne' if ga.get('isInternalGroup') else 'externe'})"
+        groupes.append((nom, builds))
+        dire(f"{nom} : distribution automatique={ga.get('hasAccessToAllBuilds')}, lien public={ga.get('publicLinkEnabled')}, "
+             f"{testeurs} testeur(s), {len(builds)} build(s), build {build} dedans={b['id'] in builds}")
+    r = api("GET", f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=6&include=preReleaseVersion,buildBetaDetail")
+    inclus = {(x["type"], x["id"]): x["attributes"] for x in r.get("included", [])}
+    for x in r["data"]:
+        rel = x["relationships"]
+        pv = inclus.get(("preReleaseVersions", (rel["preReleaseVersion"]["data"] or {}).get("id")), {})
+        bd = inclus.get(("buildBetaDetails", (rel["buildBetaDetail"]["data"] or {}).get("id")), {})
+        dans = [nom for nom, ids in groupes if x["id"] in ids] or ["aucun groupe"]
+        dire(f"récent : {pv.get('version')} ({x['attributes']['version']}) {x['attributes']['processingState']}, "
+             f"interne={bd.get('internalBuildState')}, externe={bd.get('externalBuildState')}, dans : {', '.join(dans)}")
+    try:
+        ind = len(api("GET", f"/v1/builds/{b['id']}/relationships/individualTesters?limit=200")["data"])
+        dire(f"testeurs ajoutés un par un au build {build} : {ind}")
+    except SystemExit as e:
+        dire(f"testeurs ajoutés un par un : illisible ({str(e)[:120]})")
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0)
+
+
+# Captures par langue (stores/captures-ios/<fr|en|de|es>/) : ios-NN.jpg (iPhone
+# 6,9 pouces, 1320 x 2868) et ipad-NN.jpg (iPad 13 pouces, 2048 x 2732), ou .png.
+# « captures-etat » liste les jeux de captures de la version ; « captures »
+# remplace les jeux APP_IPHONE_67 et APP_IPAD_PRO_3GEN_129 des fiches fr-FR,
+# en-GB, en-US, de-DE, es-ES, et vide les jeux des autres tailles d'iPhone et
+# d'iPad de ces fiches (anciennes images au nom Hortenia : Apple réduit alors
+# les nouvelles). Une langue sans dossier ne change pas.
 if action in ("captures", "captures-etat"):
     import hashlib, glob
-    DOSSIERS = {"en-GB": "en", "en-US": "en", "de-DE": "de", "es-ES": "es"}
+    DOSSIERS = {"fr-FR": "fr", "en-GB": "en", "en-US": "en", "de-DE": "de", "es-ES": "es"}
+    JEUX = {"APP_IPHONE_67": "ios", "APP_IPAD_PRO_3GEN_129": "ipad"}
     RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stores", "captures-ios")
     v, _ = version_ios()
     if not v:
         sys.exit(f"version {version} introuvable")
     dire(f"version {version} : {v['attributes']['appStoreState']}")
+
+    def poser(jeu, f):
+        donnees = open(f, "rb").read()
+        c = api("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": os.path.basename(f), "fileSize": len(donnees)},
+                "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": jeu["id"]}}}}})["data"]
+        for op in c["attributes"]["uploadOperations"]:
+            morceau = donnees[op["offset"]:op["offset"] + op["length"]]
+            req = urllib.request.Request(op["url"], data=morceau, method=op["method"],
+                                         headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+            urllib.request.urlopen(req, timeout=120).read()
+        api("PATCH", f"/v1/appScreenshots/{c['id']}", {"data": {"type": "appScreenshots", "id": c["id"],
+            "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(donnees).hexdigest()}}})
+
     for l in api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")["data"]:
         loc = l["attributes"]["locale"]
         jeux = api("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?limit=50")["data"]
@@ -130,27 +193,35 @@ if action in ("captures", "captures-etat"):
         dossier = DOSSIERS.get(loc)
         if action != "captures" or not dossier:
             continue
-        fichiers = sorted(glob.glob(os.path.join(RACINE, dossier, "ios-*.png")))
-        if not fichiers:
-            sys.exit(f"{loc} : aucune capture dans {dossier}")
-        jeu = next((j for j in jeux if j["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
-        if not jeu:
-            jeu = api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
-                      "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": l["id"]}}}}})["data"]
-        for c in api("GET", f"/v1/appScreenshotSets/{jeu['id']}/appScreenshots?limit=50")["data"]:
-            api("DELETE", f"/v1/appScreenshots/{c['id']}")
-        for f in fichiers:
-            donnees = open(f, "rb").read()
-            c = api("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": os.path.basename(f), "fileSize": len(donnees)},
-                    "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": jeu["id"]}}}}})["data"]
-            for op in c["attributes"]["uploadOperations"]:
-                morceau = donnees[op["offset"]:op["offset"] + op["length"]]
-                req = urllib.request.Request(op["url"], data=morceau, method=op["method"],
-                                             headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
-                urllib.request.urlopen(req, timeout=120).read()
-            api("PATCH", f"/v1/appScreenshots/{c['id']}", {"data": {"type": "appScreenshots", "id": c["id"],
-                "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(donnees).hexdigest()}}})
-        dire(f"{loc} : {len(fichiers)} captures posées ({dossier})")
+        prevu = {t: sorted(glob.glob(os.path.join(RACINE, dossier, f"{p}-*.png")) + glob.glob(os.path.join(RACINE, dossier, f"{p}-*.jpg"))) for t, p in JEUX.items()}
+        if not all(prevu.values()):
+            sys.exit(f"{loc} : il manque des captures dans {dossier} ({', '.join(t for t, f in prevu.items() if not f)})")
+        for j in jeux:
+            t = j["attributes"]["screenshotDisplayType"]
+            if t not in JEUX and (t.startswith("APP_IPHONE") or t.startswith("APP_IPAD")):
+                for c in api("GET", f"/v1/appScreenshotSets/{j['id']}/appScreenshots?limit=50")["data"]:
+                    api("DELETE", f"/v1/appScreenshots/{c['id']}")
+                dire(f"{loc} : {t} vidé (Apple réduit les nouvelles captures)")
+        for t, fichiers in prevu.items():
+            jeu = next((j for j in jeux if j["attributes"]["screenshotDisplayType"] == t), None)
+            if not jeu:
+                jeu = api("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": t},
+                          "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": l["id"]}}}}})["data"]
+            for c in api("GET", f"/v1/appScreenshotSets/{jeu['id']}/appScreenshots?limit=50")["data"]:
+                api("DELETE", f"/v1/appScreenshots/{c['id']}")
+            for f in fichiers:
+                poser(jeu, f)
+            dire(f"{loc} : {t} = {len(fichiers)} captures posées ({dossier})")
+    # Contrôle : Apple traite chaque image ; une image refusée reste en erreur.
+    if action == "captures":
+        time.sleep(20)
+        for l in api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")["data"]:
+            if l["attributes"]["locale"] not in DOSSIERS:
+                continue
+            for j in api("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?limit=50")["data"]:
+                etats = [str((c["attributes"].get("assetDeliveryState") or {}).get("state")) for c in api("GET", f"/v1/appScreenshotSets/{j['id']}/appScreenshots?limit=50")["data"]]
+                if etats:
+                    dire(f"contrôle {l['attributes']['locale']} {j['attributes']['screenshotDisplayType']} : " + ", ".join(f"{e} {etats.count(e)}" for e in sorted(set(etats))))
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
 
@@ -326,6 +397,140 @@ if action in ("grace", "grace-couper"):
         sys.exit("le réglage relu n'est pas celui demandé")
     open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
     sys.exit(0)
+
+
+# Fiche de l'app (sortie de la 2.0.0 au nom Vernelia, 13/12 : nom choisi par
+# Pierre, « Vernelia : Jardin et Plantes »). Trois actions :
+# - fiche-etat (lecture seule) : nom et sous-titre de chaque fiche (appInfos),
+#   description, mots clés, texte promotionnel et nouveautés de la version
+#   VERSION (sinon de la dernière en vente), noms des abonnements et de leur
+#   groupe. Le tout en JSON compressé (gzip puis base64) sur une ligne FICHE64,
+#   à relire hors du job.
+# - fiche-voir : compare stores/fiches/<fichier>.json (nom donné dans
+#   « nouveautes ») aux textes en ligne et dit ce qui changerait, avec les
+#   longueurs ; ne change rien.
+# - fiche : écrit ces changements. Nom, sous-titre, description et mots clés
+#   seulement sur une fiche et une version modifiables ; le texte promotionnel
+#   à tout moment.
+if action in ("fiche-etat", "fiche-voir", "fiche"):
+    import base64, gzip
+    EDITABLES = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")
+    LIMITES = {"name": 30, "subtitle": 30, "keywords": 100, "description": 4000, "promotionalText": 170,
+               "customAppName": 30}
+    infos = []
+    for i in api("GET", f"/v1/apps/{APP}/appInfos?limit=10")["data"]:
+        etat = i["attributes"].get("state") or i["attributes"].get("appStoreState")
+        locs = api("GET", f"/v1/appInfos/{i['id']}/appInfoLocalizations?limit=50")["data"]
+        infos.append({"id": i["id"], "etat": etat, "locs": locs})
+    v, toutes = version_ios()
+    if not v and action == "fiche-etat":
+        v = next((x for x in toutes if x["attributes"]["appStoreState"] == "READY_FOR_SALE"), None)
+    vlocs = api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")["data"] if v else []
+    groupes, abos_l = [], []
+    for g in api("GET", f"/v1/apps/{APP}/subscriptionGroups?limit=50")["data"]:
+        glocs = api("GET", f"/v1/subscriptionGroups/{g['id']}/subscriptionGroupLocalizations?limit=50")["data"]
+        groupes.append({"id": g["id"], "nom": g["attributes"].get("referenceName"), "locs": glocs})
+        for s in api("GET", f"/v1/subscriptionGroups/{g['id']}/subscriptions?limit=50")["data"]:
+            slocs = api("GET", f"/v1/subscriptions/{s['id']}/subscriptionLocalizations?limit=50")["data"]
+            abos_l.append({"id": s["id"], "productId": s["attributes"]["productId"], "etat": s["attributes"]["state"], "locs": slocs})
+
+    if action == "fiche-etat":
+        a = lambda l, champs: {k: l["attributes"].get(k) for k in champs}
+        sortie = {
+            "appInfos": [{"id": i["id"], "etat": i["etat"], "locales": {l["attributes"]["locale"]: a(l, ("name", "subtitle")) for l in i["locs"]}} for i in infos],
+            "version": {"version": v["attributes"]["versionString"] if v else None, "etat": v["attributes"]["appStoreState"] if v else None,
+                        "copyright": v["attributes"].get("copyright") if v else None,
+                        "locales": {l["attributes"]["locale"]: a(l, ("description", "keywords", "promotionalText", "whatsNew", "marketingUrl", "supportUrl")) for l in vlocs}},
+            "groupes": [{"id": g["id"], "nom": g["nom"], "locales": {l["attributes"]["locale"]: a(l, ("name", "customAppName", "state")) for l in g["locs"]}} for g in groupes],
+            "abonnements": [{"id": s["id"], "productId": s["productId"], "etat": s["etat"], "locales": {l["attributes"]["locale"]: a(l, ("name", "description", "state")) for l in s["locs"]}} for s in abos_l],
+        }
+        for i in sortie["appInfos"]:
+            dire(f"fiche {i['etat']} : {len(i['locales'])} langues ; " + ", ".join(f"{k} « {(x['name'] or '')} »" for k, x in sorted(i["locales"].items())[:6]))
+        dire(f"version {sortie['version']['version']} ({sortie['version']['etat']}) : {len(vlocs)} langues : " + ", ".join(sorted(sortie["version"]["locales"])))
+        dire(f"copyright de la version {sortie['version']['version']} : « {sortie['version']['copyright'] or ''} »")
+        for s in sortie["abonnements"]:
+            dire(f"abonnement {s['productId']} ({s['etat']}) : " + ", ".join(f"{k} « {x['name']} »" for k, x in sorted(s["locales"].items())[:4]))
+        print("FICHE64 " + base64.b64encode(gzip.compress(json.dumps(sortie, ensure_ascii=False).encode())).decode())
+        open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+        sys.exit(0)
+
+    # fiche-voir et fiche : le fichier voulu, sous stores/fiches/ seulement
+    nom = os.path.basename(notes.strip())
+    if not nom.endswith(".json") or nom != notes.strip():
+        sys.exit("nouveautes : donner seulement le nom d'un fichier .json de stores/fiches/")
+    voulu = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stores", "fiches", nom)))
+    ecrire = action == "fiche"
+    erreurs, changes = [], 0
+
+    def appliquer(quoi, ident, type_api, chemin, actuel, cible, champs, modifiable):
+        global changes
+        diff = {}
+        for k in champs:
+            if k not in cible:
+                continue
+            nouveau = cible[k]
+            if (actuel.get(k) or "") == (nouveau or ""):
+                continue
+            if k in LIMITES and len(nouveau or "") > LIMITES[k]:
+                erreurs.append(f"{quoi} {k} : {len(nouveau)} caractères, limite {LIMITES[k]}")
+                continue
+            diff[k] = nouveau
+        if not diff:
+            return
+        for k, x in diff.items():
+            avant = (actuel.get(k) or "").replace("\n", " ")
+            dire(f"{quoi} {k} ({len(actuel.get(k) or '')} → {len(x or '')}) : « {avant[:70]} » → « {(x or '').replace(chr(10), ' ')[:70]} »")
+        if ecrire:
+            if not modifiable(diff):
+                erreurs.append(f"{quoi} : pas modifiable maintenant ({', '.join(diff)})")
+                return
+            api("PATCH", f"{chemin}/{ident}", {"data": {"type": type_api, "id": ident, "attributes": diff}})
+        changes += len(diff)
+
+    info = next((i for i in infos if i["etat"] in EDITABLES), None)
+    if voulu.get("appInfo") and not info:
+        erreurs.append("aucune fiche modifiable (préparer la version d'abord)")
+    for loc, cible in (voulu.get("appInfo") or {}).items():
+        l = next((x for x in (info["locs"] if info else []) if x["attributes"]["locale"] == loc), None)
+        if not l:
+            dire(f"fiche {loc} : langue absente du store, ignorée"); continue
+        appliquer(f"fiche {loc}", l["id"], "appInfoLocalizations", "/v1/appInfoLocalizations", l["attributes"], cible, ("name", "subtitle"), lambda d: True)
+    v_modifiable = bool(v) and v["attributes"]["appStoreState"] in EDITABLES
+    for loc, cible in (voulu.get("version") or {}).items():
+        l = next((x for x in vlocs if x["attributes"]["locale"] == loc), None)
+        if not l:
+            dire(f"version {loc} : langue absente de la version {version}, ignorée"); continue
+        appliquer(f"version {loc}", l["id"], "appStoreVersionLocalizations", "/v1/appStoreVersionLocalizations", l["attributes"], cible,
+                  ("description", "keywords", "promotionalText"), lambda d: v_modifiable or set(d) == {"promotionalText"})
+    # Copyright (champ de la version, pas d'une langue) : « 2026 Vernelia »
+    # demandé par Pierre le 16/12. Seulement sur une version modifiable : une
+    # nouvelle version reprend celui de la précédente, d'où « fiche » après « preparer ».
+    if "copyright" in voulu:
+        if not v:
+            erreurs.append(f"copyright : version {version} absente (lancer preparer d'abord)")
+        else:
+            appliquer(f"version {version}", v["id"], "appStoreVersions", "/v1/appStoreVersions", v["attributes"],
+                      {"copyright": voulu["copyright"]}, ("copyright",), lambda d: v_modifiable)
+    for g in groupes:
+        for loc, cible in (voulu.get("groupes") or {}).items():
+            l = next((x for x in g["locs"] if x["attributes"]["locale"] == loc), None)
+            if l:
+                appliquer(f"groupe {g['nom']} {loc}", l["id"], "subscriptionGroupLocalizations", "/v1/subscriptionGroupLocalizations", l["attributes"], cible, ("name", "customAppName"), lambda d: True)
+    for s in abos_l:
+        for loc, cible in ((voulu.get("abonnements") or {}).get(s["productId"]) or {}).items():
+            l = next((x for x in s["locs"] if x["attributes"]["locale"] == loc), None)
+            if l and l["attributes"].get("state") in ("APPROVED", "ACTIVE"):
+                # Apple refuse (409) de modifier par l'API une langue d'abonnement déjà approuvée :
+                # signalé sans échec, à changer dans App Store Connect (envoyé avec la version suivante).
+                if any((l["attributes"].get(k) or "") != (cible.get(k) or "") for k in ("name", "description") if k in cible):
+                    dire(f"abonnement {s['productId']} {loc} : approuvé, non modifiable par l'API ; « {l['attributes'].get('name')} » reste")
+            elif l:
+                appliquer(f"abonnement {s['productId']} {loc}", l["id"], "subscriptionLocalizations", "/v1/subscriptionLocalizations", l["attributes"], cible, ("name", "description"), lambda d: True)
+    dire(f"{changes} champs {'écrits' if ecrire else 'à changer'} ; {len(erreurs)} erreurs")
+    for e in erreurs:
+        dire("ERREUR " + e)
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(1 if erreurs else 0)
 
 
 v, toutes = version_ios()

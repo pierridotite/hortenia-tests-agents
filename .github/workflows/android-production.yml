@@ -3,6 +3,20 @@
 # piste production avec ce versionCode, nouveautés fr-FR et part des
 # utilisateurs (100 % = déploiement complet). Clé : PLAY_SERVICE_ACCOUNT_JSON.
 # À lancer seulement avec le oui de Pierre pour la sortie.
+#
+# Fiche (13/12, sortie de la 2.0.0 au nom Vernelia) : « fiche » donne un
+# fichier de stores/fiches/ ({"fr-FR": {"title", "shortDescription",
+# "fullDescription"}, ...}) écrit dans la même modification que la piste
+# production, pour que tout parte en examen ensemble. « voir » lit les fiches
+# en ligne (ligne FICHE64 : JSON compressé), dit ce qui changerait et
+# n'envoie rien.
+#
+# Captures (16/12, 2.0.1) : « captures » donne un dossier de stores/captures-play/
+# (<fr|en|de|es>/play-NN.jpg pour le téléphone, tablette-NN.jpg pour les
+# tablettes 7 et 10 pouces). Elles remplacent les images de la fiche de chaque
+# langue dans la MÊME modification que la piste production : une modification
+# à part partirait en examen et bloquerait la suivante (ERROR_IF_IN_REVIEW).
+# « voir » compte les images en ligne par langue et n'envoie rien.
 name: Android - production
 
 on:
@@ -18,6 +32,19 @@ on:
       notes:
         description: "Nouveautés : texte fr-FR, ou JSON {\"fr-FR\": \"…\", \"en-US\": \"…\"} ; 500 caractères au plus par langue"
         required: true
+      fiche:
+        description: "Fiches Play à écrire en même temps : nom d'un fichier .json de stores/fiches/ (vide : fiches inchangées)"
+        required: false
+        default: ""
+      captures:
+        description: "Captures à poser en même temps : dossier de stores/captures-play/ (vide : images inchangées)"
+        required: false
+        default: ""
+      voir:
+        description: "Lire et comparer seulement (fiches en ligne, changements prévus), rien n'est envoyé"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,8 +52,10 @@ permissions:
 jobs:
   production:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
+
       - name: Outils
         run: python3 -m pip install -q --break-system-packages google-auth requests
 
@@ -36,9 +65,12 @@ jobs:
           VERSION_CODE: ${{ inputs.version_code }}
           PART: ${{ inputs.part }}
           NOTES: ${{ inputs.notes }}
+          FICHE: ${{ inputs.fiche }}
+          VOIR: ${{ inputs.voir }}
+          CAPTURES: ${{ inputs.captures }}
         shell: python
         run: |
-          import json, os, sys
+          import base64, gzip, json, os, sys
           import requests
           from google.oauth2 import service_account
           from google.auth.transport.requests import Request
@@ -48,6 +80,8 @@ jobs:
           h = {"Authorization": f"Bearer {cred.token}"}
           base = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.hortenia.app"
           vc, part, brut = os.environ["VERSION_CODE"].strip(), float(os.environ["PART"]), os.environ["NOTES"].strip()
+          voir = os.environ.get("VOIR", "false") == "true"
+          fiche_nom = os.environ.get("FICHE", "").strip()
           # Notes : texte (fr-FR) ou JSON {"fr-FR": "...", "en-US": "...", ...}
           try:
               notes = json.loads(brut) if brut.startswith("{") else {"fr-FR": brut}
@@ -55,26 +89,100 @@ jobs:
               sys.exit("notes : JSON illisible")
           if not vc.isdigit() or not 0 < part <= 100:
               sys.exit("versionCode ou part invalide")
+          voulu = {}
+          if fiche_nom:
+              if os.path.basename(fiche_nom) != fiche_nom or not fiche_nom.endswith(".json"):
+                  sys.exit("fiche : seulement le nom d'un fichier .json de stores/fiches/")
+              voulu = json.load(open(os.path.join("stores", "fiches", fiche_nom), encoding="utf-8"))
           edit = requests.post(f"{base}/edits", headers=h, timeout=30).json()["id"]
-          bundles = requests.get(f"{base}/edits/{edit}/bundles", headers=h, timeout=30).json().get("bundles", [])
-          if int(vc) not in [b["versionCode"] for b in bundles]:
-              sys.exit(f"versionCode {vc} absent de Google Play : l'envoyer d'abord (android-build.yml, envoyer)")
-          fiches = [l["language"] for l in requests.get(f"{base}/edits/{edit}/listings", headers=h, timeout=30).json().get("listings", [])]
-          gardees = {k: v.strip()[:500] for k, v in notes.items() if k in fiches and v.strip()}
-          ignorees = sorted(set(notes) - set(gardees))
-          if ignorees:
-              print(f"langues sans fiche Play, notes ignorées : {', '.join(ignorees)}")
-          if not gardees:
-              sys.exit("aucune note pour une langue qui a une fiche Play")
-          print("notes écrites : " + ", ".join(sorted(gardees)))
-          release = {"versionCodes": [vc], "releaseNotes": [{"language": k, "text": v} for k, v in gardees.items()]}
-          release.update({"status": "completed"} if part == 100 else {"status": "inProgress", "userFraction": part / 100})
-          r = requests.put(f"{base}/edits/{edit}/tracks/production", headers=h, json={"track": "production", "releases": [release]}, timeout=30)
-          if not r.ok:
-              sys.exit(f"piste production refusée : HTTP {r.status_code}")
-          c = requests.post(f"{base}/edits/{edit}:commit", headers=h, timeout=60)
-          if not c.ok:
-              sys.exit(f"validation refusée : HTTP {c.status_code}")
-          print(f"versionCode {vc} en production pour {part:g} % des utilisateurs")
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-              f.write(f"versionCode {vc} en production Google Play ({part:g} %)\n")
+          try:
+              en_ligne = {l["language"]: l for l in requests.get(f"{base}/edits/{edit}/listings", headers=h, timeout=30).json().get("listings", [])}
+              print("fiches Play : " + ", ".join(f"{k} « {v.get('title')} »" for k, v in sorted(en_ligne.items())))
+              print("FICHE64 " + base64.b64encode(gzip.compress(json.dumps(en_ligne, ensure_ascii=False).encode())).decode())
+              LIMITES = {"title": 30, "shortDescription": 80, "fullDescription": 4000}
+              a_ecrire, erreurs = {}, []
+              for lang, cible in voulu.items():
+                  actuelle = en_ligne.get(lang)
+                  if not actuelle:
+                      print(f"{lang} : pas de fiche Play dans cette langue, ignorée"); continue
+                  diff = {k: v for k, v in cible.items() if k in LIMITES and (actuelle.get(k) or "") != (v or "")}
+                  for k, v in diff.items():
+                      if len(v) > LIMITES[k]:
+                          erreurs.append(f"{lang} {k} : {len(v)} caractères, limite {LIMITES[k]}")
+                      avant = (actuelle.get(k) or "").replace("\n", " ")
+                      print(f"{lang} {k} ({len(actuelle.get(k) or '')} → {len(v)}) : « {avant[:70]} » → « {v.replace(chr(10), ' ')[:70]} »")
+                  if diff:
+                      a_ecrire[lang] = {**diff, "language": lang}
+              if erreurs:
+                  sys.exit("\n".join(erreurs))
+              # Captures : dossier par langue (en-US et en-GB lisent « en ») ; les
+              # autres langues gardent leurs images. Types : téléphone, 7 et 10 pouces.
+              cap_nom = os.environ.get("CAPTURES", "").strip()
+              TYPES = {"phoneScreenshots": "play", "sevenInchScreenshots": "tablette", "tenInchScreenshots": "tablette"}
+              a_poser = {}
+              if cap_nom and (os.path.basename(cap_nom) != cap_nom or cap_nom.startswith(".")):
+                  sys.exit("captures : seulement le nom d'un dossier de stores/captures-play/")
+              for lang in sorted(en_ligne):
+                  compte = {t: len(requests.get(f"{base}/edits/{edit}/listings/{lang}/{t}", headers=h, timeout=30).json().get("images", [])) for t in TYPES}
+                  dossier = os.path.join("stores", "captures-play", cap_nom, lang.split("-")[0]) if cap_nom else ""
+                  prevu = {}
+                  if dossier and os.path.isdir(dossier):
+                      for t, prefixe in TYPES.items():
+                          fichiers = sorted(f for f in os.listdir(dossier) if f.startswith(prefixe + "-") and f.endswith((".png", ".jpg")))
+                          if fichiers:
+                              prevu[t] = [os.path.join(dossier, f) for f in fichiers]
+                  if prevu:
+                      a_poser[lang] = prevu
+                  print(f"images {lang} : " + ", ".join(f"{t} {n}" + (f" → {len(prevu[t])}" if t in prevu else "") for t, n in compte.items()))
+              if cap_nom and not a_poser:
+                  sys.exit(f"captures : aucun fichier dans stores/captures-play/{cap_nom}")
+              bundles = requests.get(f"{base}/edits/{edit}/bundles", headers=h, timeout=30).json().get("bundles", [])
+              present = int(vc) in [b["versionCode"] for b in bundles]
+              print(f"versionCode {vc} dans Google Play : {'oui' if present else 'non'} ; {len(a_ecrire)} fiches à changer")
+              if voir:
+                  print("voir : rien n'est envoyé")
+                  sys.exit(0)
+              if not present:
+                  sys.exit(f"versionCode {vc} absent de Google Play : l'envoyer d'abord (android-build.yml, envoyer)")
+              for lang, corps in a_ecrire.items():
+                  # PATCH : seuls les champs qui changent (la vidéo et le reste ne bougent pas)
+                  r = requests.patch(f"{base}/edits/{edit}/listings/{lang}", headers=h, json=corps, timeout=30)
+                  if not r.ok:
+                      sys.exit(f"fiche {lang} refusée : HTTP {r.status_code} {r.text[:300]}")
+                  print(f"fiche {lang} écrite")
+              up = base.replace("/androidpublisher/v3/", "/upload/androidpublisher/v3/")
+              for lang, prevu in a_poser.items():
+                  for t, fichiers in prevu.items():
+                      r = requests.delete(f"{base}/edits/{edit}/listings/{lang}/{t}", headers=h, timeout=60)
+                      if not r.ok:
+                          sys.exit(f"images {lang} {t} : effacement refusé HTTP {r.status_code} {r.text[:300]}")
+                      for f in fichiers:
+                          r = requests.post(f"{up}/edits/{edit}/listings/{lang}/{t}?uploadType=media", data=open(f, "rb").read(),
+                                            headers={**h, "Content-Type": "image/jpeg" if f.endswith(".jpg") else "image/png"}, timeout=120)
+                          if not r.ok:
+                              sys.exit(f"image {f} refusée : HTTP {r.status_code} {r.text[:300]}")
+                  print(f"images {lang} posées : " + ", ".join(f"{t} {len(v)}" for t, v in prevu.items()))
+              fiches = list(en_ligne)
+              gardees = {k: v.strip()[:500] for k, v in notes.items() if k in fiches and v.strip()}
+              ignorees = sorted(set(notes) - set(gardees))
+              if ignorees:
+                  print(f"langues sans fiche Play, notes ignorées : {', '.join(ignorees)}")
+              if not gardees:
+                  sys.exit("aucune note pour une langue qui a une fiche Play")
+              print("notes écrites : " + ", ".join(sorted(gardees)))
+              release = {"versionCodes": [vc], "releaseNotes": [{"language": k, "text": v} for k, v in gardees.items()]}
+              release.update({"status": "completed"} if part == 100 else {"status": "inProgress", "userFraction": part / 100})
+              r = requests.put(f"{base}/edits/{edit}/tracks/production", headers=h, json={"track": "production", "releases": [release]}, timeout=30)
+              if not r.ok:
+                  sys.exit(f"piste production refusée : HTTP {r.status_code}")
+              # Jamais l'annulation d'un examen en cours (piège du 9/11)
+              c = requests.post(f"{base}/edits/{edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW", headers=h, timeout=60)
+              if not c.ok:
+                  sys.exit(f"validation refusée : HTTP {c.status_code} {c.text[:300]}")
+              edit = None
+              print(f"versionCode {vc} en production pour {part:g} % des utilisateurs")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                  f.write(f"versionCode {vc} en production Google Play ({part:g} %), {len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues\n")
+          finally:
+              if edit:
+                  requests.delete(f"{base}/edits/{edit}", headers=h, timeout=30)

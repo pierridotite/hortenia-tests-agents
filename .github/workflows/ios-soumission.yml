@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: etat, preparer, soumettre, retirer, age, age-messagerie, captures-etat ou captures
+        description: etat, testflight, preparer, soumettre, retirer, age, age-messagerie, captures-etat ou captures
         required: true
         default: etat
       version:
