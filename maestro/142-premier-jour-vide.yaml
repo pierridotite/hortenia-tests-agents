@@ -1,0 +1,109 @@
+# 2.2.0 (168 et 175) : trois personnes neuves : un jardin sans plante, un appartement avec un monstera, un appartement sans plante.
+appId: com.hortenia.app
+name: 142 Premier jour sans plante, puis en appartement
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: ""
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=4&pas=1000&nom=s-0-arrivee"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=s-1-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "Choisir.mes.plantes"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s-2-choix
+- tapOn:
+    text: "Fermer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: s-3-revenu
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Intérieur"
+      P1: "Monstera"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=4&pas=1000&nom=m-0-arrivee"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=m-1-interieur"
+      EXIGE: "non"
+- tapOn:
+    text: "Voir.comment.*|.*Voir.comment"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: m-2-comment
+- tapOn:
+    text: "Retour|Fermer|Revenir.au.jardin"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Marquer comme fait|^Fait$&ecart=0&i=0&puis=1&nom=m-3-fait"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=8&pas=900&nom=m-4-apres"
+      EXIGE: "non"
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Intérieur"
+      P1: ""
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=1000&nom=i-0-arrivee"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=i-1-vide"
+      EXIGE: "non"

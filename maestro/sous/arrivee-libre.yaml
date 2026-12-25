@@ -1,0 +1,205 @@
+# L'accueil d'une personne neuve, au choix de l'appelant :
+#   COIN, COIN2, COIN3, COIN4 : « Jardin, potager », « Balcon », « Intérieur », « Plante seule », « Arbres », « Serre » (vide : aucun)
+#   VILLE, VILLE_DETAIL ; P1, P2 : plantes cherchées par leur nom (P1 vide : « Continuer sans plante »)
+#   DEJA: "oui" : les plantes sont dites déjà en place ; GARDE: "oui" : sans effacer l'appli avant
+# L'offre de la fin est fermée, rien n'est acheté.
+appId: com.hortenia.app
+env:
+  VILLE: ${typeof VILLE === 'undefined' || !VILLE ? 'Draveil' : VILLE}
+  VILLE_DETAIL: ${typeof VILLE_DETAIL === 'undefined' || !VILLE_DETAIL ? 'Essonne, France' : VILLE_DETAIL}
+---
+- runFlow:
+    when:
+      true: ${typeof GARDE === 'undefined' || GARDE != 'oui'}
+    commands:
+      - launchApp:
+          clearState: true
+          permissions:
+            all: deny
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute|Refuser)([,.] .*)?"
+    timeout: 60000
+- runFlow: fenetres.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    timeout: 60000
+- tapOn: "(.*[,.] )?(Je débute)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Intérieur"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: ${COIN}
+- runFlow:
+    when:
+      true: ${typeof COIN2 !== 'undefined' && COIN2 != ''}
+    commands:
+      - tapOn: ${COIN2}
+- runFlow:
+    when:
+      true: ${typeof COIN3 !== 'undefined' && COIN3 != ''}
+    commands:
+      - tapOn: ${COIN3}
+- runFlow:
+    when:
+      true: ${typeof COIN4 !== 'undefined' && COIN4 != ''}
+    commands:
+      - tapOn: ${COIN4}
+- takeScreenshot: l-1-coins
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Continuer)([,.] .*)?"
+    direction: DOWN
+- tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+- inputText: ${VILLE}
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
+    timeout: 15000
+- tapOn: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Dessiner.mon.jardin|S.approcher|Plus.tard"
+    commands:
+      - tapOn: "Plus.tard"
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "Rechercher.une.plante.*|Tomates,.*|Continuer.sans.plante"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: l-2-plantes
+- runFlow:
+    when:
+      true: ${typeof P1 === 'undefined' || P1 == ''}
+    commands:
+      - tapOn: "Continuer.sans.plante"
+- runFlow:
+    when:
+      true: ${typeof P1 !== 'undefined' && P1 != ''}
+    commands:
+      - tapOn: "Rechercher.une.plante.*"
+      - inputText: ${P1}
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          text: "${P1}([,.] .*)?"
+          below: "\\d+.résultats?"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - runFlow:
+          when:
+            true: ${typeof P2 !== 'undefined' && P2 != ''}
+          commands:
+            - tapOn: "Effacer"
+            - tapOn:
+                text: "Rechercher.une.plante.*"
+                optional: true
+            - inputText: ${P2}
+            - waitForAnimationToEnd:
+                timeout: 4000
+            - tapOn:
+                text: "${P2}([,.] .*)?"
+                below: "\\d+.résultats?"
+            - waitForAnimationToEnd:
+                timeout: 3000
+      - takeScreenshot: l-3-cochees
+      - pressKey: Enter
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - runFlow:
+          when:
+            true: ${typeof DEJA !== 'undefined' && DEJA == 'oui'}
+          commands:
+            - takeScreenshot: l-3-deja-avant
+            - tapOn:
+                text: ".*(voir.la.liste|mise en terre|en place|Pas encore|à planter).*"
+                index: 0
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - takeScreenshot: l-3-deja-liste
+            - tapOn:
+                text: "Pareil.pour.toutes|.*(en place|Pas encore|à planter|mise en terre).*(${P1}).*|.*(${P1}).*(en place|Pas encore|à planter).*"
+                index: 0
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - takeScreenshot: l-3-deja-question
+            - tapOn:
+                text: "Déjà.en.place"
+                index: 0
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - takeScreenshot: l-3-deja-dit
+            - tapOn:
+                text: "Pareil.pour.toutes"
+                optional: true
+            - tapOn:
+                text: "OK|Oui,.déjà.en.place"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 3000
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(Continuer|Voir ma saison)([,.] .*)?"
+          timeout: 10000
+      - tapOn: "(.*[,.] )?(Continuer|Voir ma saison)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: l-4-suite
+- runFlow:
+    when:
+      visible: "Déjà.en.place.*|.*déjà.là.*"
+      notVisible: ".*est.prêt.*|.*sont.prêtes.*"
+    commands:
+      - takeScreenshot: l-4-question
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Voir ma saison)([,.] .*)?"
+    commands:
+      - tapOn: "(.*[,.] )?(Voir ma saison)([,.] .*)?"
+- extendedWaitUntil:
+    visible: ".*(est|sont).prêt.*|Découvrir.mon.jardin.*"
+    timeout: 40000
+- takeScreenshot: l-5-pret
+- waitForAnimationToEnd:
+    timeout: 9000
+- takeScreenshot: l-5-pret-fin
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Découvrir.*|Continuer)([,.] .*)?"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "(.*[,.] )?(Découvrir.*|Continuer)([,.] .*)?"
+- runFlow: fenetres.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Fermer)([,.] .*)?"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: l-6-offre
+- tapOn: "(.*[,.] )?(Fermer)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard|Fermer)([,.] .*)?"
+      notVisible: "Voir le plan de mon jardin"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Continuer avec la version gratuite|Non merci|Plus.tard|Fermer)([,.] .*)?"
+          index: 0
+          optional: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Profil)([,.] .*)?"
+    timeout: 45000
+- runFlow: fenetres.yaml

@@ -216,6 +216,39 @@ def trembler(q):
     return {**r, "ok": any(re.search(q["attendu"], v) for v in l)} if q.get("attendu") else r
 
 
+def deux_touchers(x, y, ecart):
+    """Deux appuis au même endroit, comme un double clic ; écart en secondes, 0 : un seul."""
+    a = ["axe", "tap", "-x", str(round(x)), "-y", str(round(y)), "--udid", UDID]
+    l = [subprocess.Popen(a, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)]
+    if ecart:
+        time.sleep(ecart)
+        l.append(subprocess.Popen(a, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE))
+    return [p.wait(20) for p in l]
+
+
+def double(q):
+    """/double?label=REGEX&i=0&ecart=170&nom=X : deux touchers, puis l'écran 0,5 s et 2,5 s après (ecart=0 : un toucher)."""
+    n = trouver(q["label"], int(q.get("i", 0)))
+    x, y = n["x"] + n["l"] * float(q.get("px", .5)), n["y"] + n["h"] * float(q.get("py", .5))
+    codes = sys.modules[__name__].deux_touchers(x, y, float(q.get("ecart", 170)) / 1000)
+    r = {"bouton": n["label"], "de": [round(x), round(y)], "codes": codes}
+    for k, s in ((1, .3), (2, float(q.get("puis", 2)))):
+        time.sleep(s)
+        photo(f"{q['nom']}-{k}")
+    l = [v["label"] for v in noeuds() if v["label"]]
+    r["textes"] = l[:30]
+    return {**r, "ok": any(re.search(q["attendu"], v) for v in l)} if q.get("attendu") else r
+
+
+def film(q):
+    """/film?n=8&pas=700&nom=X : des photos à la suite, pour voir ce qui passe."""
+    t0 = time.time()
+    for k in range(int(q.get("n", 8))):
+        photo(f"{q['nom']}-{k}")
+        time.sleep(max(0, (k + 1) * float(q.get("pas", 700)) / 1000 - (time.time() - t0)))
+    return {"duree": round(time.time() - t0, 1)}
+
+
 def auplan(q):
     """Revenir à la page du plan, vue du dessus, d'où qu'on soit : « Plan », « Fermer », puis retour."""
     pas = []
@@ -495,7 +528,7 @@ def rappels(q):
     return {"fichiers": [f"{os.path.relpath(p, d)} {os.path.getsize(p)}" for p in glob.glob(d + "/**/*", recursive=True) if os.path.isfile(p)][:40]}
 
 
-ROUTES = {"/trembler": trembler, "/auplan": auplan, "/coin": coin, "/plus": plus, "/interrupteurs": interrupteurs, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
+ROUTES = {"/double": double, "/film": film, "/trembler": trembler, "/auplan": auplan, "/coin": coin, "/plus": plus, "/interrupteurs": interrupteurs, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
 
 
 class Doigt(BaseHTTPRequestHandler):

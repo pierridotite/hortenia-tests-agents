@@ -148,6 +148,19 @@ def retour():
 d.retour = retour
 
 
+def deux_touchers(x, y, ecart):
+    """En événements bruts : `input tap` met trop de temps à partir pour un vrai double toucher."""
+    if not ecart:
+        jouer([([(x, y), (x, y)], 0, 1)], .09)
+        return [0]
+    t = ecart + .09
+    jouer([([(x, y), (x, y)], 0, .06 / t), ([(x + 1, y + 1), (x + 1, y + 1)], ecart / t, 1)], t, .02)
+    return [0, 0]
+
+
+d.deux_touchers = deux_touchers
+
+
 def dessin(q):
     e = noeuds()[0]
     l = [n for n in noeuds() if n["label"].startswith("Photo de votre jardin")]

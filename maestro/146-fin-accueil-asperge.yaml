@@ -1,0 +1,32 @@
+# 2.2.0 (168 et 175) : « Votre première étape » quand l'asperge et le noyer sont à planter, « Asperge, en avril » quand ils sont déjà en place.
+appId: com.hortenia.app
+name: 146 Asperge et noyer, à planter ou déjà là
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Asperge"
+      P2: "Noyer"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- takeScreenshot: n-1-jardin
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Asperge"
+      P2: "Noyer"
+      DEJA: "oui"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- takeScreenshot: n-2-jardin
