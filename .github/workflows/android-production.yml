@@ -147,7 +147,7 @@ jobs:
                       a_ecrire[lang] = {**diff, "language": lang}
               if erreurs:
                   sys.exit("\n".join(erreurs))
-              # Captures : dossier par langue (en-US et en-GB lisent « en ») ; les
+              # Captures : dossier par langue (« en-US » s'il existe, sinon « en ») ; les
               # autres langues gardent leurs images. TYPES : ce qu'on lit (et peut vider) ;
               # POSER : ce qu'on pose. Choix de Pierre (17/12) : le jeu 7 pouces reprenait
               # les images du 10 pouces et doublait le défilé de la page web, on ne le pose plus.
@@ -166,6 +166,9 @@ jobs:
                           for i in v:
                               print(f"IMG {lang} {t} {i.get('url')}")
                   dossier = os.path.join("stores", "captures-play", cap_nom, lang.split("-")[0]) if cap_nom else ""
+                  # une série propre à la région (en-US) passe avant celle de la langue
+                  if cap_nom and os.path.isdir(os.path.join("stores", "captures-play", cap_nom, lang)):
+                      dossier = os.path.join("stores", "captures-play", cap_nom, lang)
                   prevu = {}
                   if dossier and os.path.isdir(dossier):
                       for t, prefixe in POSER.items():
