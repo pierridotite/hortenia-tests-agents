@@ -10,6 +10,8 @@
 #   REF=<branche>        où lire les parcours et le faux serveur
 #   LOTS=                un émulateur par lot, « + » entre deux parcours du
 #                        même lot : « 20-accueil 30-jardin+31-plan »
+#   MOTEUR=              vide : le moteur de dessin habituel de l'émulateur ;
+#                        swangle_indirect : l'autre, quand le premier plante
 name: Android - leçons hors production
 
 on:
@@ -30,6 +32,7 @@ jobs:
       ref: ${{ steps.lire.outputs.ref }}
       ref_appli: ${{ steps.lire.outputs.ref_appli }}
       lots: ${{ steps.lire.outputs.lots }}
+      moteur: ${{ steps.lire.outputs.moteur }}
     steps:
       - uses: actions/checkout@v4
       - id: lire
@@ -37,7 +40,10 @@ jobs:
           lu() { sed -n "s/^$1=//p" banc-cours-android.env | head -1; }
           for v in REF REF_APPLI; do [[ "$(lu $v)" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "$v illisible"; exit 1; }; done
           [[ "$(lu BUILD_ID)" =~ ^(gh:[0-9]+)?$ ]] || { echo "BUILD_ID illisible"; exit 1; }
+          MOTEUR=$(lu MOTEUR); MOTEUR=${MOTEUR:-swiftshader_indirect}
+          [[ "$MOTEUR" =~ ^(swiftshader_indirect|swangle_indirect)$ ]] || { echo "MOTEUR illisible"; exit 1; }
           {
+            echo "moteur=$MOTEUR"
             echo "build=$(lu BUILD_ID)"; echo "ref=$(lu REF)"; echo "ref_appli=$(lu REF_APPLI)"
             echo "lots=$(lu LOTS | python3 -c 'import json,re,sys; print(json.dumps([x for x in sys.stdin.read().split() if re.fullmatch(r"[a-z0-9+-]+", x)]))')"
           } | tee -a "$GITHUB_OUTPUT"
@@ -158,7 +164,7 @@ jobs:
           ram-size: 6144M
           heap-size: 576M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
+          emulator-options: -no-window -gpu ${{ needs.reglages.outputs.moteur }} -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
           script: bash "$CODE/tools/banc-cours/android.sh" "$BANC/app.apk" "$PWD/resultats/parcours" "$LOT"
       - name: Chiffrer les résultats
         if: always()
