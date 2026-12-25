@@ -1,0 +1,488 @@
+# 2.1.1 (166 et 173) : la fiche d'une plante d'intérieur dit « Rempoter en mars » ; « Tout savoir sur… » depuis le Planning, l'interrupteur `ma_plante` éteint puis allumé (mémoire locale du téléphone, PostHog reste coupé).
+appId: com.hortenia.app
+name: 139 Monstera, rempoter en mars
+---
+- runFlow:
+    file: sous/arrivee-draveil.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "oui"
+      QUATRE: "oui"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Choisir.des.plantes"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Ajouter.une.plante"
+    optional: true
+- extendedWaitUntil:
+    visible: "Rechercher.*|.*basilic….*"
+    timeout: 15000
+- tapOn:
+    text: "Rechercher.*|.*basilic….*"
+- inputText: "monstera, pothos"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-k-liste
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard:
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Ajouter.*\\d+.*plantes?.*"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-k-apres-1
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-k-apres-2
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-k-apres-3
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-k-apres-4
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-k-apres-5
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-k-apres-6
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-k-apres-7
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-k-apres-8
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: k-1-jardin
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: k-1-carnet
+- tapOn:
+    text: ".*Monstera.*|.*monstera.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: k-2-carnet-plante
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-2-bas-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-2-bas-2
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Fiches)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Rechercher.une.plante.*"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          text: "(.*[,.] )?(Fiches)([,.] .*)?"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+- tapOn:
+    text: "Rechercher.une.plante.*"
+    index: 0
+    optional: true
+- inputText: "monstera"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: k-3-recherche
+- tapOn:
+    text: "Monstera.*"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: k-3-fiche
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-3-bas-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-3-bas-2
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-3-bas-3
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-3-bas-4
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-3-bas-5
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: k-4-eteint-planning
+- scrollUntilVisible:
+    element:
+      text: ".*([Mm]onstera|[Pp]othos).*"
+    direction: DOWN
+    timeout: 40000
+    centerElement: true
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-4-eteint-tache
+- tapOn:
+    text: ".*([Mm]onstera|[Pp]othos).*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: k-4-eteint-feuille
+- scrollUntilVisible:
+    element:
+      text: "Tout.savoir.sur.*"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: k-4-eteint-feuille-bas
+- tapOn:
+    text: "Tout.savoir.sur.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 7000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=k-4-eteint-arrivee"
+      EXIGE: "non"
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-4-eteint-bas-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-4-eteint-bas-2
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/interrupteurs?ma_plante=true"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: k-5-allume-planning
+- scrollUntilVisible:
+    element:
+      text: ".*([Mm]onstera|[Pp]othos).*"
+    direction: DOWN
+    timeout: 40000
+    centerElement: true
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-5-allume-tache
+- tapOn:
+    text: ".*([Mm]onstera|[Pp]othos).*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: k-5-allume-feuille
+- scrollUntilVisible:
+    element:
+      text: "Tout.savoir.sur.*"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: k-5-allume-feuille-bas
+- tapOn:
+    text: "Tout.savoir.sur.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 7000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=k-5-allume-arrivee"
+      EXIGE: "non"
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-5-allume-bas-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-5-allume-bas-2
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: ".*Monstera.*|.*monstera.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: k-6-ma-plante
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-6-bas-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-6-bas-2
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-6-bas-3
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-6-bas-4

@@ -1,0 +1,403 @@
+# 2.1.1 (166 et 173) : « 3D », « Contour », « Annuler », « Organiser », « Plan » touchés par un doigt qui bouge de quelques points, compte gratuit puis Plus (cache local, réseau coupé, rien n'est acheté).
+# Les gestes du plan : glisser, tirer un coin, pincer, déplacer la vue, glisser et pincer en partant d'un bouton.
+appId: com.hortenia.app
+name: 137 Plan, un doigt qui tremble
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    file: sous/plan-mesures.yaml
+    env:
+      LARG: "10"
+      LONG: "8"
+- takeScreenshot: b-0-plan
+- tapOn:
+    text: "Ajouter.:.Ail.*"
+    repeat: 6
+    delay: 90
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.Cresson.*"
+    repeat: 4
+    delay: 90
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: b-1-plantes
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&i=0&dx=0&dy=0&attendu=.*jours.offerts.*|Annuel.*|.*Vernelia.Plus.*&nom=b-3d-1"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&i=0&dx=1&dy=1&attendu=.*jours.offerts.*|Annuel.*|.*Vernelia.Plus.*&nom=b-3d-2"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&i=0&dx=-2&dy=2&attendu=.*jours.offerts.*|Annuel.*|.*Vernelia.Plus.*&nom=b-3d-3"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&i=0&dx=3&dy=-2&attendu=.*jours.offerts.*|Annuel.*|.*Vernelia.Plus.*&nom=b-3d-4"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&i=0&dx=5&dy=4&attendu=.*jours.offerts.*|Annuel.*|.*Vernelia.Plus.*&nom=b-3d-5"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&i=0&dx=-8&dy=5&attendu=.*jours.offerts.*|Annuel.*|.*Vernelia.Plus.*&nom=b-3d-6"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Contour$&i=0&dx=-2&dy=2&attendu=Votre.jardin.fait&nom=b-contour-1"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Contour$&i=0&dx=3&dy=-2&attendu=Votre.jardin.fait&nom=b-contour-2"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Contour$&i=0&dx=5&dy=4&attendu=Votre.jardin.fait&nom=b-contour-3"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- tapOn:
+    text: "Bacs.et.pots"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=b-pose1"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Annuler le dernier&dx=4&dy=3&nom=b-annuler-1"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=b-pose2"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Annuler le dernier&dx=-7&dy=6&nom=b-annuler-2"
+      EXIGE: "non"
+- tapOn:
+    text: "Plantes"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Organiser&dx=4&dy=-4&attendu=Garder.ce.rangement|bien.organis&nom=b-organiser"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: b-organiser-b
+- extendedWaitUntil:
+    visible: "Garder.ce.rangement.*|.*bien.organisé.*"
+    timeout: 25000
+    optional: true
+- takeScreenshot: b-organiser-c
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- takeScreenshot: b-2-plan
+- tapOn:
+    text: "Bacs.et.pots"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=g-pose"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/glisser?dx=-60&dy=50&nom=g-glisse"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/coin?dx=34&dy=26&nom=g-coin"
+      EXIGE: "non"
+- takeScreenshot: g-1
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pince?ecart=2.4&nom=g-pince"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tirer?label=^3D$&milieu=oui&dx=-90&dy=70&nom=g-vue"
+      EXIGE: "non"
+- takeScreenshot: g-2-vue
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tirer?label=^3D$&dx=-20&dy=160&nom=g-depuis-3d"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=g-depuis-3d-fin"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tirer?label=^Contour$&dx=-60&dy=170&nom=g-depuis-contour"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=g-depuis-contour-fin"
+      EXIGE: "non"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/pince?ecart=2&depuis=^3D$&nom=g-pince-3d"
+            EXIGE: "non"
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/etat?nom=g-pince-3d-fin"
+            EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pince?ecart=0.4&nom=g-pince-loin"
+      EXIGE: "non"
+- takeScreenshot: g-3
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- takeScreenshot: g-4
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-5-jardin
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/plus"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=coupe"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 20000
+    optional: true
+- runFlow: sous/fenetres.yaml
+- takeScreenshot: x-0-jardin
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- takeScreenshot: x-1-plan
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&dx=0&dy=0&attendu=Recentrer|Tourner|Pivoter|Saison&nom=x-3d-1"
+      EXIGE: "non"
+- takeScreenshot: x-3d-1-b
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Plan$&dx=0&dy=0&attendu=^Autres actions$&nom=x-plan-1"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&dx=1&dy=1&attendu=Recentrer|Tourner|Pivoter|Saison&nom=x-3d-2"
+      EXIGE: "non"
+- takeScreenshot: x-3d-2-b
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Plan$&dx=-1&dy=1&attendu=^Autres actions$&nom=x-plan-2"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&dx=-2&dy=2&attendu=Recentrer|Tourner|Pivoter|Saison&nom=x-3d-3"
+      EXIGE: "non"
+- takeScreenshot: x-3d-3-b
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Plan$&dx=2&dy=2&attendu=^Autres actions$&nom=x-plan-3"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&dx=3&dy=-2&attendu=Recentrer|Tourner|Pivoter|Saison&nom=x-3d-4"
+      EXIGE: "non"
+- takeScreenshot: x-3d-4-b
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Plan$&dx=-3&dy=-2&attendu=^Autres actions$&nom=x-plan-4"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&dx=5&dy=4&attendu=Recentrer|Tourner|Pivoter|Saison&nom=x-3d-5"
+      EXIGE: "non"
+- takeScreenshot: x-3d-5-b
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Plan$&dx=-5&dy=4&attendu=^Autres actions$&nom=x-plan-5"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^3D$&dx=-8&dy=5&attendu=Recentrer|Tourner|Pivoter|Saison&nom=x-3d-6"
+      EXIGE: "non"
+- takeScreenshot: x-3d-6-b
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Plan$&dx=8&dy=5&attendu=^Autres actions$&nom=x-plan-6"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=rendu"
+      EXIGE: "non"

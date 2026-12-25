@@ -141,6 +141,13 @@ def axe(verbe, *a, delai=60):
     adb("shell", "input", "tap", round(q["-x"] * K), round(q["-y"] * K))
 
 
+def retour():
+    adb("shell", "input", "keyevent", "4")
+
+
+d.retour = retour
+
+
 def dessin(q):
     e = noeuds()[0]
     l = [n for n in noeuds() if n["label"].startswith("Photo de votre jardin")]
@@ -161,7 +168,12 @@ def pince(q):
     x, y, f = noeuds()[0]["l"] / 2, (haut + bas) / 2, float(q.get("ecart", 2))
     r0, r1 = (35, 35 * f) if f > 1 else (35 / f, 35)
     photo(f"{q['nom']}-0-avant")
-    jouer([([(x - r0, y), (x - r1, y)], 0, 1), ([(x + r0, y), (x + r1, y)], 0, 1)], 1.2)
+    if q.get("depuis"):  # un des deux doigts posé sur un bouton
+        n = d.trouver(q["depuis"])
+        bx, by = n["x"] + n["l"] / 2, n["y"] + n["h"] / 2
+        jouer([([(bx, by), (bx, by - 45)], 0, 1), ([(x - 60, y), (x - 60, y + 110)], 0, 1)], 1.2)
+    else:
+        jouer([([(x - r0, y), (x - r1, y)], 0, 1), ([(x + r0, y), (x + r1, y)], 0, 1)], 1.2)
     time.sleep(1.5)
     photo(f"{q['nom']}-1-apres")
     z = (haut, bas)
@@ -237,6 +249,109 @@ def images(q):
     return {"ok": True, "lignes": [l.strip() for l in t.splitlines() if re.match(r"\s*(Total frames|Janky frames|\d+th percentile)", l)][:6]}
 
 
+def fichier(chemin, neuf=None):
+    """Lit un fichier de l'appli, ou le réécrit sur place (propriétaire et droits gardés). Appli fermée d'abord."""
+    f = f"/data/data/{d.APPLI}/{chemin}"
+    if neuf is None:
+        adb("shell", "am", "force-stop", d.APPLI)
+        time.sleep(1)
+        return adb("exec-out", f"cat {f} 2>/dev/null", brut=True)
+    with tempfile.NamedTemporaryFile() as t:
+        t.write(neuf); t.flush()
+        adb("push", t.name, "/data/local/tmp/memoire")
+    dossier = os.path.dirname(f)
+    adb("shell", f"cat /data/local/tmp/memoire > {f}; chown $(stat -c %u:%g {dossier}) {f}; chmod 600 {f}; restorecon {f}")
+
+
+def plus(q):
+    import sqlite3
+    base = "databases/RKStorage"
+    o = fichier(base)
+    if not o.startswith(b"SQLite"):
+        raise RuntimeError(f"mémoire introuvable : {o[:60]}")
+    with tempfile.TemporaryDirectory() as t:
+        open(f"{t}/b", "wb").write(o)
+        for x in ("-wal", "-journal"):
+            v = fichier(base + x)
+            if v:
+                open(f"{t}/b{x}", "wb").write(v)
+        c = sqlite3.connect(f"{t}/b")
+        avant = c.execute("select value from catalystLocalStorage where key='hortenia_premium_cache'").fetchone()
+        c.execute("insert or replace into catalystLocalStorage values ('hortenia_premium_cache', ?)", (q.get("valeur", "true"),))
+        c.commit()
+        c.execute("pragma wal_checkpoint(truncate)"); c.execute("pragma journal_mode=delete"); c.close()
+        adb("shell", f"cd /data/data/{d.APPLI}/databases && rm -f RKStorage-wal RKStorage-shm RKStorage-journal")
+        fichier(base, open(f"{t}/b", "rb").read())
+    return {"avant": avant and avant[0]}
+
+
+def interrupteurs(q):
+    t, vals = d.drapeaux(fichier("files/.posthog-rn.json").decode(errors="replace"), q)
+    fichier("files/.posthog-rn.json", t.encode())
+    return {"poses": vals}
+
+
+def autoriser(q):
+    """Les notifications permises, appli ouverte ou non."""
+    adb("shell", "pm", "grant", d.APPLI, "android.permission.POST_NOTIFICATIONS")
+    adb("shell", "cmd", "appops", "set", d.APPLI, "POST_NOTIFICATION", "allow")
+    return {"ok": True}
+
+
+def sonner(q):
+    """L'horloge avance jusqu'à la première alarme de l'appli : la notification part. L'appli ne doit pas être arrêtée de force."""
+    a = adb("shell", "dumpsys", "alarm")
+    l = sorted(int(m) for b in re.split(r"\n(?=\s+(?:RTC|ELAPSED))", a) if d.APPLI in b[:400] and "NOTIFICATION_EVENT" in b
+               for m in re.findall(r"origWhen (\d{13})", b[:400]))
+    if not l:
+        raise RuntimeError("aucune alarme de l'appli")
+    adb("shell", "settings put global auto_time 0")
+    adb("shell", f"date @{l[0] // 1000 + 3605}")
+    adb("shell", "am broadcast -a android.intent.action.TIME_SET")
+    time.sleep(20)
+    n = adb("shell", "dumpsys", "notification", "--noredact")
+    titres = re.findall(rf"pkg={re.escape(d.APPLI)}[\s\S]{{0,4000}}?android\.title=\S+ \((.*?)\)\n", n)
+    return {"ok": True, "alarmes": len(l), "quand": time.strftime("%F %T", time.gmtime(l[0] // 1000)), "titres": titres[:5], "titre": re.sub(r"[^\w ]", ".", titres[0]) if titres else None}
+
+
+def volet(q):
+    adb("shell", "cmd", "statusbar", "expand-notifications" if q.get("ferme") != "oui" else "collapse")
+    time.sleep(2)
+    if q.get("nom"):
+        photo(q["nom"])
+    return {"ok": True}
+
+
+def recents(q):
+    """L'appli balayée hors des applis récentes, comme on la ferme du pouce."""
+    if not W:
+        ecran()
+    adb("shell", "input", "keyevent", "KEYCODE_APP_SWITCH")
+    time.sleep(3)
+    photo(f"{q['nom']}-0-recents")
+    adb("shell", "input", "swipe", W // 2, H // 2, W // 2, H // 12, 200)
+    time.sleep(3)
+    photo(f"{q['nom']}-1-balayee")
+    return {"ok": True, "vivante": bool(adb("shell", "pidof", d.APPLI).strip())}
+
+
+def icone(q):
+    """L'appli ouverte par son icône, dans la liste des applis du téléphone, comme une personne."""
+    if not W:
+        ecran()
+    adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    time.sleep(2)
+    for _ in range(3):
+        l = [n for n in noeuds() if re.fullmatch("Vernelia|Hortenia", n["label"]) and n["l"] > 10]
+        if l:
+            break
+        adb("shell", "input", "swipe", W // 2, int(H * .85), W // 2, int(H * .2), 300)
+        time.sleep(3)
+    photo(f"{q['nom']}-icone")
+    axe("tap", "-x", l[0]["x"] + l[0]["l"] / 2, "-y", l[0]["y"] + l[0]["h"] / 2)
+    return {"ok": True, "lancement": l[0]["label"]}
+
+
 def rappels(q):
     """Ce qu'expo-notifications garde pour plus tard, et les alarmes du système."""
     x = adb("shell", f"cat /data/data/{d.APPLI}/shared_prefs/expo.modules.notifications.SharedPreferencesNotificationsStore.xml")
@@ -247,7 +362,7 @@ def rappels(q):
 
 
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
-d.ROUTES.update({"/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/images": images})
+d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/recents": recents, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/images": images})
 
 if __name__ == "__main__":
     HTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8765), d.Doigt).serve_forever()

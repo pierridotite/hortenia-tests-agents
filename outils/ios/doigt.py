@@ -14,6 +14,11 @@ AXe sur le simulateur. Petit serveur local ; un parcours Maestro l'appelle par
   /installer                                           la mise à jour par-dessus, sans désinstaller (dessus/ ou dessus.apk)
   /reseau?etat=coupe|rendu                             le serveur de l'appli injoignable, puis rendu (Android : mode avion)
   /rappels?nom=X                                       les notifications programmées sur ce téléphone, rangées dans X-rappels
+  /trembler?label=REGEX&i=0&dx=3&dy=-2&nom=X           un doigt qui appuie et bouge de quelques points, comme un vrai
+  /auplan                                              revenir à la page du plan, vue du dessus
+  /coin?dx=30&dy=20&nom=X                              le coin de l'élément posé par /poser
+  /plus                                                appli fermée : ce téléphone croit avoir lu « Plus » (cache local, aucun achat ; le réseau doit rester coupé)
+  /interrupteurs?ma_plante=true&…                      appli fermée : interrupteurs de l'appli posés dans la mémoire locale de PostHog (qui reste coupé)
   /etat?nom=X                                          les textes de l'écran, écrits dans X.json
 
 Captures : resultats/doigt/X-*.png. Réponse JSON, « ok » vrai ou faux."""
@@ -188,6 +193,84 @@ def tirer(q):
         return {**r, "moyen": pendant(pts, 4, q["nom"])}
     except RuntimeError as e:  # le parcours le fera avec le doigt de Maestro
         return {**r, "ok": False, "erreur": str(e)[:300]}
+
+
+def trembler(q):
+    """Un appui de doigt : jamais tout à fait immobile, il part, revient à moitié et se lève."""
+    n = trouver(q["label"], int(q.get("i", 0)))
+    x, y, dx, dy = n["x"] + n["l"] / 2, n["y"] + n["h"] / 2, float(q["dx"]), float(q["dy"])
+    pts = [(x + dx * f, y + dy * f) for f in (0, .35, .8, 1, .7)]
+    m = tracer(pts, float(q.get("duree", 0.16)))
+    time.sleep(2.2)
+    if q.get("nom"):
+        photo(q["nom"])
+    l = [v["label"] for v in noeuds() if v["label"]]
+    r = {"bouton": n["label"], "de": [round(x), round(y)], "moyen": m, "textes": l[:30]}
+    return {**r, "ok": any(re.search(q["attendu"], v) for v in l)} if q.get("attendu") else r
+
+
+def auplan(q):
+    """Revenir à la page du plan, vue du dessus, d'où qu'on soit : « Plan », « Fermer », puis retour."""
+    pas = []
+    for _ in range(8):
+        l = [n for n in noeuds() if n["label"] and n["l"] > 4]
+        noms = [n["label"] for n in l]
+        if "Autres actions" in noms and "3D" in noms:
+            return {"pas": pas}
+        n = next((n for m in ("^Plan$|^Voir le plan de mon jardin$", r"^(Fermer|Continuer avec la version gratuite|Non merci|Plus tard)$", "^Annuler$", "^(Retour|Back)$") for n in l if re.search(m, n["label"])), None)
+        if n:
+            pas.append(n["label"]); axe("tap", "-x", n["x"] + n["l"] / 2, "-y", n["y"] + n["h"] / 2)
+        else:
+            pas.append("retour"); retour()
+        time.sleep(2.5)
+    raise RuntimeError(f"le plan ne revient pas : {pas} {noms[:15]}")
+
+
+def retour():
+    axe("swipe", "--start-x", 2, "--start-y", 400, "--end-x", 300, "--end-y", 400, "--duration", 0.3)
+
+
+def coin(q):
+    """Le coin de l'élément posé (rond blanc), tiré : l'élément grandit."""
+    if not repere:
+        raise RuntimeError("rien de repéré : /poser d'abord")
+    x, y, dx, dy = repere["x"] + repere["l"] / 2 - 2, repere["y"] + repere["h"] / 2 - 2, float(q["dx"]), float(q["dy"])
+    m = pendant([(x + dx * k / 14, y + dy * k / 14) for k in range(15)], 2.5, q["nom"])
+    d, _ = ecart(f"{SORTIE}/{q['nom']}-0-avant.png", f"{SORTIE}/{q['nom']}-3-apres.png", zone_plan())
+    n = sum(1 for v in d.getdata() if v)
+    return {"moyen": m, "depuis": [x, y], "pixels_changes": n, "ok": n > 60}
+
+
+def memoire():
+    d = subprocess.run(["xcrun", "simctl", "get_app_container", UDID, APPLI, "data"], capture_output=True, text=True).stdout.strip()
+    subprocess.run(["xcrun", "simctl", "terminate", UDID, APPLI], capture_output=True)
+    time.sleep(1)
+    return d
+
+
+def plus(q):
+    l = glob.glob(f"{memoire()}/Library/Application Support/{APPLI}/RCTAsyncLocalStorage_V1/manifest.json")
+    m = json.load(open(l[0]))
+    avant = m.get("hortenia_premium_cache")
+    m["hortenia_premium_cache"] = q.get("valeur", "true")
+    json.dump(m, open(l[0], "w"))
+    return {"avant": avant}
+
+
+def drapeaux(texte, q):
+    """La mémoire locale de PostHog avec ces interrupteurs ; un PostHog injoignable garde ce qu'elle contient."""
+    m = json.loads(texte) if texte.strip() else {"version": "v1", "content": {}}
+    vals = {k: json.loads(v) if v in ("true", "false") or v.isdigit() else v for k, v in q.items() if k != "nom"}
+    m["content"]["feature_flag_details"] = {"flags": {"app_interrupteurs": {"key": "app_interrupteurs", "enabled": True,
+        "metadata": {"id": 1, "version": 1, "payload": json.dumps(vals)}}}}
+    return json.dumps(m), vals
+
+
+def interrupteurs(q):
+    f = f"{memoire()}/Documents/.posthog-rn.json"
+    t, vals = drapeaux(open(f).read() if os.path.exists(f) else "", q)
+    open(f, "w").write(t)
+    return {"poses": vals}
 
 
 def zone_plan():
@@ -405,7 +488,7 @@ def rappels(q):
     return {"fichiers": [f"{os.path.relpath(p, d)} {os.path.getsize(p)}" for p in glob.glob(d + "/**/*", recursive=True) if os.path.isfile(p)][:40]}
 
 
-ROUTES = {"/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
+ROUTES = {"/trembler": trembler, "/auplan": auplan, "/coin": coin, "/plus": plus, "/interrupteurs": interrupteurs, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
 
 
 class Doigt(BaseHTTPRequestHandler):
