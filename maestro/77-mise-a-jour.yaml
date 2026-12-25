@@ -82,7 +82,7 @@ name: 77 Mise à jour depuis la 2.0.1
       platform: Android
     commands:
       - tapOn:
-          point: "92%,7%"
+          point: "89%,9%"
 - runFlow:
     when:
       platform: iOS
@@ -565,7 +565,7 @@ name: 77 Mise à jour depuis la 2.0.1
       platform: Android
     commands:
       - tapOn:
-          point: "92%,7%"
+          point: "89%,9%"
 - runFlow:
     when:
       platform: iOS
@@ -586,6 +586,15 @@ name: 77 Mise à jour depuis la 2.0.1
       - waitForAnimationToEnd:
           timeout: 4000
 - takeScreenshot: m-a6-hors-ligne
+- runFlow:
+    when:
+      visible: "Nouvelle.note"
+    commands:
+      - extendedWaitUntil:
+          notVisible: "Nouvelle.note"
+          timeout: 45000
+          optional: true
+      - takeScreenshot: m-a6-hors-ligne-b
 - assertVisible:
     text: ".*Note.sans.reseau.*"
     optional: true
