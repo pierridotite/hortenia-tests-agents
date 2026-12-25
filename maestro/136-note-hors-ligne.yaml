@@ -1,0 +1,215 @@
+# 2.1.0 (165, serveur du 25/12) : une note en ligne, puis le réseau coupé et une autre aussitôt ; ce que dit l'éditeur, puis l'appli relancée et le réseau rendu.
+appId: com.hortenia.app
+name: 136 Note écrite sans réseau
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Ajouter.:.Note.*"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "Note en ligne"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          point: "89%,9%"
+          retryTapIfNoChange: false
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "90%,10%"
+- waitForAnimationToEnd:
+    timeout: 6000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: h-1-en-ligne
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=coupe"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Ajouter.:.Note.*"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "Note sans reseau"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          point: "89%,9%"
+          retryTapIfNoChange: false
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "90%,10%"
+- takeScreenshot: h-2-1
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- takeScreenshot: h-2-2
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- takeScreenshot: h-2-3
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- takeScreenshot: h-2-4
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- takeScreenshot: h-2-5
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- takeScreenshot: h-2-6
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- takeScreenshot: h-2-7
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- takeScreenshot: h-2-8
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: "OK|Compris"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-3-fermee
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 15000
+    optional: true
+- takeScreenshot: h-4-relancee-sans-reseau
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=rendu"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 15000
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: h-5-carnet
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: h-5-carnet-b
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: h-6-carnet
