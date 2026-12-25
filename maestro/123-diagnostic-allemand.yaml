@@ -1,0 +1,300 @@
+# 2.1.0 (165) : vrai diagnostic, compte de test, photo CC0, en allemand. Rien n'est publié ni gardé.
+appId: com.hortenia.app
+name: 123 Diagnostic en allemand
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ajouter.une.plante"
+- extendedWaitUntil:
+    visible: "Rechercher.*|.*basilic….*"
+    timeout: 15000
+- tapOn:
+    text: "Rechercher.*|.*basilic….*"
+- inputText: "ciboule, arbre aux papillons, courge serpent, tomate"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-e-liste
+- hideKeyboard:
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Ajouter.*\\d+.*plantes?.*"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-e-apres-1
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-e-apres-2
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-e-apres-3
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-e-apres-4
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-e-apres-5
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-e-apres-6
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-e-apres-7
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: q-e-apres-8
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    when:
+      notVisible: "(.*[,.] )?(Langue)([,.] .*)?"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Paramètres)([,.] .*)?"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Langue)([,.] .*)?"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "(.*[,.] )?(Langue)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: langue-1
+- tapOn:
+    text: "Deutsch.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: langue-2
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Plan.meines.Gartens.ansehen|Ablehnen|Neues.Abzeichen.*|Schließen"
+    timeout: 90000
+- tapOn:
+    text: "Ablehnen"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "Neues.Abzeichen.*|Erste.Begegnung.*|Behalt.mich.*"
+    commands:
+      - tapOn:
+          text: "Schließen|Später|Weiter"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- tapOn:
+    text: "Ablehnen"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- addMedia:
+    - media/tomate.jpg
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Diagnose)([,.] .*)?"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    text: "(.*[,.] )?(Diagnose)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(?i)(Lorsque.vous.utilisez.*|Uniquement.cette.fois.*|Autoriser|OK|While.using.*|Allow)"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Kranke.Pflanze)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: e-0
+- tapOn:
+    text: "Aus.der.Galerie.wählen"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: e-1-galerie
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Photo.prise.*|Photo.taken.*|Foto.*"
+          index: 0
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "(Photo|Image|Foto|Bild),.*"
+          index: 0
+          optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 45000
+    optional: true
+- takeScreenshot: e-2-reponse
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 20000
+    optional: true
+- takeScreenshot: e-2-reponse-b
+- runFlow:
+    when:
+      visible: "Eine.andere.Pflanze"
+    commands:
+      - tapOn:
+          text: "Eine.andere.Pflanze"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: e-3-choix
+      - tapOn:
+          text: "Pflanze.suchen.*"
+          index: 0
+          optional: true
+      - inputText: "tomate"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: e-3-recherche
+      - tapOn:
+          text: "Tomate"
+          index: 1
+          optional: true
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 45000
+          optional: true
+      - takeScreenshot: e-3-reponse
+- swipe:
+    start: "50%,70%"
+    end: "50%,30%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: e-4-bas-1
+- swipe:
+    start: "50%,70%"
+    end: "50%,30%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: e-4-bas-2
+- swipe:
+    start: "50%,70%"
+    end: "50%,30%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: e-4-bas-3
+- swipe:
+    start: "50%,70%"
+    end: "50%,30%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: e-4-bas-4
+- swipe:
+    start: "50%,70%"
+    end: "50%,30%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: e-4-bas-5
+- swipe:
+    start: "50%,70%"
+    end: "50%,30%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: e-4-bas-6
