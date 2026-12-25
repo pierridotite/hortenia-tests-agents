@@ -19,6 +19,9 @@
 - renvoyer-verifier / renvoyer-captures : la version qui attend dans la file d'Apple prend de
               nouvelles captures et repart, en une seule commande (voir plus bas) ;
               « renvoyer-verifier » contrôle les images et l'état, sans rien toucher.
+- renvoyer-build-verifier / renvoyer-build : la version qui attend dans la file d'Apple
+              prend un autre build (et son numéro de version) et repart, en une commande ;
+              textes et captures restent. Le premier contrôle, sans rien toucher.
 - testflight : lit l'état TestFlight du build et des derniers builds ; ne change rien.
 - fiche-etat / fiche-voir / fiche : lit, compare puis écrit nom, sous-titre,
               description, mots clés, texte promotionnel, copyright de la version
@@ -230,6 +233,158 @@ if action in ("captures", "captures-etat"):
     sys.exit(0)
 
 
+# Une version dans la file d'Apple : retrouver son envoi, l'en sortir, l'y remettre.
+MODIFIABLES = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")
+ATTENTE = float(os.environ.get("ASC_ATTENTE", "5"))
+LANGUES_IOS = {"fr-FR", "en-GB", "en-US", "de-DE", "es-ES"}
+
+
+def etat_de(v):
+    return api("GET", f"/v1/appStoreVersions/{v['id']}")["data"]["attributes"]["appStoreState"]
+
+
+def langues_de(v):
+    """Les cinq langues de la fiche, toutes avec leurs nouveautés ; sinon rien n'est touché."""
+    langues = {l["attributes"]["locale"]: l for l in api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")["data"]}
+    if set(langues) != LANGUES_IOS:
+        sys.exit(f"langues inattendues : {sorted(langues)}. Rien n'a été touché.")
+    vides = [c for c, l in langues.items() if not (l["attributes"].get("whatsNew") or "").strip()]
+    if vides:
+        sys.exit(f"nouveautés vides : {vides}. Rien n'a été touché.")
+    return langues
+
+
+def envoi_de(v):
+    subs = api("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS"
+                      "&filter[state]=READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES&limit=10")["data"]
+    for sub in subs:
+        items = api("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion&limit=20")["data"]
+        if any((i["relationships"].get("appStoreVersion", {}).get("data") or {}).get("id") == v["id"] for i in items):
+            return sub, len(items)
+    return None, 0
+
+
+def envoi_attendu(v, etat):
+    """L'envoi de cette version seule, encore en attente ; None si elle est déjà sortie de la file."""
+    if etat not in (*MODIFIABLES, "WAITING_FOR_REVIEW"):
+        sys.exit(f"version {v['attributes']['versionString']} : {etat}. Rien n'a été touché.")
+    sub, nombre = envoi_de(v)
+    dire(f"envoi en revue : {sub['id']} ({sub['attributes']['state']}, {nombre} élément(s))" if sub else "envoi en revue : aucun")
+    if etat == "WAITING_FOR_REVIEW" and (not sub or sub["attributes"]["state"] != "WAITING_FOR_REVIEW" or nombre != 1):
+        sys.exit("l'envoi en revue n'est pas celui attendu. Rien n'a été touché.")
+    return sub
+
+
+def sortir_de_la_file(v, sub, depart):
+    api("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"canceled": True}}})
+    for _ in range(120):
+        etat = etat_de(v)
+        if etat in MODIFIABLES:
+            break
+        time.sleep(ATTENTE)
+    if etat not in MODIFIABLES:
+        sys.exit(f"dix minutes après le retrait, la version est {etat}")
+    dire(f"version {v['attributes']['versionString']} retirée de la file ({etat}), {time.time() - depart:.0f} s")
+
+
+def remettre_dans_la_file(v, depart, fait):
+    """La version repart ; Apple refuse parfois quelques secondes, le temps de finir le retrait."""
+    def insister(quoi, faire):
+        for n in range(1, 41):
+            try:
+                return faire()
+            except SystemExit as e:
+                print(f"{quoi} : {str(e)[:300]} (essai {n})")
+                if n == 40:
+                    sys.exit(f"{quoi} : refusé 40 fois. La version est retirée, {fait} : lancer « soumettre ». {str(e)[:600]}")
+                time.sleep(ATTENTE)
+
+    def ouvrir():
+        ouverts = api("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=10")["data"]
+        for o in ouverts:
+            if not api("GET", f"/v1/reviewSubmissions/{o['id']}/items?limit=20")["data"]:
+                return o, False
+        s, _ = envoi_de(v)
+        if s:
+            return s, True
+        return api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+                   "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"], False
+
+    neuf, dedans = insister("envoi ouvert", ouvrir)
+    if not dedans:
+        insister("version jointe", lambda: api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
+            "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": neuf["id"]}},
+                              "appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}}))
+    insister("envoi", lambda: api("PATCH", f"/v1/reviewSubmissions/{neuf['id']}", {"data": {"type": "reviewSubmissions", "id": neuf["id"], "attributes": {"submitted": True}}}))
+    for _ in range(24):
+        etat = etat_de(v)
+        if etat not in MODIFIABLES:
+            break
+        time.sleep(ATTENTE)
+    dire(f"version {version} renvoyée ({etat}, envoi {neuf['id']}) : hors de la file pendant {time.time() - depart:.0f} s")
+    noter_et_sortir(0 if etat not in MODIFIABLES else "la version n'est pas repartie")
+
+
+def noter_et_sortir(code=0):
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(code)
+
+
+# « renvoyer-build » (oui de Pierre du 25/12/2026, pour la 2.1.1) : la version qui
+# attend dans la file d'Apple prend le build BUILD et le numéro VERSION, puis
+# repart. Ses textes, ses nouveautés et ses captures restent les siens.
+# - Rien n'est retiré tant qu'Apple n'a pas fini de traiter le nouveau build.
+# - Une version qu'Apple examine déjà (IN_REVIEW), ou acceptée, n'est pas touchée.
+# - Rejouable : arrêtée après le retrait, la commande reprend où elle en était.
+# « renvoyer-build-verifier » contrôle tout cela sans rien toucher.
+if action in ("renvoyer-build", "renvoyer-build-verifier"):
+    b = le_build()
+    if not b or b["attributes"]["processingState"] != "VALID" or b["attributes"].get("expired"):
+        sys.exit(f"build {version} ({build}) : {b['attributes']['processingState'] if b else 'absent'}. Rien n'a été touché.")
+    dire(f"build {version} ({build}) : prêt")
+    FINIES = ("READY_FOR_SALE", "REPLACED_WITH_NEW_VERSION", "REMOVED_FROM_SALE", "DEVELOPER_REMOVED_FROM_SALE")
+    ouvertes = [x for x in version_ios()[1] if x["attributes"]["appStoreState"] not in FINIES]
+    if len(ouvertes) != 1:
+        sys.exit(f"{len(ouvertes)} version(s) en cours au lieu d'une : passer par « preparer » puis « soumettre ». Rien n'a été touché.")
+    v = ouvertes[0]
+    etat = v["attributes"]["appStoreState"]
+    dire(f"version {v['attributes']['versionString']} : {etat}, sortie {v['attributes'].get('releaseType')}")
+    sub = envoi_attendu(v, etat)
+    langues = langues_de(v)
+
+    def compter_captures():
+        nombre = {}
+        for c, l in langues.items():
+            for j in api("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets?limit=50")["data"]:
+                images = api("GET", f"/v1/appScreenshotSets/{j['id']}/appScreenshots?limit=50")["data"]
+                nombre[c, j["attributes"]["screenshotDisplayType"]] = sum((x["attributes"].get("assetDeliveryState") or {}).get("state") == "COMPLETE" for x in images)
+        return nombre
+
+    captures = compter_captures()
+    maigres = [f"{c} {t}" for c in LANGUES_IOS for t in ("APP_IPHONE_67", "APP_IPAD_PRO_3GEN_129") if captures.get((c, t), 0) < 3]
+    if maigres:
+        sys.exit(f"captures manquantes : {sorted(maigres)}. Rien n'a été touché.")
+    dire(f"captures : {sum(captures.values())} dans {len(captures)} jeux, elles restent")
+    if action == "renvoyer-build-verifier":
+        dire("tout est prêt, rien n'a été touché")
+        noter_et_sortir()
+
+    depart = time.time()
+    if etat == "WAITING_FOR_REVIEW":
+        sortir_de_la_file(v, sub, depart)
+    if v["attributes"]["versionString"] != version:
+        api("PATCH", f"/v1/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"], "attributes": {"versionString": version}}})
+    api("PATCH", f"/v1/appStoreVersions/{v['id']}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
+    relue = api("GET", f"/v1/appStoreVersions/{v['id']}")["data"]["attributes"]["versionString"]
+    attache = api("GET", f"/v1/appStoreVersions/{v['id']}/build")["data"]
+    if relue != version or not attache or attache["id"] != b["id"]:
+        sys.exit(f"relue {relue}, build {attache and attache['attributes']['version']} : la version est retirée, à reprendre à la main")
+    dire(f"version {version}, build {build} attaché")
+    if compter_captures() != captures:
+        sys.exit("les captures ont bougé : la version est retirée, à reprendre à la main")
+    remettre_dans_la_file(v, depart, f"le build {build} est attaché")
+
+
 # « renvoyer-captures » (oui de Pierre du 25/12/2026) : la version VERSION attend
 # dans la file d'Apple, ses captures sont fermées. Une seule commande la retire,
 # pose les nouvelles et la renvoie, pour qu'elle reste dehors quelques minutes.
@@ -244,8 +399,6 @@ if action in ("renvoyer-captures", "renvoyer-verifier"):
     RACINE = os.environ.get("CAPTURES_IOS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "stores", "captures-ios")
     DOSSIERS = {"fr-FR": "fr", "en-GB": "en", "en-US": "us" if os.path.isdir(os.path.join(RACINE, "us")) else "en", "de-DE": "de", "es-ES": "es"}
     FORMATS = {"APP_IPHONE_67": ("ios", {(1320, 2868), (1290, 2796)}), "APP_IPAD_PRO_3GEN_129": ("ipad", {(2064, 2752), (2048, 2732)})}
-    ATTENTE = float(os.environ.get("ASC_ATTENTE", "5"))
-    MODIFIABLE = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")
 
     def dimensions(f):
         # largeur et hauteur d'un JPEG, lues dans son entête
@@ -297,48 +450,21 @@ if action in ("renvoyer-captures", "renvoyer-verifier"):
         sys.exit(f"version {version} introuvable")
     etat = v["attributes"]["appStoreState"]
     dire(f"version {version} : {etat}, sortie {v['attributes'].get('releaseType')}")
-    if etat not in (*MODIFIABLE, "WAITING_FOR_REVIEW"):
+    if etat not in (*MODIFIABLES, "WAITING_FOR_REVIEW"):
         sys.exit(f"version {version} : {etat}. Rien n'a été touché.")
     attache = api("GET", f"/v1/appStoreVersions/{v['id']}/build")["data"]
     if not attache or attache["attributes"]["version"] != build:
         sys.exit(f"le build attaché n'est pas le {build} : {attache and attache['attributes']['version']}. Rien n'a été touché.")
-    langues = {l["attributes"]["locale"]: l for l in api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations?limit=50")["data"]}
-    if set(langues) != set(DOSSIERS):
-        sys.exit(f"langues inattendues : {sorted(langues)}. Rien n'a été touché.")
-    vides = [c for c, l in langues.items() if not (l["attributes"].get("whatsNew") or "").strip()]
-    if vides:
-        sys.exit(f"nouveautés vides : {vides}. Rien n'a été touché.")
-
-    def envoi_de_la_version():
-        subs = api("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS"
-                          "&filter[state]=READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES&limit=10")["data"]
-        for sub in subs:
-            items = api("GET", f"/v1/reviewSubmissions/{sub['id']}/items?include=appStoreVersion&limit=20")["data"]
-            if any((i["relationships"].get("appStoreVersion", {}).get("data") or {}).get("id") == v["id"] for i in items):
-                return sub, len(items)
-        return None, 0
-
-    sub, nombre = envoi_de_la_version()
-    dire(f"envoi en revue : {sub['id']} ({sub['attributes']['state']}, {nombre} élément(s))" if sub else "envoi en revue : aucun")
-    if etat == "WAITING_FOR_REVIEW" and (not sub or sub["attributes"]["state"] != "WAITING_FOR_REVIEW" or nombre != 1):
-        sys.exit("l'envoi en revue n'est pas celui attendu. Rien n'a été touché.")
+    langues = langues_de(v)
+    sub = envoi_attendu(v, etat)
     if action == "renvoyer-verifier":
         dire("tout est prêt, rien n'a été touché")
-        open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
-        sys.exit(0)
+        noter_et_sortir()
 
     # 3. la version sort de la file
     depart = time.time()
     if etat == "WAITING_FOR_REVIEW":
-        api("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"canceled": True}}})
-        for _ in range(120):
-            etat = api("GET", f"/v1/appStoreVersions/{v['id']}")["data"]["attributes"]["appStoreState"]
-            if etat in MODIFIABLE:
-                break
-            time.sleep(ATTENTE)
-        if etat not in MODIFIABLE:
-            sys.exit(f"dix minutes après le retrait, la version est {etat}")
-        dire(f"version {version} retirée de la file ({etat}), {time.time() - depart:.0f} s")
+        sortir_de_la_file(v, sub, depart)
 
     # 4. les captures, chaque jeu à la suite, les jeux en même temps
     def poser(jeu, f):
@@ -411,42 +537,8 @@ if action in ("renvoyer-captures", "renvoyer-verifier"):
             if vieilles:
                 dire(f"{locale} : {t} vidé")
 
-    # 5. la version repart ; Apple refuse parfois quelques secondes, le temps de finir le retrait
-    def insister(quoi, faire):
-        for n in range(1, 41):
-            try:
-                return faire()
-            except SystemExit as e:
-                print(f"{quoi} : {str(e)[:300]} (essai {n})")
-                if n == 40:
-                    sys.exit(f"{quoi} : refusé 40 fois. La version est retirée et ses captures sont posées : lancer « soumettre ». {str(e)[:600]}")
-                time.sleep(ATTENTE)
-
-    def ouvrir():
-        ouverts = api("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=10")["data"]
-        for o in ouverts:
-            if not api("GET", f"/v1/reviewSubmissions/{o['id']}/items?limit=20")["data"]:
-                return o, False
-        s, _ = envoi_de_la_version()
-        if s:
-            return s, True
-        return api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
-                   "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"], False
-
-    neuf, dedans = insister("envoi ouvert", ouvrir)
-    if not dedans:
-        insister("version jointe", lambda: api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems",
-            "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": neuf["id"]}},
-                              "appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}}))
-    insister("envoi", lambda: api("PATCH", f"/v1/reviewSubmissions/{neuf['id']}", {"data": {"type": "reviewSubmissions", "id": neuf["id"], "attributes": {"submitted": True}}}))
-    for _ in range(24):
-        etat = api("GET", f"/v1/appStoreVersions/{v['id']}")["data"]["attributes"]["appStoreState"]
-        if etat not in MODIFIABLE:
-            break
-        time.sleep(ATTENTE)
-    dire(f"version {version} renvoyée ({etat}, envoi {neuf['id']}) : hors de la file pendant {time.time() - depart:.0f} s")
-    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
-    sys.exit(0 if etat not in MODIFIABLE else "la version n'est pas repartie")
+    # 5. la version repart
+    remettre_dans_la_file(v, depart, "ses captures sont posées")
 
 
 # « abonnements » (lecture seule) : le nom de chaque abonnement, langue par
@@ -772,8 +864,6 @@ if action == "etat" and v:
         loc, wn = l["attributes"]["locale"], (l["attributes"].get("whatsNew") or "").strip()
         verdict = "" if not attendu else (" : identique au texte fourni" if wn == (attendu.get(loc) or "").strip() else " : DIFFÉRENT du texte fourni")
         dire(f"nouveautés {loc} ({len(wn)} car.) « {wn[:60]}… »{verdict}")
-
-MODIFIABLES = ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")
 
 if action == "retirer":
     if not v:
