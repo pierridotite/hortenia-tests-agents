@@ -150,7 +150,7 @@ d.retour = retour
 
 def deux_touchers(x, y, ecart):
     """En événements bruts : `input tap` met trop de temps à partir pour un vrai double toucher.
-    L'écart entre les deux appuis est relevé sur l'écran tactile lui-même (getevent), en millisecondes."""
+    L'écart entre les deux appuis, relevé sur le téléphone à chaque envoi, en millisecondes."""
     if not W:
         ecran()
     ev = lambda *l: b"".join(struct.pack("<qqHHi", 0, 0, *e) for e in l + ((0, 0, 0),))
@@ -164,9 +164,8 @@ def deux_touchers(x, y, ecart):
             open(f"{t}/geste/{k}", "wb").write(o)
         adb("shell", f"rm -rf {G}")
         adb("push", f"{t}/geste", "/data/local/tmp/")
-    suite = "; ".join(f"cat {G}/{k} > {TACTILE}; sleep {a:.3f}" for k, (_, a) in enumerate(l))
-    r = adb("shell", f"getevent -lt {TACTILE} > {G}/lu & P=$!; sleep .3; {suite}; sleep .2; kill $P; cat {G}/lu")
-    h = [float(v) for v in re.findall(r"\[\s*([\d.]+)\][^\n]*BTN_TOUCH\s+DOWN", r)]
+    suite = "; ".join(("date +%s.%N; " if k in (0, 2) else "") + f"cat {G}/{k} > {TACTILE}; sleep {a:.3f}" for k, (_, a) in enumerate(l))
+    h = [float(v) for v in re.findall(r"\d{9,}\.\d+", adb("shell", suite))]
     return [round((b - a) * 1000) for a, b in zip(h, h[1:])] or [0]
 
 
