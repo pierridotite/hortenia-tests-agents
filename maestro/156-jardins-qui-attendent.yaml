@@ -67,7 +67,7 @@ name: 156 Supprimer un jardin, garder un plan, restaurer, serveur lent
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/double?label=^Supprimer$|^Supprimer le jardin$&ecart=0&i=0&puis=1&nom=q-1-supprime"
+      GESTE: "/double?label=^Supprimer$&ecart=0&i=0&puis=1&nom=q-1-supprime"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
@@ -102,6 +102,22 @@ name: 156 Supprimer un jardin, garder un plan, restaurer, serveur lent
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: q-2-jardins
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn:
     text: "Voir.le.plan.de.mon.jardin"
     optional: true

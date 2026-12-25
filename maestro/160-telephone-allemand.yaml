@@ -1,0 +1,238 @@
+# 2.2.0 (168 et 175) : serveur d'essai et `langue=de-DE` : l'accueil, l'offre, le premier geste et le Planning, tout en allemand.
+appId: com.hortenia.app
+name: 160 Un téléphone réglé en allemand
+---
+- launchApp:
+    clearState: true
+    permissions:
+        all: deny
+- tapOn:
+    text: "Ablehnen"
+    index: 0
+    optional: true
+- tapOn:
+    text: "Nicht.zulassen|Ask App Not to Track|App.*nicht.*Tracking.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "Ich.fange.gerade.an.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-0-accueil
+- tapOn:
+    text: "Ich.fange.gerade.an.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Garten,.Beet.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-0-coins
+- tapOn:
+    text: "Garten,.Beet.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Weiter.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Stadt,.PLZ.oder.Adresse.*|Ort.oder.Adresse.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-1-lieu
+- tapOn:
+    text: "Stadt,.PLZ.oder.Adresse.*|Ort.oder.Adresse.*"
+    index: 0
+- inputText: "Freiburg"
+- extendedWaitUntil:
+    visible: ".*Deutschland.*"
+    timeout: 30000
+- takeScreenshot: g-1-villes
+- tapOn:
+    text: ".*Baden-Württemberg.*|.*Deutschland.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Ist.dein.Garten.hier.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-1-ici
+- tapOn:
+    text: "Später"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "Was.soll.bei.dir.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-2-plantes
+- tapOn:
+    text: "(?!Ohne).*\\p{Lu}.*.hinzufügen"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: g-2-apres
+- tapOn:
+    text: "Meine.Saison.ansehen.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "Dein.Garten.ist.bereit.*|Meinen.Garten.entdecken.*"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: g-3-pret
+- tapOn:
+    text: "Meinen.Garten.entdecken.*|Weiter.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Ablehnen"
+    index: 0
+    optional: true
+- tapOn:
+    text: "Nicht.zulassen|Ask App Not to Track|App.*nicht.*Tracking.*"
+    index: 0
+    optional: true
+- takeScreenshot: g-4-offre
+- tapOn:
+    text: "Schließen"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-4-b
+- tapOn:
+    text: "Mit.der.kostenlosen.Version.weiter|Nein.danke|Später|Schließen"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "Profil.*"
+    timeout: 45000
+- tapOn:
+    text: "Ablehnen"
+    index: 0
+    optional: true
+- tapOn:
+    text: "Nicht.zulassen|Ask App Not to Track|App.*nicht.*Tracking.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=g-5-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "Zeig.mir,.wie|.*Zeig.mir,.wie"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-6-comment
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-6-comment-1
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Erledigt|erledigt markieren&ecart=0&i=0&puis=1&nom=g-7-fait"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=900&nom=g-7-apres"
+      EXIGE: "non"
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|C.est.fait.!|Neues.Abzeichen.*"
+    commands:
+      - tapOn:
+          text: "Continuer|Voir.mon.jardin|Weiter"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: g-7-ferme
+- runFlow:
+    when:
+      visible: "Ajouter.le.widget|Widget.hinzufügen"
+    commands:
+      - tapOn:
+          text: "Plus.tard|Später"
+          below: "Ajouter.le.widget|Widget.hinzufügen"
+      - waitForAnimationToEnd:
+          timeout: 2000
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=g-8-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "Plan,.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-9-planning
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-9-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-9-2
+- launchApp:
+    stopApp: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "Lernen.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-10-lernen
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-10-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: g-10-2

@@ -279,11 +279,19 @@ name: 158 Toucher deux fois, écart mesuré
           optional: true
       - waitForAnimationToEnd:
           timeout: 4000
-- tapOn:
-    text: "Plus.tard"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
     optional: true
-- waitForAnimationToEnd:
-    timeout: 2000
+- runFlow:
+    when:
+      visible: "Ajouter.le.widget|Widget.hinzufügen"
+    commands:
+      - tapOn:
+          text: "Plus.tard|Später"
+          below: "Ajouter.le.widget|Widget.hinzufügen"
+      - waitForAnimationToEnd:
+          timeout: 2000
 - runScript:
     file: js/doigt.js
     env:
@@ -442,9 +450,17 @@ name: 158 Toucher deux fois, écart mesuré
           optional: true
       - waitForAnimationToEnd:
           timeout: 4000
-- tapOn:
-    text: "Plus.tard"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
     optional: true
-- waitForAnimationToEnd:
-    timeout: 2000
+- runFlow:
+    when:
+      visible: "Ajouter.le.widget|Widget.hinzufügen"
+    commands:
+      - tapOn:
+          text: "Plus.tard|Später"
+          below: "Ajouter.le.widget|Widget.hinzufügen"
+      - waitForAnimationToEnd:
+          timeout: 2000
 - takeScreenshot: dd-7-planning

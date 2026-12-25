@@ -17,10 +17,10 @@ if [ "$PLATEFORME" = android ]; then
   r=$(adb shell ping -c 1 -W 2 eu.i.posthog.com 2>&1 | head -1)
   ip=$(printf '%s' "$r" | grep -oE '\(([0-9]{1,3}\.){3}[0-9]{1,3}\)' | head -1 | tr -d '()')
   case "$ip" in ""|0.0.0.0|127.*) echo "PostHog bloqué" ;; 10.0.2.2) [ -n "${SERVEUR_CA:-}" ] && echo "PostHog remplacé" || exit 1 ;; *) echo "PostHog joignable ($ip) : arrêt"; exit 1 ;; esac
-  if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" != fr-FR ]; then
+  if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" != "${LANGUE_TEL:-fr-FR}" ]; then
     # Appels bornés (18/11 : bloqué ici jusqu'à la limite du job, comme lancer_claude.sh)
     timeout 60 adb root >/dev/null 2>&1; sleep 3; timeout 120 adb wait-for-device
-    timeout 30 adb shell "setprop persist.sys.locale fr-FR; setprop ctl.restart zygote"
+    timeout 30 adb shell "setprop persist.sys.locale ${LANGUE_TEL:-fr-FR}; setprop ctl.restart zygote"
     sleep 10; timeout 120 adb wait-for-device
     for i in $(seq 1 60); do [ "$(timeout 10 adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
     if [ "$(timeout 10 adb shell getprop sys.boot_completed | tr -d '\r')" != 1 ]; then
@@ -63,6 +63,7 @@ else
     trap remettre EXIT
   fi
   APPDIR=$(find app -maxdepth 3 -name "*.app" -type d | head -1)
+  [ -n "${LANGUE_TEL:-}" ] && xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$LANGUE_TEL" && xcrun simctl spawn "$UDID" defaults write -g AppleLocale "${LANGUE_TEL/-/_}"
   xcrun simctl install "$UDID" "$APPDIR" || { echo "installation impossible"; exit 1; }
   [ -n "${POSITION:-}" ] && xcrun simctl location "$UDID" set "$POSITION" 2>/dev/null
   APPAREIL_OPT=(--device "$UDID")

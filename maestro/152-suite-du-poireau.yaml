@@ -45,27 +45,43 @@ name: 152 Le poireau, trois, cinq et dix jours après
     env:
       GESTE: "/film?n=6&pas=900&nom=k-0-apres"
       EXIGE: "non"
-- tapOn:
-    text: "Fermer|Plus.tard|Continuer"
-    index: 0
-    optional: true
-- waitForAnimationToEnd:
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|C.est.fait.!|Neues.Abzeichen.*"
+    commands:
+      - tapOn:
+          text: "Continuer|Voir.mon.jardin|Weiter"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
     timeout: 4000
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    text: "Fermer|Plus.tard|Continuer"
-    index: 0
     optional: true
-- waitForAnimationToEnd:
-    timeout: 4000
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    text: "Plus.tard"
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|C.est.fait.!|Neues.Abzeichen.*"
+    commands:
+      - tapOn:
+          text: "Continuer|Voir.mon.jardin|Weiter"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
     optional: true
-- waitForAnimationToEnd:
-    timeout: 2000
+- runFlow:
+    when:
+      visible: "Ajouter.le.widget|Widget.hinzufügen"
+    commands:
+      - tapOn:
+          text: "Plus.tard|Später"
+          below: "Ajouter.le.widget|Widget.hinzufügen"
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn:
     text: "Retour|Fermer|Voir.mon.jardin"
     index: 0
@@ -230,27 +246,43 @@ name: 152 Le poireau, trois, cinq et dix jours après
     env:
       GESTE: "/film?n=6&pas=900&nom=k-2-apres"
       EXIGE: "non"
-- tapOn:
-    text: "Fermer|Plus.tard|Continuer"
-    index: 0
-    optional: true
-- waitForAnimationToEnd:
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|C.est.fait.!|Neues.Abzeichen.*"
+    commands:
+      - tapOn:
+          text: "Continuer|Voir.mon.jardin|Weiter"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
     timeout: 4000
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    text: "Fermer|Plus.tard|Continuer"
-    index: 0
     optional: true
-- waitForAnimationToEnd:
-    timeout: 4000
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    text: "Plus.tard"
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|C.est.fait.!|Neues.Abzeichen.*"
+    commands:
+      - tapOn:
+          text: "Continuer|Voir.mon.jardin|Weiter"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
     optional: true
-- waitForAnimationToEnd:
-    timeout: 2000
+- runFlow:
+    when:
+      visible: "Ajouter.le.widget|Widget.hinzufügen"
+    commands:
+      - tapOn:
+          text: "Plus.tard|Später"
+          below: "Ajouter.le.widget|Widget.hinzufügen"
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn:
     text: "Retour|Fermer|Voir.mon.jardin"
     index: 0
@@ -353,27 +385,43 @@ name: 152 Le poireau, trois, cinq et dix jours après
     env:
       GESTE: "/film?n=6&pas=900&nom=k-4-apres"
       EXIGE: "non"
-- tapOn:
-    text: "Fermer|Plus.tard|Continuer"
-    index: 0
-    optional: true
-- waitForAnimationToEnd:
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|C.est.fait.!|Neues.Abzeichen.*"
+    commands:
+      - tapOn:
+          text: "Continuer|Voir.mon.jardin|Weiter"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
     timeout: 4000
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    text: "Fermer|Plus.tard|Continuer"
-    index: 0
     optional: true
-- waitForAnimationToEnd:
-    timeout: 4000
-- waitForAnimationToEnd:
-    timeout: 1000
-- tapOn:
-    text: "Plus.tard"
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|C.est.fait.!|Neues.Abzeichen.*"
+    commands:
+      - tapOn:
+          text: "Continuer|Voir.mon.jardin|Weiter"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
     optional: true
-- waitForAnimationToEnd:
-    timeout: 2000
+- runFlow:
+    when:
+      visible: "Ajouter.le.widget|Widget.hinzufügen"
+    commands:
+      - tapOn:
+          text: "Plus.tard|Später"
+          below: "Ajouter.le.widget|Widget.hinzufügen"
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn:
     text: "Retour|Fermer|Voir.mon.jardin"
     index: 0
