@@ -1,0 +1,50 @@
+# 2.2.0 (168 et 175) : tout premier lancement : interrupteurs et tests qui n'arrivent pas, puis réseau coupé avant l'offre. Un seul écran, « Me prévenir la veille ». Rien n'est acheté.
+appId: com.hortenia.app
+name: 150 L'offre, réseau lent puis coupé
+---
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/drapeaux?retard=30000"
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/lent?ms=8000&chemin=^/(tests|users/me|premium|abonnement)"
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- takeScreenshot: o-1-apres
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/vite"
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      COUPE: "oui"
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- takeScreenshot: o-2-apres
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=rendu"
+      EXIGE: "non"

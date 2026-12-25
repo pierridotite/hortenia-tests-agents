@@ -1,6 +1,7 @@
 # L'accueil d'une personne neuve, au choix de l'appelant :
 #   COIN, COIN2, COIN3, COIN4 : « Jardin, potager », « Balcon », « Intérieur », « Plante seule », « Arbres », « Serre » (vide : aucun)
 #   VILLE, VILLE_DETAIL ; P1, P2 : plantes cherchées par leur nom (P1 vide : « Continuer sans plante »)
+#   COUPE: "oui" : réseau coupé avant l'offre
 #   DEJA: "oui" : les plantes sont dites déjà en place ; GARDE: "oui" : sans effacer l'appli avant
 # L'offre de la fin est fermée, rien n'est acheté.
 appId: com.hortenia.app
@@ -174,6 +175,15 @@ env:
 - waitForAnimationToEnd:
     timeout: 9000
 - takeScreenshot: l-5-pret-fin
+- runFlow:
+    when:
+      true: ${typeof COUPE !== 'undefined' && COUPE == 'oui'}
+    commands:
+      - runScript:
+          file: ../js/doigt.js
+          env:
+            GESTE: "/reseau?etat=coupe"
+            EXIGE: "non"
 - scrollUntilVisible:
     element:
       text: "(.*[,.] )?(Découvrir.*|Continuer)([,.] .*)?"
