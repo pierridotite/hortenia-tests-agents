@@ -13,6 +13,17 @@ name: 139 Monstera, rempoter en mars
       QUATRE: "oui"
 - waitForAnimationToEnd:
     timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
 - tapOn:
     text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
     index: 0
@@ -329,6 +340,18 @@ name: 139 Monstera, rempoter en mars
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: k-4-eteint-bas-2
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: ".*Je.débute.*|Refuser"
+    timeout: 60000
+- tapOn:
+    text: "Refuser"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
 - runScript:
     file: js/doigt.js
     env:
@@ -337,24 +360,89 @@ name: 139 Monstera, rempoter en mars
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
-    timeout: 90000
-- runFlow: sous/fenetres.yaml
-- runFlow:
-    when:
-      visible: "Nouveau.badge.*"
-    commands:
-      - tapOn:
-          text: "Fermer|Continuer|Super.*|Merci.*"
-          optional: true
-- extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 4000
+    visible: ".*Je.débute.*|Refuser"
+    timeout: 60000
+- tapOn:
+    text: "Refuser"
+    optional: true
 - extendedWaitUntil:
     visible: "attente.sans.texte"
+    timeout: 25000
+    optional: true
+- tapOn:
+    text: "J.ai.déjà.un.compte"
+    index: 0
+- waitForAnimationToEnd:
     timeout: 5000
+- tapOn:
+    text: "vous@exemple.fr"
+    optional: true
+- inputText: "${EMAIL}"
+- tapOn:
+    text: "(?i).*(mot de passe|caractères).*"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- inputText: ${MOT_DE_PASSE}
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: k-5-connexion-saisie
+- tapOn:
+    text: "Se.connecter"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: k-5-connexion-jardin
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
     optional: true
 - tapOn:
     text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
@@ -424,22 +512,21 @@ name: 139 Monstera, rempoter en mars
 - waitForAnimationToEnd:
     timeout: 2000
 - takeScreenshot: k-5-allume-bas-2
-- launchApp:
-    stopApp: true
-- extendedWaitUntil:
-    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
-    timeout: 90000
-- runFlow: sous/fenetres.yaml
-- runFlow:
-    when:
-      visible: "Nouveau.badge.*"
-    commands:
-      - tapOn:
-          text: "Fermer|Continuer|Super.*|Merci.*"
-          optional: true
-- extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
-    timeout: 30000
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
 - waitForAnimationToEnd:
     timeout: 4000
 - scrollUntilVisible:

@@ -106,7 +106,7 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/toucher?label=^Coucou&nom=n-1"
+      GESTE: "/toucher?nom=n-1"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -126,12 +126,12 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/recents?nom=n-1-ferme-1"
+      GESTE: "/fermer?mode=tuee"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/icone?nom=n-1-1"
+      GESTE: "/icone?nom=n-1-1-tuee"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -140,7 +140,7 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/etat?nom=n-1-rouverte-1"
+      GESTE: "/etat?nom=n-1-rouverte-1-tuee"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -150,12 +150,12 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/recents?nom=n-1-ferme-2"
+      GESTE: "/fermer?mode=tache"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/icone?nom=n-1-2"
+      GESTE: "/icone?nom=n-1-2-tache"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -164,7 +164,7 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/etat?nom=n-1-rouverte-2"
+      GESTE: "/etat?nom=n-1-rouverte-2-tache"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -174,12 +174,12 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/recents?nom=n-1-ferme-3"
+      GESTE: "/fermer?mode=tache"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/icone?nom=n-1-3"
+      GESTE: "/icone?nom=n-1-3-tache"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -188,7 +188,7 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/etat?nom=n-1-rouverte-3"
+      GESTE: "/etat?nom=n-1-rouverte-3-tache"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -248,7 +248,7 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/toucher?label=^Coucou&nom=n-2"
+      GESTE: "/toucher?nom=n-2"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -268,12 +268,12 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/recents?nom=n-2-ferme-1"
+      GESTE: "/fermer?mode=tuee"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/icone?nom=n-2-1"
+      GESTE: "/icone?nom=n-2-1-tuee"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -282,7 +282,7 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/etat?nom=n-2-rouverte-1"
+      GESTE: "/etat?nom=n-2-rouverte-1-tuee"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -292,12 +292,12 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/recents?nom=n-2-ferme-2"
+      GESTE: "/fermer?mode=tache"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/icone?nom=n-2-2"
+      GESTE: "/icone?nom=n-2-2-tache"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -306,7 +306,7 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/etat?nom=n-2-rouverte-2"
+      GESTE: "/etat?nom=n-2-rouverte-2-tache"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -316,12 +316,12 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/recents?nom=n-2-ferme-3"
+      GESTE: "/fermer?mode=tache"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/icone?nom=n-2-3"
+      GESTE: "/icone?nom=n-2-3-tache"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
@@ -330,7 +330,7 @@ name: 138 Notification, puis l'icône
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/etat?nom=n-2-rouverte-3"
+      GESTE: "/etat?nom=n-2-rouverte-3-tache"
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
