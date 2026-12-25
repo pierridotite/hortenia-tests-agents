@@ -1,0 +1,111 @@
+# Mise en ligne de l'appli web (app.vernelia.com, projet Netlify « hortenia-app ») depuis les
+# machines gratuites de ce dépôt public : l'envoi habituel passe par une construction chez Netlify,
+# dont les 300 minutes gratuites du mois s'épuisent (refus du 25 décembre 2026). Même principe que
+# site-mise-en-ligne.yml : le code est lu avec APP_REPO_TOKEN (lecture seule) et jamais affiché,
+# l'envoi se fait avec NETLIFY_AUTH_TOKEN, et tout ce que sortent npm, l'export et la CLI est
+# chiffré avec cle_publique.pem.
+#
+# À LA MAIN SEULEMENT, jamais sur un horaire ni sur une fusion : chaque mise en ligne de l'appli web
+# demande un oui de Pierre.
+#
+#   1. etape = brouillon, commit, version : construit, envoie à une adresse à part, dit son empreinte.
+#      La vraie adresse ne change pas. Contrôler ce brouillon.
+#   2. etape = production, mêmes commit et version, empreinte du brouillon contrôlé : ne part que si
+#      la construction est la même, au fichier près.
+#   Retour : etape = revenir, deploiement = identifiant Netlify de la version d'avant (une minute).
+name: Appli web - mise en ligne
+
+on:
+  workflow_dispatch:
+    inputs:
+      etape:
+        description: brouillon (à une adresse à part), production, ou revenir à un déploiement d'avant
+        type: choice
+        options: [brouillon, production, revenir]
+        default: brouillon
+      commit:
+        description: "Code de l'appli : commit complet, 40 signes (brouillon et production)"
+        required: false
+        default: ''
+      version:
+        description: Version de l'appli, x.y.z (brouillon et production)
+        required: false
+        default: ''
+      empreinte:
+        description: "Production : empreinte donnée par le brouillon contrôlé, 64 signes"
+        required: false
+        default: ''
+      deploiement:
+        description: "Revenir : identifiant Netlify du déploiement à republier, 24 signes"
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appli-web-mise-en-ligne
+  cancel-in-progress: false
+
+jobs:
+  mise-en-ligne:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ETAPE: ${{ inputs.etape }}
+      COMMIT: ${{ inputs.commit }}
+      VERSION: ${{ inputs.version }}
+      EMPREINTE: ${{ inputs.empreinte }}
+      DEPLOIEMENT: ${{ inputs.deploiement }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Code de l'appli (dépôt privé)
+        if: inputs.etape != 'revenir'
+        uses: actions/checkout@v4
+        with:
+          repository: pierridotite/Hortenia
+          ref: ${{ inputs.commit }}
+          token: ${{ secrets.APP_REPO_TOKEN }}
+          path: app
+          persist-credentials: false
+          sparse-checkout: |
+            Frontend
+            tools/renommage
+
+      # La CLI Netlify 27 demande Node 22.13 ou plus.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Aucun jeton dans cette étape : les scripts des paquets n'en voient pas.
+      - name: Construction
+        if: inputs.etape != 'revenir'
+        run: bash outils/appli_web_mise_en_ligne.sh construire
+
+      - name: Envoi à Netlify
+        if: inputs.etape != 'revenir'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: bash outils/appli_web_mise_en_ligne.sh envoyer
+
+      - name: Retour à la version d'avant
+        if: inputs.etape == 'revenir'
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: bash outils/appli_web_mise_en_ligne.sh revenir
+
+      - name: Chiffrer les journaux
+        if: always()
+        run: bash outils/chiffrer.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journaux-chiffres-appli-web
+          path: resultats.chiffres/
+          retention-days: 7
+
+      - name: Nettoyage
+        if: always()
+        run: rm -rf app "$RUNNER_TEMP/appli-web" resultats
