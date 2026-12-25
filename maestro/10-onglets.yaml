@@ -27,6 +27,11 @@ name: 10 Onglets
 - takeScreenshot: onglets-5-profil
 - launchApp:
     stopApp: true
+# À la relance, la mesure des publicités ou l'offre peut couvrir les onglets.
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*|(.*[,.] )?(Profil)([,.] .*)?"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Profil)([,.] .*)?"
     timeout: 60000
