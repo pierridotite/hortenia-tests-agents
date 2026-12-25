@@ -43,6 +43,21 @@ name: 141 Le premier jour
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: j-2-revenu
+- runFlow:
+    when:
+      notVisible: "Fait|Marquer.comme.fait.*"
+    commands:
+      - tapOn:
+          text: "Voir.comment.*|.*Voir.comment"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/double?label=^C.est fait$&ecart=0&i=0&puis=1&nom=j-3-soir"
+            EXIGE: "non"
 - runScript:
     file: js/doigt.js
     env:
