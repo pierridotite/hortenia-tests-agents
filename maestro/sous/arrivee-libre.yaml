@@ -6,8 +6,8 @@
 # L'offre de la fin est fermée, rien n'est acheté.
 appId: com.hortenia.app
 env:
-  VILLE: ${typeof VILLE === 'undefined' || !VILLE ? 'Draveil' : VILLE}
-  VILLE_DETAIL: ${typeof VILLE_DETAIL === 'undefined' || !VILLE_DETAIL ? 'Essonne, France' : VILLE_DETAIL}
+  VILLE: "${typeof VILLE === 'undefined' || !VILLE ? 'Draveil' : VILLE}"
+  VILLE_DETAIL: "${typeof VILLE_DETAIL === 'undefined' || !VILLE_DETAIL ? 'Essonne, France' : VILLE_DETAIL}"
 ---
 - runFlow:
     when:

@@ -12,6 +12,8 @@ ENTETE=$(printf 'x-access-token:%s' "$JETON" | base64 | tr -d '\n'); echo "::add
   git fetch -q --no-tags --depth 1 --filter=blob:none origin "$REF" && git checkout -q --detach FETCH_HEAD; X=$?
   git config --unset http.extraheader; exit $X ) > "$J/code.log" 2>&1 || { echo "lecture du dépôt privé impossible (journal chiffré)"; exit 1; }
 echo "code lu"
+# Android : seule l'horloge du serveur avance ici, celle du téléphone dans lancer_maestro.sh ; un Mac avance en entier
+[ -n "${DECALE:-}" ] && [ "$(uname)" != Darwin ] && echo $((DECALE * 3600000)) > "$J/avance"
 VRAIES=$(dig +short A admin.hortenia.com @8.8.8.8 | grep -E '^[0-9.]+$')
 bash "$C/tools/banc-serveur/lancer.sh" "$J" "$D" > "$J/lancer.log" 2>&1 || { echo "serveur d'essai : ÉCHEC (journal chiffré)"; exit 1; }
 CA=$D/cert/ca.pem

@@ -37,6 +37,7 @@ if [ "$PLATEFORME" = android ]; then
   timeout 60 adb root >/dev/null 2>&1; sleep 3; timeout 60 adb wait-for-device
   if [ -n "${SERVEUR_CA:-}" ]; then bash outils/android/autorite.sh "$SERVEUR_CA" > resultats/autorite.log 2>&1; grep -q '\.0$' resultats/autorite.log && echo "serveur d'essai accepté" || { echo "certificat refusé par l'émulateur"; exit 1; }; fi
   [ -n "${FUSEAU:-}" ] && adb shell "setprop persist.sys.timezone $FUSEAU; cmd alarm set-timezone $FUSEAU" >/dev/null 2>&1
+  [ -n "${DECALE:-}" ] && adb shell "settings put global auto_time 0; date @$(( $(date +%s) + DECALE * 3600 ))" && echo "horloge avancée de $DECALE h"
   [ -n "${POSITION:-}" ] && adb emu geo fix "${POSITION#*,}" "${POSITION%,*}" >/dev/null 2>&1
   # moteur de dessin des vues : lu au démarrage de chaque appli
   [ -n "${RENDU:-}" ] && timeout 20 adb shell setprop debug.hwui.renderer "$RENDU"
@@ -54,13 +55,19 @@ else
     if curl -s -m 8 -o /dev/null https://eu.i.posthog.com/decide/; then echo "PostHog joignable : arrêt"; exit 1; fi
     echo "PostHog bloqué"
   fi
+  if [ -n "${DECALE:-}" ]; then
+    sudo systemsetup -setusingnetworktime off >/dev/null 2>&1
+    sudo date -u "$(date -u -r $(( $(date +%s) + DECALE * 3600 )) +%m%d%H%M%Y.%S)"
+    remettre() { sudo date -u "$(date -u -r $(( $(date +%s) - DECALE * 3600 )) +%m%d%H%M%Y.%S)"; sudo systemsetup -setusingnetworktime on; } >/dev/null 2>&1
+    trap remettre EXIT
+  fi
   APPDIR=$(find app -maxdepth 3 -name "*.app" -type d | head -1)
   xcrun simctl install "$UDID" "$APPDIR" || { echo "installation impossible"; exit 1; }
   [ -n "${POSITION:-}" ] && xcrun simctl location "$UDID" set "$POSITION" 2>/dev/null
   APPAREIL_OPT=(--device "$UDID")
   # Les gestes que Maestro ne sait pas faire (tour dessiné au doigt) : outils/ios/doigt.py
   UDID="$UDID" python3 outils/ios/doigt.py 8765 > resultats/doigt.log 2>&1 &
-  DOIGT=$!; trap 'kill $DOIGT 2>/dev/null' EXIT
+  DOIGT=$!; trap 'kill $DOIGT 2>/dev/null; [ -z "${DECALE:-}" ] || remettre' EXIT
 fi
 # Plus aucun post de test dans la Communauté (règle de Pierre, 19/11) :
 # le parcours des réactions est rangé dans maestro/archives/.

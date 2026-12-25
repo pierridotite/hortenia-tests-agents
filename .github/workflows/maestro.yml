@@ -60,7 +60,7 @@ on:
         required: false
         default: ""
       reglages:
-        description: "Avec serveur : « T53=B premier_geste=true jardin_beau=true »"
+        description: "Avec serveur : « T53=B premier_geste=true jardin_beau=true » ; decale=12 : le téléphone et ce serveur ont douze heures d'avance"
         required: false
         default: ""
       densite:
@@ -154,7 +154,8 @@ jobs:
           REGLAGES: ${{ inputs.reglages }}
         run: |
           T53=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^T53=//p'); export T53
-          DRAPEAUX=$(tr ' ' '\n' <<< "$REGLAGES" | grep -v '^T53=' | tr '\n' ' '); export DRAPEAUX
+          DECALE=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^decale=\([0-9]*\)$/\1/p'); export DECALE; echo "DECALE=$DECALE" >> "$GITHUB_ENV"
+          DRAPEAUX=$(tr ' ' '\n' <<< "$REGLAGES" | grep -vE '^(T53|decale)=' | tr '\n' ' '); export DRAPEAUX
           bash outils/serveur.sh "$REF"
       - name: Accélération KVM
         run: |
@@ -265,7 +266,8 @@ jobs:
           REGLAGES: ${{ inputs.reglages }}
         run: |
           T53=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^T53=//p'); export T53
-          DRAPEAUX=$(tr ' ' '\n' <<< "$REGLAGES" | grep -v '^T53=' | tr '\n' ' '); export DRAPEAUX
+          DECALE=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^decale=\([0-9]*\)$/\1/p'); export DECALE; echo "DECALE=$DECALE" >> "$GITHUB_ENV"
+          DRAPEAUX=$(tr ' ' '\n' <<< "$REGLAGES" | grep -vE '^(T53|decale)=' | tr '\n' ' '); export DRAPEAUX
           bash outils/serveur.sh "$REF"
       - name: Simulateur en français
         env:
