@@ -149,13 +149,25 @@ d.retour = retour
 
 
 def deux_touchers(x, y, ecart):
-    """En événements bruts : `input tap` met trop de temps à partir pour un vrai double toucher."""
-    if not ecart:
-        jouer([([(x, y), (x, y)], 0, 1)], .09)
-        return [0]
-    t = ecart + .09
-    jouer([([(x, y), (x, y)], 0, .06 / t), ([(x + 1, y + 1), (x + 1, y + 1)], ecart / t, 1)], t, .02)
-    return [0, 0]
+    """En événements bruts : `input tap` met trop de temps à partir pour un vrai double toucher.
+    L'écart entre les deux appuis est relevé sur l'écran tactile lui-même (getevent), en millisecondes."""
+    if not W:
+        ecran()
+    ev = lambda *l: b"".join(struct.pack("<qqHHi", 0, 0, *e) for e in l + ((0, 0, 0),))
+    bas = lambda k: ev((3, 47, 0), (3, 57, 100 + k), (1, 330, 1), (3, 53, round((x + k) * K / W * MAXI[0])), (3, 54, round((y + k) * K / H * MAXI[1])), (3, 58, 512))
+    haut = ev((3, 47, 0), (3, 57, -1), (1, 330, 0))
+    l = [(bas(0), .05), (haut, max(0, ecart - .09))] + ([(bas(1), .05), (haut, .1)] if ecart else [])
+    G = "/data/local/tmp/geste"
+    with tempfile.TemporaryDirectory() as t:
+        os.mkdir(f"{t}/geste")
+        for k, (o, _) in enumerate(l):
+            open(f"{t}/geste/{k}", "wb").write(o)
+        adb("shell", f"rm -rf {G}")
+        adb("push", f"{t}/geste", "/data/local/tmp/")
+    suite = "; ".join(f"cat {G}/{k} > {TACTILE}; sleep {a:.3f}" for k, (_, a) in enumerate(l))
+    r = adb("shell", f"getevent -lt {TACTILE} > {G}/lu & P=$!; sleep .3; {suite}; sleep .2; kill $P; cat {G}/lu")
+    h = [float(v) for v in re.findall(r"\[\s*([\d.]+)\][^\n]*BTN_TOUCH\s+DOWN", r)]
+    return [round((b - a) * 1000) for a, b in zip(h, h[1:])] or [0]
 
 
 d.deux_touchers = deux_touchers
