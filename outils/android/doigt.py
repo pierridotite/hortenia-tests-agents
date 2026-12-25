@@ -329,10 +329,21 @@ def recents(q):
     adb("shell", "input", "keyevent", "KEYCODE_APP_SWITCH")
     time.sleep(3)
     photo(f"{q['nom']}-0-recents")
-    adb("shell", "input", "swipe", W // 2, H // 2, W // 2, H // 12, 200)
-    time.sleep(3)
+    for essai in range(4):  # le premier glissé ne ferme parfois que l'astuce du lanceur
+        jouer([([(W / K / 2, H / K * .5), (W / K / 2, H / K * .3), (W / K / 2, H / K * .02)], 0, 1)], 0.3)
+        time.sleep(3)
+        reste = re.search(r"Recent #\d+.*" + re.escape(d.APPLI), adb("shell", "dumpsys", "activity", "recents"))
+        if not reste:
+            break
     photo(f"{q['nom']}-1-balayee")
-    return {"ok": True, "vivante": bool(adb("shell", "pidof", d.APPLI).strip())}
+    return {"ok": not reste, "essais": essai + 1, "vivante": bool(adb("shell", "pidof", d.APPLI).strip())}
+
+
+def toucher(q):
+    """Le rappel ouvert du doigt, dans le volet : la première notification de l'appli."""
+    n = d.trouver(q["label"], int(q.get("i", 0)))
+    axe("tap", "-x", n["x"] + n["l"] / 2, "-y", n["y"] + n["h"] / 2)
+    return {"touche": n["label"]}
 
 
 def icone(q):
@@ -342,7 +353,7 @@ def icone(q):
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     time.sleep(2)
     for _ in range(3):
-        l = [n for n in noeuds() if re.fullmatch("Vernelia|Hortenia", n["label"]) and n["l"] > 10]
+        l = [n for n in noeuds() if re.fullmatch(r"(Vernelia|Hortenia)( a \d+ notifications?)?", n["label"]) and n["l"] > 10]
         if l:
             break
         adb("shell", "input", "swipe", W // 2, int(H * .85), W // 2, int(H * .2), 300)
@@ -362,7 +373,7 @@ def rappels(q):
 
 
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
-d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/recents": recents, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/images": images})
+d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/recents": recents, "/toucher": toucher, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/images": images})
 
 if __name__ == "__main__":
     HTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8765), d.Doigt).serve_forever()

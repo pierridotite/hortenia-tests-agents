@@ -103,13 +103,14 @@ name: 138 Notification, puis l'icône
     env:
       GESTE: "/etat?nom=n-1-volet-lu"
       EXIGE: "non"
-- tapOn:
-    text: "${output.doigt.titre || 'aucun.titre'}"
-    index: 0
-    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/toucher?label=^Coucou&nom=n-1"
+      EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 8000
+    timeout: 12000
     optional: true
 - runScript:
     file: js/doigt.js
@@ -244,13 +245,14 @@ name: 138 Notification, puis l'icône
     env:
       GESTE: "/etat?nom=n-2-volet-lu"
       EXIGE: "non"
-- tapOn:
-    text: "${output.doigt.titre || 'aucun.titre'}"
-    index: 0
-    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/toucher?label=^Coucou&nom=n-2"
+      EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 8000
+    timeout: 12000
     optional: true
 - runScript:
     file: js/doigt.js

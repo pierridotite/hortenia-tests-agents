@@ -130,36 +130,6 @@ name: 137 Plan, un doigt qui tremble
     env:
       GESTE: "/auplan"
       EXIGE: "non"
-- tapOn:
-    text: "Bacs.et.pots"
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 2000
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=b-pose1"
-      EXIGE: "non"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/trembler?label=^Annuler le dernier&dx=4&dy=3&nom=b-annuler-1"
-      EXIGE: "non"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=b-pose2"
-      EXIGE: "non"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/trembler?label=^Annuler le dernier&dx=-7&dy=6&nom=b-annuler-2"
-      EXIGE: "non"
-- tapOn:
-    text: "Plantes"
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 2000
 - runScript:
     file: js/doigt.js
     env:
@@ -187,24 +157,49 @@ name: 137 Plan, un doigt qui tremble
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=g-pose"
+      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=b-pose1"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/glisser?dx=-60&dy=50&nom=g-glisse"
+      GESTE: "/trembler?label=^Annuler le dernier&dx=4&dy=3&nom=b-annuler-1"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/coin?dx=34&dy=26&nom=g-coin"
+      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=b-pose2"
       EXIGE: "non"
-- takeScreenshot: g-1
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/trembler?label=^Annuler le dernier&dx=-7&dy=6&nom=b-annuler-2"
+      EXIGE: "non"
+- tapOn:
+    text: "Bacs.et.pots"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
 - runScript:
     file: js/doigt.js
     env:
       GESTE: "/pince?ecart=2.4&nom=g-pince"
       EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/poser?label=^Ajouter\\s:&i=3&nom=g-pose"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/glisser?dx=-60&dy=40&nom=g-glisse"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/coin?dx=44&dy=36&nom=g-coin"
+      EXIGE: "non"
+- takeScreenshot: g-1
 - runScript:
     file: js/doigt.js
     env:
@@ -257,6 +252,13 @@ name: 137 Plan, un doigt qui tremble
       GESTE: "/auplan"
       EXIGE: "non"
 - takeScreenshot: g-4
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: g-4-sorti
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
