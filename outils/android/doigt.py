@@ -263,6 +263,27 @@ def animations(q):
     return {"ok": True, "echelle": adb("shell", "settings get global animator_duration_scale").strip()}
 
 
+def aveugle(q):
+    """Sans rien demander à Maestro, qui attend sans fin un écran qui bouge : ?pas=o;a15;t336,212;g864,1080,216,1080,500;pNOM
+    o rouvre l'appli, a attend (s), t touche, g glisse (points de l'écran, durée en ms), p photographie."""
+    faits = []
+    for m in q["pas"].split(";"):
+        v = m[1:]
+        if m[0] == "o":
+            adb("shell", "am", "force-stop", d.APPLI)
+            adb("shell", "monkey", "-p", d.APPLI, "-c", "android.intent.category.LAUNCHER", "1")
+        elif m[0] == "a":
+            time.sleep(float(v))
+        elif m[0] == "t":
+            adb("shell", "input", "tap", *v.split(","))
+        elif m[0] == "g":
+            adb("shell", "input", "swipe", *v.split(","))
+        elif m[0] == "p":
+            photo(v)
+        faits.append(m)
+    return {"ok": True, "faits": faits}
+
+
 def images(q):
     """Ce qu'Android compte des images dessinées par l'appli : ?remise=oui avant, sans rien ensuite."""
     if q.get("remise") == "oui":
@@ -400,7 +421,7 @@ def rappels(q):
 
 
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
-d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/fermer": fermer, "/toucher": toucher, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/images": images})
+d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/fermer": fermer, "/toucher": toucher, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/aveugle": aveugle, "/images": images})
 
 if __name__ == "__main__":
     HTTPServer(("127.0.0.1", int(sys.argv[1]) if len(sys.argv) > 1 else 8765), d.Doigt).serve_forever()
