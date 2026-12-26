@@ -1,0 +1,193 @@
+# 2.2.0 (170 et 177) : cinq dessins nettoyés : l'offre, le plan, la 3D en été, le Jardin en juillet.
+appId: com.hortenia.app
+name: 182 La tomate, le thym, le jardin d'exemple, la tuile 3D
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Thym"
+      DEJA: "oui"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(3D)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-0-offre
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: q-0-offre-1
+- tapOn:
+    text: "Fermer.*|Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    file: sous/plan-mesures.yaml
+    env:
+      LARG: "4"
+      LONG: "3"
+- takeScreenshot: q-1-plan
+- tapOn:
+    text: "Ajouter.:.Tomate.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.Thym.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-1-thym
+- tapOn:
+    text: "Organiser mon jardin"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-1-organise
+- tapOn:
+    text: "Fermer.*|Annuler|Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/plus"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=coupe"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- runFlow: sous/fenetres.yaml
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/auplan"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Organiser mon jardin"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: q-2-organise
+- tapOn:
+    text: "Garder.*|Appliquer.*|Valider.*|OK|Utiliser.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: q-2-garde
+- tapOn:
+    text: "3D"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: q-3-3d
+- tapOn:
+    text: "Saison.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-3-saison
+- tapOn:
+    text: "Été([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: q-3-ete
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/pince?ecart=2&nom=q-3-pres"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: q-3-pres-b
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=rendu"
+      EXIGE: "non"
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=200&heures=8"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=4800"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 15000
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- takeScreenshot: q-4-juillet
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=q-4-juillet-b"
+      EXIGE: "non"
