@@ -5,7 +5,7 @@ est lu par le pilote de Maestro : `uiautomator dump` lui prendrait la main.
 
 En plus : /dessin?…&pouce=oui (posé au bord avant le tour) ou &paume=oui (posée pendant),
 /pince?ecart=2&nom=X (deux doigts au milieu du plan), /ecrire?texte=X (clavier du téléphone)."""
-import os, re, struct, subprocess, sys, tempfile, time
+import json, os, re, struct, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as ET
 from http.server import HTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ios"))
@@ -323,6 +323,12 @@ def plus(q):
         c = sqlite3.connect(f"{t}/b")
         avant = c.execute("select value from catalystLocalStorage where key='hortenia_premium_cache'").fetchone()
         c.execute("insert or replace into catalystLocalStorage values ('hortenia_premium_cache', ?)", (q.get("valeur", "true"),))
+        if q.get("compte"):  # le compte aussi, comme après un achat (marquerPlusLocal)
+            u = c.execute("select value from catalystLocalStorage where key='user'").fetchone()
+            if u:
+                j = json.loads(u[0]); j["isPremium"] = True
+                c.execute("insert or replace into catalystLocalStorage values ('user', ?)", (json.dumps(j, ensure_ascii=False),))
+                c.execute("insert or replace into catalystLocalStorage values ('hortenia_plus_accorde', ?)", (q.get("accorde", ""),)) if q.get("accorde") else None
         c.commit()
         c.execute("pragma wal_checkpoint(truncate)"); c.execute("pragma journal_mode=delete"); c.close()
         adb("shell", f"cd /data/data/{d.APPLI}/databases && rm -f RKStorage-wal RKStorage-shm RKStorage-journal")
