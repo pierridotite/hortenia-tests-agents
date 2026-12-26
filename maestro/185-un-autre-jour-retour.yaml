@@ -1,0 +1,84 @@
+# 2.2.0 (171 et 178) : le pied de la fiche tient entier au-dessus de la barre des gestes ; « Retour » ramène à la fiche, puis « Demain ».
+appId: com.hortenia.app
+name: 185 Un autre jour, puis Retour
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: r-0-planning
+- tapOn:
+    text: "(Planter|Semer|Faire|Changer|Pailler|Tailler) .*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: r-1-fiche
+- tapOn:
+    text: "Un.autre.jour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-2-jours
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=r-2-lu"
+      EXIGE: "non"
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-3-revenu
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=r-3-lu"
+      EXIGE: "non"
+- tapOn:
+    text: "Un.autre.jour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Demain.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-4-demain
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|C.est.fait.!|Neues.Abzeichen.*"
+    commands:
+      - tapOn:
+          text: "Continuer|Voir.mon.jardin|Weiter"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- takeScreenshot: r-5-planning
