@@ -1,0 +1,30 @@
+# 2.2.0 (169 et 176) : `langue=`, `texte=1.3`, `densite=540` : les trois réponses gardent leurs mots entiers, la question de Vera et la phrase du nom leurs lignes.
+appId: com.hortenia.app
+name: 176 Le tout premier écran
+---
+- launchApp:
+    clearState: true
+    permissions:
+        all: deny
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- tapOn:
+    text: "Refuser|Ablehnen|Decline|Deny|Rechazar|No.permitir"
+    index: 0
+    optional: true
+- tapOn:
+    text: "Ask App Not to Track|.*Tracking.*|Pedir.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: a-0-premier
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=a-0-lu"
+      EXIGE: "non"
