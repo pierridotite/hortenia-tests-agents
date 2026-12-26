@@ -19,8 +19,12 @@ name: 167 Le salon après un glissement, animations rendues
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Voir le plan de mon jardin"
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
     timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn:
