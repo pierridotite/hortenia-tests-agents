@@ -10,18 +10,6 @@ name: 176 Le tout premier écran
     visible: "attente.sans.texte"
     timeout: 12000
     optional: true
-- tapOn:
-    text: "Refuser|Ablehnen|Decline|Deny|Rechazar|No.permitir"
-    index: 0
-    optional: true
-- tapOn:
-    text: "Ask App Not to Track|.*Tracking.*|Pedir.*"
-    index: 0
-    optional: true
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 3000
-    optional: true
 - takeScreenshot: a-0-premier
 - runScript:
     file: js/doigt.js
