@@ -2,19 +2,6 @@
 appId: com.hortenia.app
 name: 174 Janvier, la taille des fruitiers
 ---
-- runScript:
-    file: js/serveur.js
-    env:
-      REGLAGE: "/avance?jours=13&heures=12"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/heure?avance=312"
-      EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 12000
-    optional: true
 - runFlow:
     file: sous/arrivee-libre.yaml
     env:
@@ -31,6 +18,41 @@ name: 174 Janvier, la taille des fruitiers
 - extendedWaitUntil:
     visible: "attente.sans.texte"
     timeout: 4000
+    optional: true
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=13&heures=8"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=312"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 15000
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
     optional: true
 - runScript:
     file: js/doigt.js

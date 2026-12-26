@@ -133,7 +133,7 @@ name: 169 Toucher deux fois un bouton qui s'efface
     timeout: 4000
 - takeScreenshot: b-3-ajout
 - tapOn:
-    text: "Arroser.*|Désherber.*"
+    text: "Arrosage|Désherbage"
     index: 0
     optional: true
 - waitForAnimationToEnd:
