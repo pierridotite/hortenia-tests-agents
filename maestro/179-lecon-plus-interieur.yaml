@@ -1,0 +1,161 @@
+# 2.2.0 (170 et 177) : la leçon sur Plus en appartement. Rien n'est acheté.
+appId: com.hortenia.app
+name: 179 Un doute sur une plante ?
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Intérieur"
+      P1: "Monstera"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- openLink: com.hortenia.app://cours/plus_interieur
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- repeat:
+    times: 18
+    while:
+      notVisible:
+        id: "lecteur-fete-.*"
+    commands:
+      - evalScript: ${output.k = (output.k || 0) + 1}
+      - takeScreenshot: n-${output.k}
+      - runFlow:
+          when:
+            visible:
+              id: "scene-plus"
+          commands:
+            - tapOn:
+                id: "scene-plus"
+            - waitForAnimationToEnd:
+                timeout: 3500
+            - takeScreenshot: n-${output.k}-joue
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-commencer"
+          commands:
+            - tapOn:
+                id: "lecteur-commencer"
+            - waitForAnimationToEnd:
+                timeout: 2500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-suivant"
+          commands:
+            - tapOn:
+                id: "lecteur-suivant"
+            - waitForAnimationToEnd:
+                timeout: 1500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-ordre-0"
+          commands:
+            - tapOn:
+                id: "lecteur-ordre-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 800
+            - tapOn:
+                id: "lecteur-ordre-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 800
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-regler"
+          commands:
+            - swipe:
+                from:
+                  id: "lecteur-regler"
+                direction: LEFT
+                duration: 700
+            - waitForAnimationToEnd:
+                timeout: 1500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-option-1"
+          commands:
+            - tapOn:
+                id: "lecteur-option-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1200
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-verifier"
+          commands:
+            - tapOn:
+                id: "lecteur-verifier"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2500
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-continuer"
+          commands:
+            - tapOn:
+                id: "lecteur-continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2500
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: n-fete
+- tapOn:
+    text: "Continuer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: n-resume
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: n-resume-1
+- tapOn:
+    id: "lecteur-ouvrir"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: n-ouvert
+- tapOn:
+    text: "Fermer.*|Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: n-revenu
+- tapOn:
+    text: "Continuer.gratuitement"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=n-suite"
+      EXIGE: "non"
