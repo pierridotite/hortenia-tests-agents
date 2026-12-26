@@ -177,6 +177,17 @@ def dessin(q):
     raise RuntimeError(f"tour raté cinq fois : {m}")
 
 
+def elastique(q):
+    """/elastique?dx=300&y=0.45&nom=X : un doigt parti du bord gauche (dx > 0) ou droit (dx < 0) tire et reste posé, photo pendant."""
+    e = noeuds()[0]
+    dx = float(q["dx"]); x = 30 if dx > 0 else e["l"] - 30; y = e["h"] * float(q.get("y", .45))
+    if "dy" in q:
+        x, y, dx, dy = e["l"] / 2, e["h"] * float(q["y"]), 0, float(q["dy"])
+    else:
+        dy = 0
+    return {"moyen": pendant([(x + dx * k / 14, y + dy * k / 14) for k in range(15)], 4, q["nom"])}
+
+
 def tirer(q):
     n = trouver(q["label"], int(q.get("i", 0)))
     brut(q["nom"])
@@ -536,7 +547,7 @@ def rappels(q):
     return {"fichiers": [f"{os.path.relpath(p, d)} {os.path.getsize(p)}" for p in glob.glob(d + "/**/*", recursive=True) if os.path.isfile(p)][:40]}
 
 
-ROUTES = {"/double": double, "/film": film, "/trembler": trembler, "/auplan": auplan, "/coin": coin, "/plus": plus, "/interrupteurs": interrupteurs, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
+ROUTES = {"/double": double, "/film": film, "/trembler": trembler, "/auplan": auplan, "/coin": coin, "/plus": plus, "/interrupteurs": interrupteurs, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/elastique": elastique, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
 
 
 class Doigt(BaseHTTPRequestHandler):

@@ -1,0 +1,155 @@
+# 2.2.0 (169 et 176) : serveur d'essai, treize jours plus tard : un verger de janvier, le geste « Tailler vos fruitiers » et sa leçon ; les bottes après le tour.
+appId: com.hortenia.app
+name: 174 Janvier, la taille des fruitiers
+---
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=13&heures=12"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=312"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Arbres"
+      P1: "Pommier"
+      P2: "Cerisier"
+      DEJA: "oui"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=y-1-jardin"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=y-1-encore"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: y-2-planning
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-2-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: y-2-2
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: y-3-apprendre
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/gestes?cles=s:s:tailler_fruitiers,s:s:tour&ilya=0"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=y-4-apres"
+      EXIGE: "non"
+- takeScreenshot: y-4-apres-b
