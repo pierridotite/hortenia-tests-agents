@@ -217,13 +217,21 @@ def trembler(q):
 
 
 def deux_touchers(x, y, ecart):
-    """Deux appuis au même endroit, comme un double clic ; écart en secondes, 0 : un seul."""
-    a = ["axe", "tap", "-x", str(round(x)), "-y", str(round(y)), "--udid", UDID]
-    l = [subprocess.Popen(a, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)]
-    if ecart:
-        time.sleep(ecart)
-        l.append(subprocess.Popen(a, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE))
-    return [p.wait(20) for p in l]
+    """Deux appuis au même endroit, comme un double clic ; écart en secondes, 0 : un seul.
+    Une seule commande AXe pour les deux : deux AXe à la fois se refusent l'un l'autre."""
+    a = f"tap -x {round(x)} -y {round(y)}"
+    if not ecart:
+        axe("tap", "-x", round(x), "-y", round(y))
+        return ["un"]
+    try:
+        t = time.time()
+        d = axe("batch", "--step", a, "--step", f"sleep {ecart:.2f}", "--step", a, "--verbose")
+        return ["suite", round(time.time() - t, 2), d.strip()[-300:]]
+    except RuntimeError as e:
+        aide = subprocess.run(["axe", "batch", "--help"], capture_output=True, text=True)
+        with open(f"{SORTIE}/axe-batch.txt", "w") as f:
+            f.write(str(e) + "\n" + aide.stdout + aide.stderr)
+        raise
 
 
 def double(q):
