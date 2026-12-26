@@ -1,0 +1,201 @@
+# 2.2.0 (169 et 176) : `ma_plante` : la tomate choisie à l'arrivée, puis « Une date » du 15 avril ; la page dit quand la ressemer.
+appId: com.hortenia.app
+name: 181 Une tomate pas encore plantée, puis datée d'avril
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: v-0-carnet
+- tapOn:
+    text: "Tomate([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: v-1-tomate
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v-1-tomate-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v-1-tomate-2
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Tomate([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "En.place.*|.*en.place.*|Plantée?.*|Pas.encore.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: v-2-ou
+- tapOn:
+    text: "Une.date"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: v-3-calendrier
+- tapOn:
+    text: "Previous month|Mois.précédent|.*[Pp]récédent.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Previous month|Mois.précédent|.*[Pp]récédent.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Previous month|Mois.précédent|.*[Pp]récédent.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Previous month|Mois.précédent|.*[Pp]récédent.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Previous month|Mois.précédent|.*[Pp]récédent.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Previous month|Mois.précédent|.*[Pp]récédent.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Previous month|Mois.précédent|.*[Pp]récédent.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Previous month|Mois.précédent|.*[Pp]récédent.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: v-3-avril
+- tapOn:
+    text: "(.*[^0-9])?15([^0-9].*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "OK|Valider"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: v-4-datee
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v-4-datee-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v-4-datee-2
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: v-5-planning
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v-5-planning-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: v-5-planning-2
