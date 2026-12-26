@@ -82,7 +82,7 @@ name: 177 Une tomate plantée en avril, vue en décembre
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn:
-    text: "En.place.*|.*en.place.*|Plantée?.*|Pas.encore.*"
+    text: ".*(en.place|pas.encore.plant|depuis.le).*"
     index: 0
     optional: true
 - waitForAnimationToEnd:
