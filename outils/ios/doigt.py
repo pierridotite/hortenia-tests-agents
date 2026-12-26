@@ -185,7 +185,26 @@ def elastique(q):
         x, y, dx, dy = e["l"] / 2, e["h"] * float(q["y"]), 0, float(q["dy"])
     else:
         dy = 0
-    return {"moyen": pendant([(x + dx * k / 14, y + dy * k / 14) for k in range(15)], 4, q["nom"])}
+    # un film, pas des captures : sur un Mac chargé elles passent avant ou après le geste
+    pts = [(x + dx * k / 14, y + dy * k / 14) for k in range(15)] + [(x + dx, y + dy)] * 2
+    film = subprocess.Popen(["xcrun", "simctl", "io", UDID, "recordVideo", "--codec=h264", "--force", f"{SORTIE}/{q['nom']}.mp4"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(4)
+    try:
+        for essai in range(3):
+            try:
+                return {"moyen": tracer(pts, 3), "essai": essai}
+            except Exception as e:
+                if essai == 2:
+                    return {"ok": False, "erreur": str(e)[:300]}
+                time.sleep(4)
+    finally:
+        time.sleep(2)
+        film.send_signal(2)
+        try:
+            film.wait(20)
+        except subprocess.TimeoutExpired:
+            film.kill()
 
 
 def tirer(q):
