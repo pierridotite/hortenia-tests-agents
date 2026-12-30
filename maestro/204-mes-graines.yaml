@@ -121,15 +121,17 @@ name: 204 Mes graines
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: c-1-suggestions
+- hideKeyboard:
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn:
-    text: "Tomate"
-    index: 1
+    text: "Tomate.cerise"
+    index: 0
     optional: true
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: c-2-choisie
-- hideKeyboard:
-    optional: true
 - tapOn:
     text: "Ranger.le.sachet"
 - extendedWaitUntil:
