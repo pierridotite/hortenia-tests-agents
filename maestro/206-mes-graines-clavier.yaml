@@ -29,12 +29,12 @@ name: 206 Mes graines, clavier
     timeout: 6000
 - scrollUntilVisible:
     element:
-      text: "Ajouter.un.sachet.*"
+      text: ".*Ajouter.un.sachet.*"
     direction: DOWN
     timeout: 15000
     optional: true
 - tapOn:
-    text: "Ajouter.un.sachet.*"
+    text: ".*Ajouter.un.sachet.*"
     index: 0
 - waitForAnimationToEnd:
     timeout: 5000
