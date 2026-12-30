@@ -72,69 +72,135 @@ name: 187 Répondre sous une publication, le clavier revient
     timeout: 3000
     optional: true
 - takeScreenshot: k-1-ouvre
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/etat?nom=k-1-lu"
-      EXIGE: "non"
-- hideKeyboard:
-    optional: true
-- waitForAnimationToEnd:
-    timeout: 2000
-- takeScreenshot: k-2-range
 - tapOn:
     text: "Répondre"
     index: 0
-    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
 - extendedWaitUntil:
     visible: "attente.sans.texte"
     timeout: 1000
     optional: true
-- takeScreenshot: k-2-encore
+- takeScreenshot: k-bulle-1
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 3000
+    timeout: 2000
     optional: true
-- takeScreenshot: k-2-encore-tard
+- takeScreenshot: k-bulle-1-tard
 - hideKeyboard:
     optional: true
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
     timeout: 2000
-- takeScreenshot: k-3-range
+    optional: true
+- takeScreenshot: k-bulle-1-range
 - tapOn:
     text: "Répondre"
     index: 0
-    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
 - extendedWaitUntil:
     visible: "attente.sans.texte"
     timeout: 1000
     optional: true
-- takeScreenshot: k-3-encore
+- takeScreenshot: k-bulle-2
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 3000
+    timeout: 2000
     optional: true
-- takeScreenshot: k-3-encore-tard
+- takeScreenshot: k-bulle-2-tard
 - hideKeyboard:
     optional: true
-- waitForAnimationToEnd:
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
     timeout: 2000
+    optional: true
+- takeScreenshot: k-bulle-2-range
+- tapOn:
+    text: "Répondre"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- takeScreenshot: k-bulle-3
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: k-bulle-3-tard
+- hideKeyboard:
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: k-bulle-3-range
 - tapOn:
     text: "Répondre"
     index: 1
-    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
 - extendedWaitUntil:
     visible: "attente.sans.texte"
     timeout: 1000
     optional: true
-- takeScreenshot: k-4-commentaire
+- takeScreenshot: k-commentaire-1
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 3000
+    timeout: 2000
     optional: true
-- takeScreenshot: k-4-commentaire-tard
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/etat?nom=k-4-lu"
-      EXIGE: "non"
+- takeScreenshot: k-commentaire-1-tard
+- hideKeyboard:
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: k-commentaire-1-range
+- tapOn:
+    text: "Répondre"
+    index: 1
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- takeScreenshot: k-commentaire-2
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: k-commentaire-2-tard
+- hideKeyboard:
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: k-commentaire-2-range
+- tapOn:
+    text: "Répondre"
+    index: 1
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- takeScreenshot: k-commentaire-3
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: k-commentaire-3-tard
+- hideKeyboard:
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: k-commentaire-3-range
