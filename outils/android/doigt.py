@@ -426,7 +426,47 @@ def rappels(q):
     return {"programmees": len(re.findall(r'<string name="request-', x)) or len(re.findall("<string ", x))}
 
 
+def processus():
+    p = adb("shell", "pidof", d.APPLI).strip().split()
+    if not p:
+        return "", 0, 0
+    v = adb("shell", f"cat /proc/{p[0]}/stat").rsplit(")", 1)[-1].split()
+    return p[0], (int(v[11]) + int(v[12])) / 100 if len(v) > 12 else 0, 0
+
+
+def ouvrir():
+    adb("shell", "am", "force-stop", d.APPLI)
+    time.sleep(2)
+    t = time.time()
+    adb("shell", "monkey", "-p", d.APPLI, "-c", "android.intent.category.LAUNCHER", "1")
+    return t
+
+
+def mesure(q):
+    r = mesure_ios(q)
+    t = adb("shell", "dumpsys", "meminfo", d.APPLI)
+    open(f"{d.SORTIE}/{q['nom']}-memoire.txt", "w").write(t)
+    for nom, motif in (("memoire_mo", r"TOTAL PSS:\s+(\d+)"), ("dessin_mo", r"Graphics:\s+(\d+)"), ("natif_mo", r"Native Heap:\s+(\d+)")):
+        m = re.search(motif, t)
+        r[nom] = int(m[1]) // 1024 if m else None
+    return r
+
+
+def calme(q):
+    return animations({"echelle": "0" if q.get("oui", "1") == "1" else "1"})
+
+
+def taille(q):
+    """Un écran de moins de pixels, plus facile à peindre pour l'émulateur : ?taille=540x1200&densite=240"""
+    adb("shell", f"wm size {q['taille']}; wm density {q['densite']}")
+    time.sleep(4)
+    ecran()
+    return {"ok": True, "ecran": [W, H, K]}
+
+
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
+mesure_ios, d.processus, d.ouvrir = d.mesure, processus, ouvrir
+d.ROUTES.update({"/mesure": mesure, "/calme": calme, "/taille": taille})
 d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/fermer": fermer, "/toucher": toucher, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/aveugle": aveugle, "/images": images})
 
 if __name__ == "__main__":

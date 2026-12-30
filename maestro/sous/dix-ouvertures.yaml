@@ -1,0 +1,11 @@
+# L'appli fermée et rouverte dix fois de suite ; elle doit tourner encore à chaque fois. NOM : début du nom des photos
+appId: com.hortenia.app
+---
+- runScript:
+    file: ../js/doigt.js
+    env:
+      GESTE: "/ouvertures?n=5&nom=${NOM}-1"
+- runScript:
+    file: ../js/doigt.js
+    env:
+      GESTE: "/ouvertures?n=5&nom=${NOM}-2"

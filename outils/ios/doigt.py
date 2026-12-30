@@ -566,7 +566,69 @@ def rappels(q):
     return {"fichiers": [f"{os.path.relpath(p, d)} {os.path.getsize(p)}" for p in glob.glob(d + "/**/*", recursive=True) if os.path.isfile(p)][:40]}
 
 
-ROUTES = {"/double": double, "/film": film, "/trembler": trembler, "/auplan": auplan, "/coin": coin, "/plus": plus, "/interrupteurs": interrupteurs, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/elastique": elastique, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
+def processus():
+    """Le numéro de l'appli qui tourne (vide : fermée ou tombée) et son temps de processeur, en secondes."""
+    t = subprocess.run(["xcrun", "simctl", "spawn", UDID, "launchctl", "list"], capture_output=True, text=True).stdout
+    m = re.search(rf"^(\d+)\s+\S+\s+UIKitApplication:{re.escape(APPLI)}\[", t, re.M)
+    if not m:
+        return "", 0, 0
+    v = subprocess.run(["ps", "-o", "rss=,time=", "-p", m[1]], capture_output=True, text=True).stdout.split()
+    if len(v) < 2:
+        return "", 0, 0
+    s = 0
+    for x in v[1].split(":"):
+        s = s * 60 + float(x)
+    return m[1], s, int(v[0]) // 1024
+
+
+def ouvrir():
+    subprocess.run(["xcrun", "simctl", "terminate", UDID, APPLI], capture_output=True)
+    time.sleep(2)
+    t = time.time()
+    subprocess.run(["xcrun", "simctl", "launch", UDID, APPLI], capture_output=True, timeout=60)
+    return t
+
+
+def ouvertures(q):
+    """/ouvertures?n=5&nom=X : appli fermée puis rouverte n fois ; le temps jusqu'à « attend », deux photos, et si elle tourne encore."""
+    faits, but = [], q.get("attend", "^Voir le plan de mon jardin$")
+    for k in range(int(q.get("n", 5))):
+        t, vu = ouvrir(), None
+        while time.time() - t < 40:
+            try:
+                if any(re.search(but, n["label"].replace("\u00a0", " ")) for n in noeuds()):
+                    vu = round(time.time() - t, 1)
+                    break
+            except Exception:
+                pass
+            time.sleep(0.2)
+        p1 = processus()[0]
+        photo(f"{q['nom']}-{k}-a")
+        time.sleep(float(q.get("reste", 6)))
+        photo(f"{q['nom']}-{k}-b")
+        p2 = processus()[0]
+        faits.append({"jardin": vu, "tourne": bool(p1) and p1 == p2})
+    return {"ok": all(f["tourne"] and f["jardin"] for f in faits), "faits": faits}
+
+
+def mesure(q):
+    """/mesure?duree=10&nom=X : part de processeur (100 = un cœur) et mémoire de l'appli, sans rien toucher."""
+    a, t = processus(), time.time()
+    time.sleep(float(q.get("duree", 10)))
+    b = processus()
+    return {"ok": bool(a[0]) and a[0] == b[0], "processeur": round(100 * (b[1] - a[1]) / (time.time() - t), 1), "memoire_mo": b[2]}
+
+
+def calme(q):
+    """« Réduire les animations » : ?oui=1, ou ?oui=0. À lire à l'ouverture suivante."""
+    v = "true" if q.get("oui", "1") == "1" else "false"
+    for c in ("ReduceMotionEnabled", "ReduceMotionEnabledDuplicate"):
+        subprocess.run(["xcrun", "simctl", "spawn", UDID, "defaults", "write", "com.apple.Accessibility", c, "-bool", v], capture_output=True)
+    subprocess.run(["xcrun", "simctl", "spawn", UDID, "notifyutil", "-p", "com.apple.accessibility.reduce.motion.status"], capture_output=True)
+    return {"ok": True, "calme": v}
+
+
+ROUTES = {"/ouvertures": ouvertures, "/mesure": mesure, "/calme": calme, "/double": double, "/film": film, "/trembler": trembler, "/auplan": auplan, "/coin": coin, "/plus": plus, "/interrupteurs": interrupteurs, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/elastique": elastique, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
 
 
 class Doigt(BaseHTTPRequestHandler):

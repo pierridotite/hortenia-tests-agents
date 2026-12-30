@@ -1,0 +1,109 @@
+# 2.3.0 (172 et 179) : la lumière peinte par la puce graphique : premier écran, Jardin, dix ouvertures, processeur et mémoire,
+# puis l'autre réglage des animations (Android : rendues ; iPhone : réduites). La raison d'un arrêt se lit dans serveur/evenements.jsonl.
+appId: com.hortenia.app
+name: 189 La lumière, dix ouvertures
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=8&pas=900&nom=a-premier"
+      EXIGE: "non"
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "oui"
+      COIN2: "Balcon.*"
+      COIN3: ""
+      COIN4: ""
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=900&nom=b-jardin"
+      EXIGE: "non"
+- runFlow:
+    file: sous/dix-ouvertures.yaml
+    env:
+      NOM: "c-ouvre"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=15&nom=d-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=15&nom=d-planning"
+      EXIGE: "non"
+- repeat:
+    times: 10
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Jardin)([,.] .*)?"
+          index: 0
+          waitToSettleTimeoutMs: 400
+      - tapOn:
+          text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+          index: 0
+          waitToSettleTimeoutMs: 400
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=15&nom=d-apres-vingt-onglets"
+      EXIGE: "non"
+- takeScreenshot: d-apres-vingt-onglets
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/calme?oui=0"
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/ouvertures?n=3&reste=12&nom=e-animations"
+            EXIGE: "non"
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/mesure?duree=15&nom=e-animations"
+            EXIGE: "non"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/calme?oui=1"
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/ouvertures?n=3&nom=e-calme"
+            EXIGE: "non"
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/mesure?duree=15&nom=e-calme"
+            EXIGE: "non"

@@ -42,7 +42,7 @@ if [ "$PLATEFORME" = android ]; then
   # moteur de dessin des vues : lu au démarrage de chaque appli
   [ -n "${RENDU:-}" ] && timeout 20 adb shell setprop debug.hwui.renderer "$RENDU"
   timeout 300 adb install -r app.apk >/dev/null || { echo "installation impossible"; exit 1; }
-  adb logcat -c
+  adb logcat -G 16M; adb logcat -c
   python3 outils/android/doigt.py 8765 > resultats/doigt.log 2>&1 &
   DOIGT=$!; trap 'kill $DOIGT 2>/dev/null' EXIT
   APPAREIL_OPT=()
@@ -88,9 +88,15 @@ find . -name '*.mp4' -not -path './resultats/*' -exec mv {} resultats/ \; 2>/dev
   timeout 20 adb shell true 2>/dev/null || echo "ÉMULATEUR PERDU : le parcours ne juge pas l'appli"
   timeout 60 adb logcat -d -s ReactNativeJS AndroidRuntime > resultats/logcat.txt 2>/dev/null
   timeout 60 adb logcat -b crash -d > resultats/plantage.log 2>/dev/null
+  timeout 60 adb logcat -d 2>/dev/null | grep -iE 'skia|reanimated|worklet|UnsatisfiedLink|ANR in|Fatal signal' | tail -3000 > resultats/skia.txt
   timeout 30 adb exec-out screencap -p > resultats/fin.png 2>/dev/null
   { timeout 20 adb shell "wm size; wm density; getprop ro.build.version.release; getprop debug.hwui.renderer"; timeout 20 adb shell getevent -pl; } > resultats/telephone.txt 2>/dev/null
   grep -q com.hortenia.app resultats/plantage.log && echo "PLANTAGE relevé"
+}
+[ "$PLATEFORME" = ios ] && {
+  mkdir -p resultats/rapports; find ~/Library/Logs/DiagnosticReports -name '*.ips' -mmin -90 2>/dev/null | grep -iE 'vernelia|hortenia' | while read -r f; do cp "$f" resultats/rapports/; done
+  [ -n "$(ls resultats/rapports)" ] && echo "PLANTAGE relevé"
+  xcrun simctl spawn "$UDID" log show --last 60m --style compact --predicate 'process CONTAINS[c] "vernelia" OR process CONTAINS[c] "hortenia"' 2>/dev/null | grep -iE 'skia|reanimated|worklet|fatal|terminat' | tail -3000 > resultats/skia.txt
 }
 python3 - <<'PY' | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 import xml.etree.ElementTree as ET, os
