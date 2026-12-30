@@ -1,0 +1,59 @@
+# L'ouverture de deux versions sur le même téléphone simulé : dix fois la première, puis la suivante installée par-dessus, dix fois.
+appId: com.hortenia.app
+name: 198 Ouverture, deux versions, un seul téléphone
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow:
+    file: sous/dix-ouvertures.yaml
+    env:
+      NOM: "o-avant"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=15&nom=o-avant"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/installer"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runFlow:
+    file: sous/dix-ouvertures.yaml
+    env:
+      NOM: "o-apres"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=15&nom=o-apres"
+      EXIGE: "non"
