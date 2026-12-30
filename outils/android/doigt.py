@@ -472,11 +472,15 @@ def clavier(q):
     for _ in range(int(q.get("n", 30))):
         adb("shell", "input", "keyevent", "61")
         time.sleep(.6)
-        adb("shell", "uiautomator", "dump", "/sdcard/f.xml")
-        x = adb("shell", "cat", "/sdcard/f.xml")
-        m = re.search(r'<node[^>]*focused="true"[^>]*>', x)
-        if not m:
+        m = re.search(r'<node[^>]*focused="true"[^>]*>', hierarchie())
+        if not m:  # le décor se cache des lecteurs d'écran : le clavier peut s'y arrêter sans qu'il se lise
             vus.append("rien")
+            photo(f"{q['nom']}-rien-{len(vus)}")
+            adb("shell", "input", "keyevent", "62")
+            time.sleep(3)
+            if not re.search(f'package="{d.APPLI}"[^>]*content-desc="[^"]', hierarchie()) and "Voir le plan" not in hierarchie():
+                photo(f"{q['nom']}-vide")
+                return {"ok": True, "vide": True, "vus": vus}
             continue
         b = [int(v) for v in re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', m[0]).groups()]
         vus.append([re.search(r'content-desc="([^"]*)"', m[0])[1][:40], b])
