@@ -1,4 +1,4 @@
-# Une leçon ouverte, menée jusqu'à la fête ; le geste de la fin est ajouté au Planning
+# PRE : début du nom des captures (l-6 sans lui). Une leçon ouverte, menée jusqu'à la fête ; le geste de la fin est ajouté au Planning
 appId: com.hortenia.app
 ---
 - evalScript: ${output.n = 0}
@@ -23,20 +23,20 @@ appId: com.hortenia.app
             visible:
               id: "lecteur-ajouter"
           commands:
-            - takeScreenshot: "l-6-geste"
+            - takeScreenshot: "${typeof PRE === 'undefined' ? 'l-6' : PRE}-geste"
             - tapOn:
                 id: "lecteur-ajouter"
                 optional: true
             - waitForAnimationToEnd:
                 timeout: 5000
-            - takeScreenshot: "l-6-geste-apres"
+            - takeScreenshot: "${typeof PRE === 'undefined' ? 'l-6' : PRE}-geste-apres"
       - runFlow:
           when:
             visible:
               id: "lecteur-suivant"
           commands:
             - evalScript: ${output.n = (output.n || 0) + 1}
-            - takeScreenshot: "l-6-page-${output.n}"
+            - takeScreenshot: "${typeof PRE === 'undefined' ? 'l-6' : PRE}-page-${output.n}"
             - tapOn:
                 id: "lecteur-suivant"
                 optional: true
@@ -48,7 +48,7 @@ appId: com.hortenia.app
               id: "lecteur-ordre-0"
           commands:
             - evalScript: ${output.n = (output.n || 0) + 1}
-            - takeScreenshot: "l-6-page-${output.n}"
+            - takeScreenshot: "${typeof PRE === 'undefined' ? 'l-6' : PRE}-page-${output.n}"
             - tapOn:
                 id: "lecteur-ordre-0"
                 optional: true
@@ -80,7 +80,7 @@ appId: com.hortenia.app
               id: "lecteur-place"
           commands:
             - evalScript: ${output.n = (output.n || 0) + 1}
-            - takeScreenshot: "l-6-page-${output.n}"
+            - takeScreenshot: "${typeof PRE === 'undefined' ? 'l-6' : PRE}-page-${output.n}"
             - tapOn:
                 id: "lecteur-place"
                 point: "66%,49%"
@@ -94,7 +94,7 @@ appId: com.hortenia.app
               id: "lecteur-paire-g-0"
           commands:
             - evalScript: ${output.n = (output.n || 0) + 1}
-            - takeScreenshot: "l-6-page-${output.n}"
+            - takeScreenshot: "${typeof PRE === 'undefined' ? 'l-6' : PRE}-page-${output.n}"
             - tapOn:
                 id: "lecteur-paire-g-0"
                 optional: true
@@ -141,7 +141,7 @@ appId: com.hortenia.app
               id: "lecteur-regler"
           commands:
             - evalScript: ${output.n = (output.n || 0) + 1}
-            - takeScreenshot: "l-6-page-${output.n}"
+            - takeScreenshot: "${typeof PRE === 'undefined' ? 'l-6' : PRE}-page-${output.n}"
             - swipe:
                 from:
                   id: "lecteur-regler"
@@ -150,14 +150,14 @@ appId: com.hortenia.app
             - waitForAnimationToEnd:
                 timeout: 1000
             - evalScript: ${output.n = (output.n || 0) + 1}
-            - takeScreenshot: "l-6-page-${output.n}"
+            - takeScreenshot: "${typeof PRE === 'undefined' ? 'l-6' : PRE}-page-${output.n}"
       - runFlow:
           when:
             visible:
               id: "lecteur-option-1"
           commands:
             - evalScript: ${output.n = (output.n || 0) + 1}
-            - takeScreenshot: "l-6-page-${output.n}"
+            - takeScreenshot: "${typeof PRE === 'undefined' ? 'l-6' : PRE}-page-${output.n}"
             - tapOn:
                 id: "lecteur-option-1"
                 optional: true
@@ -179,7 +179,7 @@ appId: com.hortenia.app
               id: "lecteur-continuer"
           commands:
             - evalScript: ${output.n = (output.n || 0) + 1}
-            - takeScreenshot: "l-6-page-${output.n}"
+            - takeScreenshot: "${typeof PRE === 'undefined' ? 'l-6' : PRE}-page-${output.n}"
             - tapOn:
                 id: "lecteur-continuer"
                 optional: true

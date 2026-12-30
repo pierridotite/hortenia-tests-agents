@@ -1,0 +1,235 @@
+# 2.3.0 : six leçons dont une question a changé, menées jusqu'à la fête.
+appId: com.hortenia.app
+name: 205 Questions des leçons
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Carotte"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- openLink: com.hortenia.app://cours/soleil_coin
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    file: sous/lecon-jusqu-au-bout.yaml
+    env:
+      PRE: "q0"
+- takeScreenshot: q0-fete
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- openLink: com.hortenia.app://cours/semaine_geste
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    file: sous/lecon-jusqu-au-bout.yaml
+    env:
+      PRE: "q1"
+- takeScreenshot: q1-fete
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- openLink: com.hortenia.app://cours/plan_planches
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    file: sous/lecon-jusqu-au-bout.yaml
+    env:
+      PRE: "q2"
+- takeScreenshot: q2-fete
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- openLink: com.hortenia.app://cours/test_graines
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    file: sous/lecon-jusqu-au-bout.yaml
+    env:
+      PRE: "q3"
+- takeScreenshot: q3-fete
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- openLink: com.hortenia.app://cours/bac_legumes
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    file: sous/lecon-jusqu-au-bout.yaml
+    env:
+      PRE: "q4"
+- takeScreenshot: q4-fete
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- openLink: com.hortenia.app://cours/aromatiques
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    file: sous/lecon-jusqu-au-bout.yaml
+    env:
+      PRE: "q5"
+- takeScreenshot: q5-fete
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
