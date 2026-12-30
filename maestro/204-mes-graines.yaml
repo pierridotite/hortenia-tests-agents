@@ -114,6 +114,16 @@ name: 204 Mes graines
       - back
 - waitForAnimationToEnd:
     timeout: 3000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Fermer.*"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: b-5-apres-retour
 - tapOn:
     text: "Tomate,.radis.*|Plante.du.sachet"
@@ -220,6 +230,16 @@ name: 204 Mes graines
       - back
 - waitForAnimationToEnd:
     timeout: 3000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Fermer.*"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
 - takeScreenshot: e-1-apres-retour
 - scrollUntilVisible:
     element:
@@ -238,6 +258,16 @@ name: 204 Mes graines
       platform: Android
     commands:
       - back
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Annuler"
+          index: 0
+          optional: true
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: e-3-apres-retour
