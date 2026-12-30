@@ -12,7 +12,8 @@ cp /data/local/tmp/$H \$D/
 mount -t tmpfs tmpfs /system/etc/security/cacerts; cp \$D/* /system/etc/security/cacerts/
 chown root:root /system/etc/security/cacerts/*; chmod 644 /system/etc/security/cacerts/*; chcon u:object_r:system_security_cacerts_file:s0 /system/etc/security/cacerts /system/etc/security/cacerts/*
 for p in 1 \$(pidof zygote) \$(pidof zygote64); do nsenter --mount=/proc/\$p/ns/mnt -- /bin/mount --bind /system/etc/security/cacerts /apex/com.android.conscrypt/cacerts; done
-nsenter --mount=/proc/\$(pidof zygote64)/ns/mnt -- ls /apex/com.android.conscrypt/cacerts/$H
+A=/apex/com.android.conscrypt/cacerts; [ -d \$A ] || A=/system/etc/security/cacerts # Android 13 et avant
+nsenter --mount=/proc/\$(pidof zygote64)/ns/mnt -- ls \$A/$H || ls \$A/$H
 " 2>&1); echo "$R"
 grep -q "cacerts/$H\$" <<< "$R" && break; sleep 8
 done
