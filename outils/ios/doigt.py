@@ -186,7 +186,7 @@ def elastique(q):
     else:
         dy = 0
     # un film, pas des captures : sur un Mac chargé elles passent avant ou après le geste
-    pts = [(x + dx * k / 14, y + dy * k / 14) for k in range(15)] + [(x + dx, y + dy)] * 2
+    pts = [(x + dx * k / 14, y + dy * k / 14) for k in range(15)] + [(x + dx + .6, y + dy + .6), (x + dx, y + dy)]  # AXe refuse deux points égaux de suite
     film = subprocess.Popen(["xcrun", "simctl", "io", UDID, "recordVideo", "--codec=h264", "--force", f"{SORTIE}/{q['nom']}.mp4"],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(4)
