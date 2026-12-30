@@ -752,7 +752,7 @@ if action in ("fiche-etat", "fiche-voir", "fiche"):
     if action == "fiche-etat":
         a = lambda l, champs: {k: l["attributes"].get(k) for k in champs}
         sortie = {
-            "appInfos": [{"id": i["id"], "etat": i["etat"], "locales": {l["attributes"]["locale"]: a(l, ("name", "subtitle")) for l in i["locs"]}} for i in infos],
+            "appInfos": [{"id": i["id"], "etat": i["etat"], "locales": {l["attributes"]["locale"]: a(l, ("name", "subtitle", "privacyPolicyUrl")) for l in i["locs"]}} for i in infos],
             "version": {"version": v["attributes"]["versionString"] if v else None, "etat": v["attributes"]["appStoreState"] if v else None,
                         "copyright": v["attributes"].get("copyright") if v else None,
                         "locales": {l["attributes"]["locale"]: a(l, ("description", "keywords", "promotionalText", "whatsNew", "marketingUrl", "supportUrl")) for l in vlocs}},
@@ -762,6 +762,11 @@ if action in ("fiche-etat", "fiche-voir", "fiche"):
         for i in sortie["appInfos"]:
             dire(f"fiche {i['etat']} : {len(i['locales'])} langues ; " + ", ".join(f"{k} « {(x['name'] or '')} »" for k, x in sorted(i["locales"].items())[:6]))
         dire(f"version {sortie['version']['version']} ({sortie['version']['etat']}) : {len(vlocs)} langues : " + ", ".join(sorted(sortie["version"]["locales"])))
+        for i in sortie["appInfos"]:
+            for k, x in sorted(i["locales"].items()):
+                dire(f"fiche {i['etat']} {k} : confidentialité {x['privacyPolicyUrl']}")
+        for k, x in sorted(sortie["version"]["locales"].items()):
+            dire(f"version {k} : site {x['marketingUrl']} ; assistance {x['supportUrl']}")
         dire(f"copyright de la version {sortie['version']['version']} : « {sortie['version']['copyright'] or ''} »")
         for s in sortie["abonnements"]:
             dire(f"abonnement {s['productId']} ({s['etat']}) : " + ", ".join(f"{k} « {x['name']} »" for k, x in sorted(s["locales"].items())[:4]))
@@ -809,14 +814,14 @@ if action in ("fiche-etat", "fiche-voir", "fiche"):
         l = next((x for x in (info["locs"] if info else []) if x["attributes"]["locale"] == loc), None)
         if not l:
             dire(f"fiche {loc} : langue absente du store, ignorée"); continue
-        appliquer(f"fiche {loc}", l["id"], "appInfoLocalizations", "/v1/appInfoLocalizations", l["attributes"], cible, ("name", "subtitle"), lambda d: True)
+        appliquer(f"fiche {loc}", l["id"], "appInfoLocalizations", "/v1/appInfoLocalizations", l["attributes"], cible, ("name", "subtitle", "privacyPolicyUrl"), lambda d: True)
     v_modifiable = bool(v) and v["attributes"]["appStoreState"] in EDITABLES
     for loc, cible in (voulu.get("version") or {}).items():
         l = next((x for x in vlocs if x["attributes"]["locale"] == loc), None)
         if not l:
             dire(f"version {loc} : langue absente de la version {version}, ignorée"); continue
         appliquer(f"version {loc}", l["id"], "appStoreVersionLocalizations", "/v1/appStoreVersionLocalizations", l["attributes"], cible,
-                  ("description", "keywords", "promotionalText"), lambda d: v_modifiable or set(d) == {"promotionalText"})
+                  ("description", "keywords", "promotionalText", "marketingUrl", "supportUrl"), lambda d: v_modifiable or set(d) == {"promotionalText"})
     # Copyright (champ de la version, pas d'une langue) : « 2026 Vernelia »
     # demandé par Pierre le 16/12. Seulement sur une version modifiable : une
     # nouvelle version reprend celui de la précédente, d'où « fiche » après « preparer ».
