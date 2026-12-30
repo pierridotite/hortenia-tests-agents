@@ -1,0 +1,52 @@
+# La lumière en peu de temps : premier écran, Jardin, Jardin rouvert. L'heure et la météo viennent des réglages du passage.
+appId: com.hortenia.app
+name: 199 Le ciel
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=900&nom=a-premier"
+      EXIGE: "non"
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "oui"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=900&nom=b-jardin"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=900&nom=c-rouvert"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/ouvertures?n=3&nom=d-ouvre"
+      EXIGE: "non"
