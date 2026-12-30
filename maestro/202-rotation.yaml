@@ -211,6 +211,13 @@ name: 202 La rotation
     text: "Fermer"
 - waitForAnimationToEnd:
     timeout: 4000
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: b-3-sorti
 - runScript:
     file: js/serveur.js
     env:
