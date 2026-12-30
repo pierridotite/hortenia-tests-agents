@@ -155,7 +155,7 @@ jobs:
         run: |
           T53=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^T53=//p'); export T53
           DECALE=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^decale=\([0-9]*\)$/\1/p'); export DECALE; echo "DECALE=$DECALE" >> "$GITHUB_ENV"; TEMPS=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^temps=//p'); export TEMPS; LANGUE_TEL=$(tr ' ' '\n' <<< "$REGLAGES" | grep -oE '^langue=[a-z]{2}-[A-Z]{2}$' | cut -d= -f2 || true); export LANGUE_TEL; echo "LANGUE_TEL=$LANGUE_TEL" >> "$GITHUB_ENV"
-          DRAPEAUX=$(tr ' ' '\n' <<< "$REGLAGES" | grep -vE '^(T53|decale|temps|langue)=' | tr '\n' ' '); export DRAPEAUX
+          DRAPEAUX=$(tr ' ' '\n' <<< "$REGLAGES" | grep -vE '^(T53|decale|temps|langue|ios)=' | tr '\n' ' '); export DRAPEAUX
           bash outils/serveur.sh "$REF"
       - name: Accélération KVM
         run: |
@@ -267,7 +267,7 @@ jobs:
         run: |
           T53=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^T53=//p'); export T53
           DECALE=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^decale=\([0-9]*\)$/\1/p'); export DECALE; echo "DECALE=$DECALE" >> "$GITHUB_ENV"; TEMPS=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^temps=//p'); export TEMPS; LANGUE_TEL=$(tr ' ' '\n' <<< "$REGLAGES" | grep -oE '^langue=[a-z]{2}-[A-Z]{2}$' | cut -d= -f2 || true); export LANGUE_TEL; echo "LANGUE_TEL=$LANGUE_TEL" >> "$GITHUB_ENV"
-          DRAPEAUX=$(tr ' ' '\n' <<< "$REGLAGES" | grep -vE '^(T53|decale|temps|langue)=' | tr '\n' ' '); export DRAPEAUX
+          DRAPEAUX=$(tr ' ' '\n' <<< "$REGLAGES" | grep -vE '^(T53|decale|temps|langue|ios)=' | tr '\n' ' '); export DRAPEAUX
           bash outils/serveur.sh "$REF"
       - name: Simulateur en français
         env:
@@ -275,10 +275,12 @@ jobs:
           FUSEAU: ${{ inputs.fuseau }}
           TEXTE: ${{ inputs.texte }}
           TROUSSEAU: ${{ inputs.trousseau }}
+          REGLAGES: ${{ inputs.reglages }}
         run: |
+          IOS=$(tr ' ' '\n' <<< "$REGLAGES" | sed -n 's/^ios=\([0-9]*\)$/\1/p')
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           if [ -n "$FUSEAU" ]; then sudo systemsetup -settimezone "$FUSEAU" >/dev/null 2>&1 || sudo ln -sf "/usr/share/zoneinfo/$FUSEAU" /etc/localtime; date; fi
-          python3 outils/ios/simulateur.py "$MODELE" 26 > "$RUNNER_TEMP/sim.env"
+          python3 outils/ios/simulateur.py "$MODELE" "${IOS:-26}" > "$RUNNER_TEMP/sim.env"
           cat "$RUNNER_TEMP/sim.env" | tee -a "$GITHUB_ENV"
           UDID=$(grep '^UDID=' "$RUNNER_TEMP/sim.env" | cut -d= -f2)
           bash outils/ios/apple-muet.sh
