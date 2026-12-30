@@ -472,7 +472,8 @@ def clavier(q):
     for _ in range(int(q.get("n", 30))):
         adb("shell", "input", "keyevent", "61")
         time.sleep(.6)
-        m = re.search(r'<node[^>]*focused="true"[^>]*>', hierarchie())
+        m = next((n for n in re.findall(r'<node[^>]*focused="true"[^>]*>', hierarchie()) if "inputmethod" not in n), None)
+        m = [m] if m else None
         if not m:  # le décor se cache des lecteurs d'écran : le clavier peut s'y arrêter sans qu'il se lise
             vus.append("rien")
             photo(f"{q['nom']}-rien-{len(vus)}")
@@ -494,9 +495,35 @@ def clavier(q):
     return {"ok": True, "decor": False, "vus": vus}
 
 
+def touches(q):
+    """Un clavier manié au hasard (?n=120&graine=1) : Tab, flèches, Entrée, Espace. La page se vide-t-elle ?"""
+    import random
+    alea, vus = random.Random(int(q.get("graine", 1))), []
+    noms = {61: "Tab", 19: "haut", 20: "bas", 21: "gauche", 22: "droite", 66: "Entrée", 62: "Espace"}
+    for i in range(int(q.get("n", 120))):
+        k = alea.choice([61, 61, 61, 19, 20, 20, 21, 22, 66, 62])
+        adb("shell", "input", "keyevent", str(k))
+        vus.append(noms[k])
+        if k in (62, 66):
+            time.sleep(1.5)
+            x = hierarchie()
+            app = [n for n in re.findall(r"<node[^>]*>", x) if re.search(r'(text|content-desc)="[^"]+"', n) and "systemui" not in n and "inputmethod" not in n]
+            if len(app) < 2:
+                time.sleep(4)
+                if len(re.findall(r'(?:text|content-desc)="[^"]+"', hierarchie())) < 12:
+                    photo(f"{q['nom']}-vide")
+                    return {"ok": True, "vide": True, "vus": vus}
+        if i % 20 == 19:
+            photo(f"{q['nom']}-{i + 1}")
+        if i % 40 == 39:
+            ouvrir()
+            time.sleep(12)
+    return {"ok": True, "vide": False, "vus": vus}
+
+
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
 mesure_ios, d.processus, d.ouvrir = d.mesure, processus, ouvrir
-d.ROUTES.update({"/mesure": mesure, "/calme": calme, "/taille": taille, "/clavier": clavier})
+d.ROUTES.update({"/mesure": mesure, "/calme": calme, "/taille": taille, "/clavier": clavier, "/touches": touches})
 d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/fermer": fermer, "/toucher": toucher, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/aveugle": aveugle, "/images": images})
 
 if __name__ == "__main__":

@@ -45,3 +45,13 @@ name: 197 Le décor au doigt et au clavier
       EXIGE: "non"
 - takeScreenshot: k-9-apres
 - assertVisible: "Voir le plan de mon jardin"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/touches?n=60&graine=1&nom=t-un"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/touches?n=60&graine=2&nom=t-deux"
+      EXIGE: "non"
