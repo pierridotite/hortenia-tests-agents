@@ -10,7 +10,7 @@ D=/data/local/tmp/autorites; rm -rf \$D; mkdir -p \$D
 cp /apex/com.android.conscrypt/cacerts/* \$D/ 2>/dev/null || cp /system/etc/security/cacerts/* \$D/
 cp /data/local/tmp/$H \$D/
 mount -t tmpfs tmpfs /system/etc/security/cacerts; cp \$D/* /system/etc/security/cacerts/
-chown root:root /system/etc/security/cacerts/*; chmod 644 /system/etc/security/cacerts/*; chcon u:object_r:system_security_cacerts_file:s0 /system/etc/security/cacerts /system/etc/security/cacerts/*
+chown root:root /system/etc/security/cacerts/*; chmod 644 /system/etc/security/cacerts/*; C='/system/etc/security/cacerts /system/etc/security/cacerts/*'; chcon u:object_r:system_security_cacerts_file:s0 \$C 2>/dev/null || chcon u:object_r:system_file:s0 \$C # cette étiquette manque avant Android 11
 for p in 1 \$(pidof zygote) \$(pidof zygote64); do nsenter --mount=/proc/\$p/ns/mnt -- /bin/mount --bind /system/etc/security/cacerts /apex/com.android.conscrypt/cacerts; done
 A=/apex/com.android.conscrypt/cacerts; [ -d \$A ] || A=/system/etc/security/cacerts # Android 13 et avant
 nsenter --mount=/proc/\$(pidof zygote64)/ns/mnt -- ls \$A/$H || ls \$A/$H
