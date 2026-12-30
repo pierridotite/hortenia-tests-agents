@@ -147,7 +147,7 @@ name: 204 Mes graines
       GESTE: "/etat?nom=c-3-range"
       EXIGE: "non"
 - tapOn:
-    text: "Tomate.*"
+    text: ".*Sous.abri.*"
     index: 0
     optional: true
 - waitForAnimationToEnd:
@@ -201,7 +201,7 @@ name: 204 Mes graines
       notVisible: "Retirer.le.sachet"
     commands:
       - tapOn:
-          text: "Tomate.*"
+          text: ".*Sous.abri.*"
           index: 0
           optional: true
 - waitForAnimationToEnd:
