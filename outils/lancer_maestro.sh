@@ -49,7 +49,8 @@ if [ "$PLATEFORME" = android ]; then
 else
   ip=$(dscacheutil -q host -a name eu.i.posthog.com | awk '/ip_address/{print $2; exit}')
   if [ -n "${SERVEUR_CA:-}" ]; then
-    curl -s -m 8 --cacert "$SERVEUR_CA" https://eu.i.posthog.com/flags/ | grep -q '"requestId":"banc"' || { echo "PostHog n'est pas remplacé : arrêt"; exit 1; }
+    BON=; for i in 1 2 3 4 5; do curl -s -m 15 --cacert "$SERVEUR_CA" https://eu.i.posthog.com/flags/ | grep -q '"requestId":"banc"' && { BON=1; break; }; sleep 5; done
+    [ -n "$BON" ] || { echo "PostHog n'est pas remplacé : arrêt"; exit 1; }
     echo "PostHog remplacé"; xcrun simctl keychain "$UDID" add-root-cert "$SERVEUR_CA"
     for i in $(seq 1 12); do [ "$(sysctl -n vm.loadavg | awk '{print int($2)}')" -lt 8 ] && break; sleep 10; done; echo "charge : $(sysctl -n vm.loadavg)"
   else

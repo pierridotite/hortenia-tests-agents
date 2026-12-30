@@ -84,6 +84,23 @@ env:
 - extendedWaitUntil:
     visible: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
     timeout: 15000
+    optional: true
+- repeat: # le service d'adresses refuse parfois une machine du banc
+    times: 4
+    while:
+      notVisible: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
+    commands:
+      - eraseText: 1
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - inputText: "${VILLE.slice(-1)}"
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
+          timeout: 12000
+          optional: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
+    timeout: 5000
 - tapOn: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 5000
