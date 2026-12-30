@@ -464,9 +464,35 @@ def taille(q):
     return {"ok": True, "ecran": [W, H, K]}
 
 
+def clavier(q):
+    """Un clavier branché : Tab jusqu'au décor (ou n fois), puis la barre d'espace, comme une personne qui n'utilise pas ses doigts."""
+    if not W:
+        ecran()
+    vus = []
+    for _ in range(int(q.get("n", 30))):
+        adb("shell", "input", "keyevent", "61")
+        time.sleep(.6)
+        adb("shell", "uiautomator", "dump", "/sdcard/f.xml")
+        x = adb("shell", "cat", "/sdcard/f.xml")
+        m = re.search(r'<node[^>]*focused="true"[^>]*>', x)
+        if not m:
+            vus.append("rien")
+            continue
+        b = [int(v) for v in re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', m[0]).groups()]
+        vus.append([re.search(r'content-desc="([^"]*)"', m[0])[1][:40], b])
+        if b[3] - b[1] > 500 and b[2] - b[0] > 900:
+            photo(f"{q['nom']}-decor")
+            adb("shell", "input", "keyevent", "62")
+            time.sleep(4)
+            photo(f"{q['nom']}-espace")
+            return {"ok": True, "decor": True, "vus": vus}
+    photo(f"{q['nom']}-fin")
+    return {"ok": True, "decor": False, "vus": vus}
+
+
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
 mesure_ios, d.processus, d.ouvrir = d.mesure, processus, ouvrir
-d.ROUTES.update({"/mesure": mesure, "/calme": calme, "/taille": taille})
+d.ROUTES.update({"/mesure": mesure, "/calme": calme, "/taille": taille, "/clavier": clavier})
 d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/fermer": fermer, "/toucher": toucher, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/aveugle": aveugle, "/images": images})
 
 if __name__ == "__main__":
