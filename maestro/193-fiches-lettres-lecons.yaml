@@ -27,27 +27,11 @@ name: 193 Fiches, lettres et leçons trouvées
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: f-0-fiches
-- scrollUntilVisible:
-    element:
-      text: "(Plantes.d.i|I)ntérieur"
-    direction: RIGHT
-    timeout: 20000
-    optional: true
-- runFlow:
-    when:
-      notVisible: "(Plantes.d.i|I)ntérieur"
-    commands:
-      - swipe:
-          start: "85%,28%"
-          end: "15%,28%"
-          duration: 600
-      - swipe:
-          start: "85%,28%"
-          end: "15%,28%"
-          duration: 600
 - takeScreenshot: f-0-filtres
 - tapOn:
-    text: "(Plantes.d.i|I)ntérieur"
+    text: "Tout.voir.*"
+    rightOf: "Plantes.d.intérieur"
+    index: 0
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: f-1-00

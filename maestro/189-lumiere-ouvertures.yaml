@@ -30,6 +30,12 @@ name: 189 La lumière, dix ouvertures
     env:
       GESTE: "/film?n=6&pas=900&nom=b-jardin"
       EXIGE: "non"
+- launchApp: # à la deuxième ouverture, une question sur la mesure des publicités : la fermer d'abord
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
 - runFlow:
     file: sous/dix-ouvertures.yaml
     env:
