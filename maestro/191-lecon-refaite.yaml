@@ -1,0 +1,169 @@
+# 2.3.0 (172 et 179) : la première leçon refaite : le jeu des dessins devant, le bouton gris, le geste au Planning, la note gardée.
+appId: com.hortenia.app
+name: 191 La première leçon refaite
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: l-0-chemin
+- tapOn:
+    text: "Commencer.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: l-1-lecon
+- runFlow: sous/lecon-jusqu-au-bout.yaml
+- takeScreenshot: l-7-fete
+- tapOn:
+    id: "lecteur-fete-continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: l-8-suite
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: l-9-jardin
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: p-1-planning
+- scrollUntilVisible:
+    element:
+      text: ".*Noter.où.tombe.le.soleil.*"
+    direction: DOWN
+    timeout: 25000
+    centerElement: true
+- takeScreenshot: p-2-geste
+- tapOn:
+    text: ".*Noter.où.tombe.le.soleil.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-3-fiche
+- tapOn:
+    text: "Écrire.ma.note.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p-4-note
+- runFlow:
+    when:
+      notVisible: "Nouvelle.note"
+    commands:
+      - tapOn:
+          text: "Écrire.*|Votre.note.*|Note.*"
+          index: 0
+          optional: true
+- inputText: "Soleil a midi pres du mur"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: p-5-ecrite
+- tapOn:
+    text: "Enregistrer.*|OK"
+    optional: true
+- runFlow:
+    when:
+      visible: "Nouvelle.note"
+    commands:
+      - tapOn:
+          point: "89%,9%"
+          retryTapIfNoChange: false
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: p-6-apres
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: p-7-carnet
+- runFlow:
+    when:
+      notVisible: ".*Soleil.a.midi.*"
+    commands:
+      - tapOn:
+          text: "Mon.jardin(,.*)?|Mes.plantes.d.intérieur(,.*)?"
+          index: 1
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: p-8-relue
+- assertVisible: ".*Soleil.a.midi.*"

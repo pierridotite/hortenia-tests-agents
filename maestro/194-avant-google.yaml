@@ -1,0 +1,145 @@
+# 2.3.0 (179) : Android : « Essayer » montre la page courte, puis Google. Retour, « Plus tard », deux touchers. Le téléphone simulé n'a pas de paiement : rien ne peut être acheté.
+appId: com.hortenia.app
+name: 194 La page avant Google
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "3D|Voir.votre.jardin.en.3D.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Fermer"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-0-offre
+- tapOn:
+    text: "(.*[,.] )?(Essayer.*|Commencer.*|Profiter.*)"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-1-avant-google
+- assertVisible: "Rien.à.payer.aujourd.hui"
+- back
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-2-retour-offre
+- tapOn:
+    text: "(.*[,.] )?(Essayer.*|Commencer.*|Profiter.*)"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-3-deuxieme-essai
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-4-refus
+- tapOn:
+    text: "OK|Fermer|Compris"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-5-apres-refus
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "3D|Voir.votre.jardin.en.3D.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Fermer"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Essayer.*|Commencer.*|Profiter.*)"
+    index: 0
+    repeat: 2
+    delay: 170
+    retryTapIfNoChange: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-6-deux-touchers
+- tapOn:
+    text: "Plus.tard"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-7-plus-tard
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "3D|Voir.votre.jardin.en.3D.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Fermer"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Essayer.*|Commencer.*|Profiter.*)"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-8-encore
+- tapOn:
+    text: "Commencer.mes.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: g-9-google
+- tapOn:
+    text: "OK|Fermer|Compris"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-10-fin
