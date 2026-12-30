@@ -1,4 +1,4 @@
-# 2.3.0 : serveur d'essai avec decale=2400 (avril 2027) : aucun plan l'an dernier, l'appli demande où poussait chaque famille ; plan préparé tout de suite ; puis `rotation_plan` à false.
+# 2.3.0 : serveur d'essai, decale=15, puis avril 2027 : aucun plan l'an dernier, l'appli demande où poussait chaque famille ; plan préparé tout de suite ; puis `rotation_plan` à false.
 appId: com.hortenia.app
 name: 203 Rotation, sans souvenir
 ---
@@ -21,6 +21,33 @@ name: 203 Rotation, sans souvenir
     file: js/serveur.js
     env:
       REGLAGE: "/base?faire=plus"
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=100&heures=15"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=2400"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
 - scrollUntilVisible:
     element:
       text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
