@@ -1,0 +1,41 @@
+{
+  "appInfo": {
+    "fr-FR": {
+      "privacyPolicyUrl": "https://vernelia.com/politique-de-confidentialite"
+    },
+    "en-US": {
+      "privacyPolicyUrl": "https://vernelia.com/en/privacy-policy"
+    },
+    "en-GB": {
+      "privacyPolicyUrl": "https://vernelia.com/en/privacy-policy"
+    },
+    "de-DE": {
+      "privacyPolicyUrl": "https://vernelia.com/de/datenschutz"
+    },
+    "es-ES": {
+      "privacyPolicyUrl": "https://vernelia.com/es/politica-de-privacidad"
+    }
+  },
+  "version": {
+    "fr-FR": {
+      "marketingUrl": "https://vernelia.com/",
+      "supportUrl": "https://vernelia.com/contact"
+    },
+    "en-US": {
+      "marketingUrl": "https://vernelia.com/en",
+      "supportUrl": "https://vernelia.com/en/contact"
+    },
+    "en-GB": {
+      "marketingUrl": "https://vernelia.com/en",
+      "supportUrl": "https://vernelia.com/en/contact"
+    },
+    "de-DE": {
+      "marketingUrl": "https://vernelia.com/de",
+      "supportUrl": "https://vernelia.com/de/kontakt"
+    },
+    "es-ES": {
+      "marketingUrl": "https://vernelia.com/es",
+      "supportUrl": "https://vernelia.com/es/contacto"
+    }
+  }
+}
