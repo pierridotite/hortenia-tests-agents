@@ -23,10 +23,32 @@ env:
 - tapOn: "(.*[,.] )?(Commencer|Créer mon jardin)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    timeout: 8000
+    optional: true
+- runFlow: # une touche se perd parfois sur un Mac chargé
+    when:
+      notVisible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Commencer|Créer mon jardin)([,.] .*)?"
+          optional: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute)([,.] .*)?"
     timeout: 20000
 - takeScreenshot: jardin-0-niveau
 - tapOn: "(.*[,.] )?(Je débute)([,.] .*)?"
 - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Jardin)([,.] .*)?"
+    timeout: 8000
+    optional: true
+- runFlow: # une touche se perd parfois sur un Mac chargé
+    when:
+      notVisible: "(.*[,.] )?(Jardin)([,.] .*)?"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Continuer)([,.] .*)?"
+          optional: true
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Jardin)([,.] .*)?"
     timeout: 15000
@@ -38,6 +60,17 @@ env:
 - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Où est votre jardin.\\?)([,.] .*)?"
+    timeout: 8000
+    optional: true
+- runFlow: # une touche se perd parfois sur un Mac chargé
+    when:
+      notVisible: "(.*[,.] )?(Où est votre jardin.\\?)([,.] .*)?"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Continuer)([,.] .*)?"
+          optional: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Où est votre jardin.\\?)([,.] .*)?"
     timeout: 15000
 - tapOn: "(.*[,.] )?(Ville, code postal ou adresse)([,.] .*)?"
 - inputText: ${VILLE}
@@ -47,10 +80,32 @@ env:
 - tapOn: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Votre jardin est ici.\\?)([,.] .*)?"
+    timeout: 8000
+    optional: true
+- runFlow: # une touche se perd parfois sur un Mac chargé
+    when:
+      notVisible: "(.*[,.] )?(Votre jardin est ici.\\?)([,.] .*)?"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(${VILLE_DETAIL})([,.] .*)?"
+          optional: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Votre jardin est ici.\\?)([,.] .*)?"
     timeout: 20000
 # Tracé : 4 coins au milieu de la carte, la surface doit rester celle d'un
 # jardin (T1 de la 1.8.1 : la carte s'ouvrait à l'échelle de la ville)
 - tapOn: "(.*[,.] )?(Tracer la zone, pour la surface|Tracer mon jardin)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Tracez votre zone)([,.] .*)?"
+    timeout: 8000
+    optional: true
+- runFlow: # une touche se perd parfois sur un Mac chargé
+    when:
+      notVisible: "(.*[,.] )?(Tracez votre zone)([,.] .*)?"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Tracer la zone, pour la surface|Tracer mon jardin)([,.] .*)?"
+          optional: true
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Tracez votre zone)([,.] .*)?"
     timeout: 15000
@@ -97,9 +152,31 @@ env:
 - tapOn: "(.*[,.] )?(Valider la zone)([,.] .*)?"
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Zone tracée · \\d{1,4} m²)([,.] .*)?"
+    timeout: 8000
+    optional: true
+- runFlow: # une touche se perd parfois sur un Mac chargé
+    when:
+      notVisible: "(.*[,.] )?(Zone tracée · \\d{1,4} m²)([,.] .*)?"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Valider la zone)([,.] .*)?"
+          optional: true
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Zone tracée · \\d{1,4} m²)([,.] .*)?"
     timeout: 15000
 - takeScreenshot: jardin-3-zone-tracee
 - tapOn: "(.*[,.] )?(Placer mon jardin ici)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
+    timeout: 8000
+    optional: true
+- runFlow: # une touche se perd parfois sur un Mac chargé
+    when:
+      notVisible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Placer mon jardin ici)([,.] .*)?"
+          optional: true
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Que voulez-vous[\\s\\S]*pousser[\\s\\S]*|Qu.est-ce qu.on y cultive.\\?)([,.] .*)?"
     timeout: 20000

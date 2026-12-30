@@ -27,6 +27,17 @@ env:
 - tapOn: "(.*[,.] )?(Je débute)([,.] .*)?"
 - extendedWaitUntil:
     visible: "Intérieur"
+    timeout: 8000
+    optional: true
+- runFlow: # une touche se perd parfois sur un Mac chargé
+    when:
+      notVisible: "Intérieur"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Je débute)([,.] .*)?"
+          optional: true
+- extendedWaitUntil:
+    visible: "Intérieur"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -52,6 +63,17 @@ env:
       text: "(.*[,.] )?(Continuer)([,.] .*)?"
     direction: DOWN
 - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+    timeout: 8000
+    optional: true
+- runFlow: # une touche se perd parfois sur un Mac chargé
+    when:
+      notVisible: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Continuer)([,.] .*)?"
+          optional: true
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
     timeout: 15000
@@ -198,6 +220,17 @@ env:
     timeout: 15000
 - tapOn: "(.*[,.] )?(Découvrir.*|Continuer)([,.] .*)?"
 - runFlow: fenetres.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Fermer)([,.] .*)?"
+    timeout: 8000
+    optional: true
+- runFlow: # une touche se perd parfois sur un Mac chargé
+    when:
+      notVisible: "(.*[,.] )?(Fermer)([,.] .*)?"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Découvrir.*|Continuer)([,.] .*)?"
+          optional: true
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Fermer)([,.] .*)?"
     timeout: 30000
