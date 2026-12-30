@@ -76,6 +76,16 @@ name: 210 La lumière au repos et d'un jardin à l'autre
     env:
       GESTE: "/mesure?duree=15&nom=d-profil"
       EXIGE: "non"
+- tapOn: # une deuxième fois : la première mesure compte aussi l'arrivée de la page
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=30&nom=d-apprendre-encore"
+      EXIGE: "non"
 - tapOn:
     text: "(.*[,.] )?(Jardin)([,.] .*)?"
     index: 0
