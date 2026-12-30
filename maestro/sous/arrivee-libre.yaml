@@ -254,7 +254,22 @@ env:
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: l-6-offre
-- tapOn: "(.*[,.] )?(Fermer)([,.] .*)?"
+- runFlow: # RETOURS : le bouton retour d'Android au lieu de la croix (nombre d'appuis, à 1,2 s)
+    when:
+      true: ${typeof RETOURS !== 'undefined' && RETOURS != ''}
+    commands:
+      - runScript:
+          file: ../js/doigt.js
+          env:
+            GESTE: "/retours?n=${typeof RETOURS === 'undefined' ? 0 : RETOURS}&ecart=1.2"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: l-6-apres-retours
+- runFlow:
+    when:
+      true: ${typeof RETOURS === 'undefined' || RETOURS == ''}
+    commands:
+      - tapOn: "(.*[,.] )?(Fermer)([,.] .*)?"
 - waitForAnimationToEnd:
     timeout: 3000
 - runFlow:

@@ -521,9 +521,21 @@ def touches(q):
     return {"ok": True, "vide": False, "vus": vus}
 
 
+def retours(q):
+    """Le bouton retour, ?n=2 fois à ?ecart=1.2 s ; dit quelle appli est devant ensuite."""
+    for i in range(int(q.get("n", 2))):
+        if i:
+            time.sleep(float(q.get("ecart", 1.2)))
+        adb("shell", "input", "keyevent", "4")
+    time.sleep(2)
+    devant = re.search(r"mCurrentFocus=.*", adb("shell", "dumpsys", "window") or "")
+    devant = devant[0] if devant else ""
+    return {"ok": True, "dans_appli": d.APPLI in devant, "devant": devant[:160]}
+
+
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
 mesure_ios, d.processus, d.ouvrir = d.mesure, processus, ouvrir
-d.ROUTES.update({"/mesure": mesure, "/calme": calme, "/taille": taille, "/clavier": clavier, "/touches": touches})
+d.ROUTES.update({"/mesure": mesure, "/calme": calme, "/taille": taille, "/clavier": clavier, "/touches": touches, "/retours": retours})
 d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/fermer": fermer, "/toucher": toucher, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/aveugle": aveugle, "/images": images})
 
 if __name__ == "__main__":

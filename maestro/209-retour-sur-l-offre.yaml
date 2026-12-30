@@ -1,0 +1,92 @@
+# 2.3.0 (181), Android : sur l'offre qui suit l'accueil, deux appuis sur retour à 1,2 s : le Jardin reste. Un troisième quitte. Quatre accueils : le défaut se montrait une fois sur sept.
+appId: com.hortenia.app
+name: 209 Retour sur l'offre de fin d'accueil
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Carotte"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+      RETOURS: "2"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-0-jardin
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/retours?n=1&nom=trois-0"
+      EXIGE: "non"
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Carotte"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+      RETOURS: "2"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-1-jardin
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/retours?n=1&nom=trois-1"
+      EXIGE: "non"
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Carotte"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+      RETOURS: "2"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-2-jardin
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/retours?n=1&nom=trois-2"
+      EXIGE: "non"
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Carotte"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+      RETOURS: "2"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-3-jardin
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/retours?n=1&nom=trois-3"
+      EXIGE: "non"
