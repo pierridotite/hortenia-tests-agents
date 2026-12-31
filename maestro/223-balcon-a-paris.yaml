@@ -66,6 +66,11 @@ name: 223 Balcon à Paris
       GESTE: "/film?n=3&pas=700&nom=c-autre"
       EXIGE: "non"
 - tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
     text: "Partager.mon.jardin|Partager.*"
     index: 0
 - waitForAnimationToEnd:
