@@ -111,6 +111,12 @@ env:
       - tapOn: "Plus.tard"
       - waitForAnimationToEnd:
           timeout: 4000
+# un balcon seul ne se dessine pas : un seul bouton
+- runFlow:
+    when:
+      visible: "Placer.mon.(jardin|balcon).ici"
+    commands:
+      - tapOn: "Placer.mon.(jardin|balcon).ici"
 - extendedWaitUntil:
     visible: "Rechercher.une.plante.*|Tomates,.*|Continuer.sans.plante"
     timeout: 20000
