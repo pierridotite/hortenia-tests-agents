@@ -13,7 +13,7 @@ name: 225 Jardin en Beauce
       P2: "Basilic"
       DEJA: "non"
       VILLE: "Route de Finiels"
-      VILLE_DETAIL: ".*Montvert.*"
+      VILLE_DETAIL: ".*Cubi.res.*"
       GARDE: "non"
       COUPE: ""
 - extendedWaitUntil:
