@@ -1,0 +1,279 @@
+# 2.2.0 (169 et 176) : les pages principales, pour lire la couleur des titres ; la lune de la Météo ; le chemin des leçons tiré vers le bas ; « Où en est cette plante ? » et sa date.
+appId: com.hortenia.app
+name: 171 Les titres noirs, la lune, le chemin
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t-1-jardin
+- tapOn:
+    text: ".*(°|Météo).*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: t-2-meteo
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-2-meteo-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-2-meteo-2
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-2-meteo-3
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-2-meteo-4
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-2-meteo-5
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: t-3-planning
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: t-4-carnet
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t-5-plante
+- tapOn:
+    text: "Où.en.est.cette.plante.*|Déjà.en.place.*|Pas.encore.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t-5-ou
+- tapOn:
+    text: "Une.date"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: t-5-date
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t-6-chemin
+- swipe:
+    start: "50%,35%"
+    end: "50%,85%"
+    duration: 900
+- takeScreenshot: t-6-chemin-tire
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Vera)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t-7-vera
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t-8-communaute
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t-9-profil
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-9-profil-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-9-profil-2
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: t-9-profil-3
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Calculer)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t-10-calculer
+- tapOn:
+    text: ".*[Ss]emis.*|.*Terreau.*|.*Arrosage.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: t-10-calcul
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(3D)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t-11-offre

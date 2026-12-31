@@ -1,0 +1,47 @@
+# 2.2.0 (169 et 176) : iPhone : le doigt tire au-delà du bord, en film.
+appId: com.hortenia.app
+name: 184 iPhone, les bords, au salon
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Intérieur"
+      P1: "Monstera"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: "Balcon.*"
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/elastique?dx=310&nom=r-2-debut"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/elastique?dx=-310&nom=r-2-fin"
+      EXIGE: "non"

@@ -1,0 +1,70 @@
+# 2.1.0 (152), Android : « Voir toutes les plantes » à l'ajout d'une plante, photographié sans attendre
+# (même tri que la page Fiches).
+appId: com.hortenia.app
+name: 39 Toutes les plantes
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?((Mon.)?[Cc]arnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ajouter.une.plante.*|Ajouter.des.plantes.*"
+- extendedWaitUntil:
+    visible: "Rechercher.*"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Voir.toutes.les.plantes.*"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: k-0-avant
+- tapOn:
+    text: "Voir.toutes.les.plantes.*"
+    waitToSettleTimeoutMs: 50
+    retryTapIfNoChange: false
+- takeScreenshot: k-1-01
+- takeScreenshot: k-1-02
+- takeScreenshot: k-1-03
+- takeScreenshot: k-1-04
+- takeScreenshot: k-1-05
+- takeScreenshot: k-1-06
+- takeScreenshot: k-1-07
+- takeScreenshot: k-1-08
+- takeScreenshot: k-1-09
+- takeScreenshot: k-1-10
+- takeScreenshot: k-1-11
+- takeScreenshot: k-1-12
+- takeScreenshot: k-1-13
+- takeScreenshot: k-1-14
+- takeScreenshot: k-1-15
+- takeScreenshot: k-1-16
+- takeScreenshot: k-1-17
+- takeScreenshot: k-1-18
+- takeScreenshot: k-1-19
+- takeScreenshot: k-1-20
+- takeScreenshot: k-1-21
+- takeScreenshot: k-1-22
+- takeScreenshot: k-1-23
+- takeScreenshot: k-1-24
+- takeScreenshot: k-1-25
+- takeScreenshot: k-1-26
+- takeScreenshot: k-1-27
+- takeScreenshot: k-1-28
+- takeScreenshot: k-1-29
+- takeScreenshot: k-1-30
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: k-1-fin

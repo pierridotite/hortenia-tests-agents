@@ -3,6 +3,8 @@
 # public, seul le détenteur de la clé privée peut lire captures et rapport.
 set -euo pipefail
 mkdir -p resultats resultats.chiffres
+# le serveur d'essai écrit encore ses journaux : tar n'aime pas
+[ ! -d resultats/serveur ] || { sudo pkill -f banc-serveur || true; pkill mongod || true; sleep 2; }
 tar czf resultats.tgz resultats
 CLE=$(openssl rand -hex 32)
 echo "::add-mask::$CLE"

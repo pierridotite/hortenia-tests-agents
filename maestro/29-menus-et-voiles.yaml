@@ -1,0 +1,198 @@
+# 2.1.0 (151) : les menus d'un jardin et d'une plante se lisent ligne par ligne (chaque ligne se touche par son texte) ;
+# une feuille se ferme en touchant à côté ; une note se supprime ; rien d'autre n'est supprimé.
+appId: com.hortenia.app
+name: 29 Menus et voiles
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?((Mon.)?[Cc]arnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Options.du.jardin"
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 3000
+    optional: true
+- takeScreenshot: v-1-menu
+- assertVisible:
+    text: "Modifier.le.jardin.*"
+- assertVisible:
+    text: "Changer.la.photo.*"
+- assertVisible:
+    text: "Partager.le.jardin.*"
+- assertVisible:
+    text: "Exporter.en.tableur.*"
+- assertVisible:
+    text: "Supprimer.le.jardin.*"
+- tapOn:
+    point: "50%,12%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: v-1-ferme
+- assertNotVisible: "Exporter.en.tableur.*"
+- tapOn:
+    text: "Options.du.jardin"
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 3000
+    optional: true
+- tapOn:
+    text: "Changer.la.photo.*"
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 3000
+    optional: true
+- takeScreenshot: v-2-photo
+- tapOn:
+    point: "50%,12%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: v-2-ferme
+- tapOn:
+    text: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Modifier"
+    optional: true
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 3000
+    optional: true
+- takeScreenshot: v-3-menu-plante
+- tapOn:
+    point: "50%,12%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: v-3-ferme
+- tapOn:
+    text: "Ajouter.:.Note.*"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "Note a retirer"
+- tapOn:
+    text: "Enregistrer"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: v-4-note
+- tapOn:
+    text: ".*Note.a.retirer.*"
+- waitForAnimationToEnd:
+    timeout: 4000
+- inputText: " et plus"
+- takeScreenshot: v-5-note-modifiee
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: v-5-quitter-sans-enregistrer
+- tapOn:
+    text: "Ignorer|Quitter.*|Abandonner|Ne.pas.enregistrer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: v-5-apres
+# iPhone : la corbeille est une action de la ligne, son bouton n'a pas de nom à lui ; on vise l'endroit
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: ".*Note.a.retirer.*"
+          point: "96%,20%"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Supprimer.la.note"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: v-6-supprimer-note
+- runFlow:
+    when:
+      visible: ".*supprimer.cette.note.*"
+    commands:
+      - tapOn: "Supprimer"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: v-6-note-supprimee
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "(Planter|Semer) .*, .*"
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
+- tapOn:
+    text: "(Planter|Semer) .*, .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 3000
+    optional: true
+- takeScreenshot: v-7-tache
+- tapOn:
+    point: "50%,8%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: v-7-ferme
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn:
+    text: "Changer.de.jardin.*|Mon.jardin.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 3000
+    optional: true
+- takeScreenshot: v-8-jardins
+- tapOn:
+    point: "50%,12%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: v-8-ferme
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- runFlow:
+    file: sous/compte.yaml
+    env:
+      SUITE: "29"
+- runFlow: sous/profil-ignorer.yaml

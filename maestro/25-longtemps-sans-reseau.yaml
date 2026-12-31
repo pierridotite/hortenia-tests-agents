@@ -1,0 +1,169 @@
+# 2.1.0 (150), suite de 23 : chaque page reste coupée du réseau plus de trente secondes (la limite d'une
+# lecture est de 25 s), puis le réseau revient sans toucher l'écran. Et une note de carnet écrite sans réseau.
+# Android seulement. Rien n'est publié ni envoyé.
+appId: com.hortenia.app
+name: 25 Longtemps sans réseau
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+# Les fiches
+- setAirplaneMode: enabled
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Fiches"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-1-fiches-0
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 8000
+    optional: true
+- takeScreenshot: b-1-fiches-10s
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 25000
+    optional: true
+- takeScreenshot: b-1-fiches-35s
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 20000
+    optional: true
+- takeScreenshot: b-1-fiches-revenu
+# Messages, ouverts sans réseau
+- setAirplaneMode: enabled
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn: "(.*[,.] )?(Communauté)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Messages(, .*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-2-messages-0
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 8000
+    optional: true
+- takeScreenshot: b-2-messages-10s
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 25000
+    optional: true
+- takeScreenshot: b-2-messages-35s
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 15000
+    optional: true
+- takeScreenshot: b-2-messages-revenus
+# Les notifications
+- setAirplaneMode: enabled
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn:
+    text: "Notifications.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 30000
+    optional: true
+- takeScreenshot: b-3-notifications-35s
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 10000
+    optional: true
+- takeScreenshot: b-3-notifications-revenues
+# Une note écrite sans réseau, puis corrigée au retour
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- setAirplaneMode: enabled
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-4-carnet
+# Le réseau vient de tomber : la liste peut attendre la limite de lecture (25 s)
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
+    timeout: 45000
+- takeScreenshot: b-4-carnet-plantes
+- tapOn: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Ajouter.:.Note.*"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "Note sans reseau"
+- tapOn: "Enregistrer"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: b-4-note-hors-ligne
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    visible: "JAMAIS À L.ÉCRAN"
+    timeout: 20000
+    optional: true
+- takeScreenshot: b-4-note-partie
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: b-5-carnet-relance
+- tapOn: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-5-note-relue

@@ -1,0 +1,192 @@
+# 2.2.0 (168 et 175) : serveur d'essai : Jardin, Planning et fiche d'une tomate disent la même saison. Rien n'est publié.
+appId: com.hortenia.app
+name: 163 La Réunion
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Ail"
+      DEJA: "non"
+      VILLE: "Saint-Denis Réunion"
+      VILLE_DETAIL: "La Réunion"
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=reu-1-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: reu-2-planning
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: reu-2-bas-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: reu-2-bas-2
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: reu-3-carnet
+- tapOn:
+    text: "Tomate([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Voir.la.fiche.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: reu-4-fiche
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: reu-4-bas-1
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: reu-4-bas-2
+- swipe:
+    start: "50%,72%"
+    end: "50%,32%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: reu-4-bas-3
+- scrollUntilVisible:
+    element:
+      text: "Ajouter.à.mon.planning"
+    direction: DOWN
+    timeout: 25000
+    centerElement: true
+    optional: true
+- tapOn:
+    text: "Ajouter.à.mon.planning"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: reu-5-ajoute
+- tapOn:
+    text: "OK|Ajouter|Valider"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: reu-5-b
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Tomate([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Voir.la.fiche.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "Ajouter.à.mon.planning|Déjà.prévu.*"
+    direction: DOWN
+    timeout: 25000
+    centerElement: true
+    optional: true
+- takeScreenshot: reu-6-fiche-encore
+- tapOn:
+    text: "Ajouter.à.mon.planning"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: reu-6-deja

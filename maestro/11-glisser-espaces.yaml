@@ -1,0 +1,42 @@
+# D'un espace à l'autre : le doigt posé sur le bac, puis sur la bulle de Vera.
+appId: com.hortenia.app
+name: 11 Glisser d'un espace à l'autre
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: ${LIEU_CHOISI}
+      RECHERCHE: "non"
+      DEUX: "oui"
+- extendedWaitUntil:
+    visible: ".*Voir comment.*"
+    timeout: 30000
+    optional: true
+- takeScreenshot: glisser-1-repos
+- swipe:
+    start: 60%,47%
+    end: 8%,47%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: glisser-2-depuis-le-bac
+- swipe:
+    start: 30%,47%
+    end: 85%,47%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: glisser-3-retour
+- extendedWaitUntil:
+    visible: ".*Voir comment.*"
+    timeout: 15000
+    optional: true
+- takeScreenshot: glisser-4-bulle-ouverte
+- swipe:
+    start: 75%,34%
+    end: 15%,34%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: glisser-5-depuis-la-bulle

@@ -1,0 +1,58 @@
+# 2.1.0 (154), iPhone : le petit widget posé sur l'écran d'accueil ; un jour sans geste à faire, il montre le plan.
+# Tout est facultatif après le Jardin : les menus d'iOS changent de nom d'un simulateur à l'autre.
+appId: com.hortenia.app
+name: 46 Petit widget
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "oui"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: sous/plan-mesures.yaml
+    env:
+      LARG: "6"
+      LONG: "4"
+- tapOn:
+    text: "Ajouter.:.Tomate.*"
+    repeat: 6
+    delay: 90
+    retryTapIfNoChange: false
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: w-1-plan
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- takeScreenshot: w-2-jardin
+- tapOn:
+    text: "Marquer.comme.fait.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: w-2-fait
+- tapOn:
+    text: "Fermer|Continuer|Super.*|Merci.*"
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- takeScreenshot: w-2-apres
+# L'écran d'accueil d'iOS au doigt simulé : appui long, « + » ou « Modifier », la galerie, Vernelia, « Ajouter le widget »
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/suite?nom=w-ios&pas=home;home;tenir:200,560;^Modifier$;attendre:3;point:161,92;attendre:4;(Rechercher|Search);attendre:2;^Continuer$;ecrire:Vernelia;attendre:3;^Vernelia;attendre:3;(Ajouter.le.widget|Add.Widget);attendre:3;^(OK|Terminé|Done)$;attendre:8"
+      EXIGE: "non"
+- takeScreenshot: w-9-pose

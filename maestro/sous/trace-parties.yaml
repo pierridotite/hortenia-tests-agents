@@ -1,0 +1,76 @@
+# 159 : deux parties dessinées au doigt sur la photo, à la création. Finit sur « C'est bon ».
+appId: com.hortenia.app
+---
+- repeat:
+    times: 4
+    while:
+      visible: "S.approcher"
+    commands:
+      - tapOn: "S.approcher"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- tapOn:
+    text: "Dessiner.mon.jardin"
+    optional: true
+- extendedWaitUntil:
+    visible: "Dessinez.votre.jardin"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: ../js/doigt.js
+    env:
+      GESTE: "/dessin?forme=tour&nom=parties-1"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: parties-1-jardin
+- extendedWaitUntil:
+    visible: "Ajouter.une.partie"
+    timeout: 10000
+- tapOn:
+    text: "Ajouter.une.partie"
+- extendedWaitUntil:
+    visible: "Dessinez.cette.partie"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: parties-2-invite
+- runScript:
+    file: ../js/doigt.js
+    env:
+      GESTE: "/dessin?forme=petit&nom=parties-2-tour"
+- extendedWaitUntil:
+    visible: "(Cette.partie.fait|.+.:.[0-9]).*m²"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: parties-2-dessinee
+- tapOn:
+    text: "Retour"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: parties-3-fleche
+- runScript:
+    file: ../js/doigt.js
+    env:
+      GESTE: "/dessin?forme=petit&nom=parties-3"
+- extendedWaitUntil:
+    visible: "(Cette.partie.fait|.+.:.[0-9]).*m²"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Renommer"
+- extendedWaitUntil:
+    visible: "Nom.de.cette.partie"
+    timeout: 8000
+- tapOn:
+    text: "Verger"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: parties-4-verger
+- tapOn:
+    text: "C.est.bon"

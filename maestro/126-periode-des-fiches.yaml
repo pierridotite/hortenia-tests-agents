@@ -1,0 +1,179 @@
+# 2.1.0 (165) : « Rosier » dans les fiches : la période écrite est celle en cours ou la prochaine ; sa fiche ouverte pour comparer.
+appId: com.hortenia.app
+name: 126 La période sous le nom
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?(Fiches)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: r-0
+- runFlow:
+    when:
+      notVisible: "Rechercher.une.plante.*"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - tapOn:
+          text: "(.*[,.] )?(Fiches)([,.] .*)?"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+- tapOn:
+    text: "Rechercher.une.plante.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 2000
+- inputText: "rosier"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: r-1-rosier
+- hideKeyboard:
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-1-rosier-b
+- swipe:
+    start: "50%,75%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-1-rosier-c
+- swipe:
+    start: "50%,35%"
+    end: "50%,75%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      visible: "Effacer.*"
+    commands:
+      - tapOn:
+          text: "Effacer.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          text: "Rechercher.une.plante.*"
+          index: 0
+          optional: true
+- inputText: "lilas"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: r-1-lilas
+- runFlow:
+    when:
+      visible: "Effacer.*"
+    commands:
+      - tapOn:
+          text: "Effacer.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          text: "Rechercher.une.plante.*"
+          index: 0
+          optional: true
+- inputText: "pommier"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: r-1-pommier
+- runFlow:
+    when:
+      visible: "Effacer.*"
+    commands:
+      - tapOn:
+          text: "Effacer.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          text: "Rechercher.une.plante.*"
+          index: 0
+          optional: true
+- inputText: "tomate"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: r-1-tomate
+- runFlow:
+    when:
+      visible: "Effacer.*"
+    commands:
+      - tapOn:
+          text: "Effacer.*"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          text: "Rechercher.une.plante.*"
+          index: 0
+          optional: true
+- inputText: "rosier buisson"
+- waitForAnimationToEnd:
+    timeout: 4000
+- hideKeyboard:
+    optional: true
+- tapOn:
+    text: "Rosier.buisson.*"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: r-2-fiche
+- swipe:
+    start: "50%,75%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-2-fiche-1
+- swipe:
+    start: "50%,75%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-2-fiche-2
+- swipe:
+    start: "50%,75%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-2-fiche-3
+- swipe:
+    start: "50%,75%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-2-fiche-4
+- swipe:
+    start: "50%,75%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-2-fiche-5

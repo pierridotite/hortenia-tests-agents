@@ -1,0 +1,161 @@
+# 2.3.0 (174, 181) : le Jardin redessiné. « Serre » à la première question, puis avec ses plantes ; la serre au Jardin, glissée, et la carte postale à chaque saison. L'heure et le temps viennent des réglages. Rien n'est envoyé ni publié.
+appId: com.hortenia.app
+name: 212 La serre
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=900&nom=a-premier"
+      EXIGE: "non"
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Serre.*"
+      P1: "Tomate"
+      P2: "Poivron"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "oui"
+      COIN2: "Jardin.*"
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=900&nom=b-ouvert"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Ma.serre)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=12&pas=1500&nom=c-serre"
+      EXIGE: "non"
+- swipe:
+    start: "80%,45%"
+    end: "20%,45%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: c-serre-droite
+- swipe:
+    start: "20%,45%"
+    end: "80%,45%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: c-serre-gauche
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Partager.mon.jardin|Partager.*"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: d-0-carte
+- scrollUntilVisible:
+    element:
+      text: "Au.printemps"
+    direction: RIGHT
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "Au.printemps"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: d-1-au-printemps
+- scrollUntilVisible:
+    element:
+      text: "En.été"
+    direction: RIGHT
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "En.été"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: d-2-en-ete
+- scrollUntilVisible:
+    element:
+      text: "En.automne"
+    direction: RIGHT
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "En.automne"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: d-3-en-automne
+- scrollUntilVisible:
+    element:
+      text: "Sous.la.neige"
+    direction: RIGHT
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "Sous.la.neige"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: d-4-en-hiver
+- scrollUntilVisible:
+    element:
+      text: "La.nuit"
+    direction: RIGHT
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "La.nuit"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: d-5-la-nuit
+- tapOn:
+    text: "Fermer|Retour"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: e-fin

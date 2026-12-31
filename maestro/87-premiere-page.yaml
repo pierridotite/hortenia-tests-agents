@@ -1,0 +1,52 @@
+# 2.1.0 (161) : trois premières ouvertures, « Je débute » touché aussitôt. Les heures du journal de Maestro disent si l'écran se fige.
+appId: com.hortenia.app
+name: 87 Première page
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: ".*Je.débute.*"
+    timeout: 60000
+- takeScreenshot: t-1-page
+- tapOn:
+    text: ".*Je.débute.*"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- extendedWaitUntil:
+    visible: ".*Où.poussent.*"
+    timeout: 20000
+- takeScreenshot: t-1-suite
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: ".*Je.débute.*"
+    timeout: 60000
+- takeScreenshot: t-2-page
+- tapOn:
+    text: ".*Je.débute.*"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- extendedWaitUntil:
+    visible: ".*Où.poussent.*"
+    timeout: 20000
+- takeScreenshot: t-2-suite
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: ".*Je.débute.*"
+    timeout: 60000
+- takeScreenshot: t-3-page
+- tapOn:
+    text: ".*Je.débute.*"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- extendedWaitUntil:
+    visible: ".*Où.poussent.*"
+    timeout: 20000
+- takeScreenshot: t-3-suite

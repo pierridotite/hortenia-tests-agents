@@ -1,0 +1,36 @@
+# 2.2.0 : comme 166, animations rendues ; les gestes sont faits sans Maestro, qui attend sans fin un écran qui bouge.
+appId: com.hortenia.app
+name: 168 Le salon après un glissement, animations rendues
+---
+- runFlow:
+    file: sous/arrivee-draveil.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "oui"
+      QUATRE: "oui"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- takeScreenshot: s-0-avant
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/animations?echelle=1"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/aveugle?pas=o;a25;ps-1-jardin;g864,1080,216,1080,500;a3;ps-2-jardin-droite;g216,1080,864,1080,500;a3"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/aveugle?pas=t336,212;a3;ps-3-liste;t621,988;a1;ps-4-salon;a6;ps-5-salon;g864,1080,216,1080,500;a3;ps-6-salon-droite"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/aveugle?pas=g216,1080,864,1080,500;a3;g864,1080,216,1080,500;t336,212;a3;ps-7-liste;t621,988;a6;ps-8-salon;t336,212;a3;ps-9-liste"

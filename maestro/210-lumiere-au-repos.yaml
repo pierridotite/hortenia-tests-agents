@@ -1,0 +1,240 @@
+# 2.3.0 : la lumière se repose hors du Jardin (autre onglet, appli derrière), mémoire après cinq minutes,
+# puis d'un jardin à l'autre et, sur Android, de midi à minuit sans fermer l'appli.
+appId: com.hortenia.app
+name: 210 La lumière au repos et d'un jardin à l'autre
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: "Balcon.*"
+      COIN3: "Intérieur.*"
+      COIN4: "Serre.*"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=20&nom=a-au-debut"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=140&nom=b-cinq-minutes"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=140&nom=b-cinq-minutes"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=20&nom=c-apres-cinq-minutes"
+      EXIGE: "non"
+- takeScreenshot: c-apres-cinq-minutes
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=15&nom=d-apprendre"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=15&nom=d-communaute"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=15&nom=d-profil"
+      EXIGE: "non"
+- tapOn: # une deuxième fois : la première mesure compte aussi l'arrivée de la page
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=30&nom=d-apprendre-encore"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=900&nom=e-revenu"
+      EXIGE: "non"
+- pressKey: Home
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=30&nom=f-derriere"
+      EXIGE: "non"
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|.*Mon.jardin.*"
+    timeout: 30000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=900&nom=g-devant"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/mesure?duree=15&nom=g-devant"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.balcon)(,.*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=500&nom=h-1-balcon"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=500&nom=h-2-interieur"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Ma.serre)(,.*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=500&nom=h-3-serre"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=500&nom=h-4-jardin"
+      EXIGE: "non"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/heure?avance=12"
+            EXIGE: "non"
+      - pressKey: Home
+      - launchApp:
+          stopApp: false
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/film?n=10&pas=1500&nom=i-minuit"
+            EXIGE: "non"
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.balcon)(,.*)?"
+          index: 0
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/film?n=5&pas=500&nom=j-1-balcon-nuit"
+            EXIGE: "non"
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/film?n=5&pas=500&nom=j-2-interieur-nuit"
+            EXIGE: "non"
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Ma.serre)(,.*)?"
+          index: 0
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/film?n=5&pas=500&nom=j-3-serre-nuit"
+            EXIGE: "non"
+      - tapOn:
+          text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          text: "(Mon.jardin)(,.*)?"
+          index: 0
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/film?n=5&pas=500&nom=j-4-jardin-nuit"
+            EXIGE: "non"

@@ -1,0 +1,547 @@
+# 2.3.0 (174, 181), serveur d'essai de la 2.3 : en haut des fiches, ail, rhubarbe et fève sur fond rose, haricot et pothos sans fond, tomate rien ; puis sur « Ma plante ». À rejouer à 320 points et en gros texte.
+appId: com.hortenia.app
+name: 211 La ligne de danger
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Ail"
+      P2: "Rhubarbe"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-0-carnet
+- scrollUntilVisible:
+    element:
+      text: "Ail([,.] .*)?"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-1-ma-plante-ail
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=a-1-ail"
+      EXIGE: "non"
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "Rhubarbe([,.] .*)?"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "Rhubarbe([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-1-ma-plante-rhubarbe
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=a-1-rhubarbe"
+      EXIGE: "non"
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Fiches.*"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Rechercher.*|Une.plante.*|Chercher.*"
+    index: 0
+- inputText: "ail"
+- waitForAnimationToEnd:
+    timeout: 5000
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-0-liste
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Ajouter.à.mon.jardin.*|Dans.mon.jardin.*|Déjà.*jardin.*"
+    commands:
+      - tapOn:
+          text: "Ail([,.] .*)?"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-0-fiche
+- scroll
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-0-plus-bas
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=b-0"
+      EXIGE: "non"
+- scrollUntilVisible:
+    element:
+      text: "Retour"
+    direction: UP
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Effacer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Rechercher.*|Une.plante.*|Chercher.*"
+    index: 0
+- inputText: "rhubarbe"
+- waitForAnimationToEnd:
+    timeout: 5000
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-1-liste
+- tapOn:
+    text: "Rhubarbe([,.] .*)?"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Ajouter.à.mon.jardin.*|Dans.mon.jardin.*|Déjà.*jardin.*"
+    commands:
+      - tapOn:
+          text: "Rhubarbe([,.] .*)?"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-1-fiche
+- scroll
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-1-plus-bas
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=b-1"
+      EXIGE: "non"
+- scrollUntilVisible:
+    element:
+      text: "Retour"
+    direction: UP
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Effacer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Rechercher.*|Une.plante.*|Chercher.*"
+    index: 0
+- inputText: "haricot vert"
+- waitForAnimationToEnd:
+    timeout: 5000
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-2-liste
+- tapOn:
+    text: "Haricot.vert([,.] .*)?"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Ajouter.à.mon.jardin.*|Dans.mon.jardin.*|Déjà.*jardin.*"
+    commands:
+      - tapOn:
+          text: "Haricot.vert([,.] .*)?"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-2-fiche
+- scroll
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-2-plus-bas
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=b-2"
+      EXIGE: "non"
+- scrollUntilVisible:
+    element:
+      text: "Retour"
+    direction: UP
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Effacer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Rechercher.*|Une.plante.*|Chercher.*"
+    index: 0
+- inputText: "fève"
+- waitForAnimationToEnd:
+    timeout: 5000
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-3-liste
+- tapOn:
+    text: "Fève([,.] .*)?"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Ajouter.à.mon.jardin.*|Dans.mon.jardin.*|Déjà.*jardin.*"
+    commands:
+      - tapOn:
+          text: "Fève([,.] .*)?"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-3-fiche
+- scroll
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-3-plus-bas
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=b-3"
+      EXIGE: "non"
+- scrollUntilVisible:
+    element:
+      text: "Retour"
+    direction: UP
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Effacer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Rechercher.*|Une.plante.*|Chercher.*"
+    index: 0
+- inputText: "tomate"
+- waitForAnimationToEnd:
+    timeout: 5000
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-4-liste
+- tapOn:
+    text: "Tomate([,.] .*)?"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Ajouter.à.mon.jardin.*|Dans.mon.jardin.*|Déjà.*jardin.*"
+    commands:
+      - tapOn:
+          text: "Tomate([,.] .*)?"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-4-fiche
+- scroll
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-4-plus-bas
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=b-4"
+      EXIGE: "non"
+- scrollUntilVisible:
+    element:
+      text: "Retour"
+    direction: UP
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Effacer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Rechercher.*|Une.plante.*|Chercher.*"
+    index: 0
+- inputText: "pothos"
+- waitForAnimationToEnd:
+    timeout: 5000
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-5-liste
+- tapOn:
+    text: "Pothos([,.] .*)?"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Ajouter.à.mon.jardin.*|Dans.mon.jardin.*|Déjà.*jardin.*"
+    commands:
+      - tapOn:
+          text: "Pothos([,.] .*)?"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-5-fiche
+- scroll
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-5-plus-bas
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=b-5"
+      EXIGE: "non"
+- scrollUntilVisible:
+    element:
+      text: "Retour"
+    direction: UP
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Effacer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Rechercher.*|Une.plante.*|Chercher.*"
+    index: 0
+- inputText: "laurier rose"
+- waitForAnimationToEnd:
+    timeout: 5000
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-6-liste
+- tapOn:
+    text: "Laurier.rose([,.] .*)?"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Ajouter.à.mon.jardin.*|Dans.mon.jardin.*|Déjà.*jardin.*"
+    commands:
+      - tapOn:
+          text: "Laurier.rose([,.] .*)?"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-6-fiche
+- scroll
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-6-plus-bas
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=b-6"
+      EXIGE: "non"
+- scrollUntilVisible:
+    element:
+      text: "Retour"
+    direction: UP
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Effacer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Rechercher.*|Une.plante.*|Chercher.*"
+    index: 0
+- inputText: "muguet"
+- waitForAnimationToEnd:
+    timeout: 5000
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-7-liste
+- tapOn:
+    text: "Muguet([,.] .*)?"
+    index: 1
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Ajouter.à.mon.jardin.*|Dans.mon.jardin.*|Déjà.*jardin.*"
+    commands:
+      - tapOn:
+          text: "Muguet([,.] .*)?"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-7-fiche
+- scroll
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: b-7-plus-bas
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=b-7"
+      EXIGE: "non"
+- scrollUntilVisible:
+    element:
+      text: "Retour"
+    direction: UP
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Effacer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500

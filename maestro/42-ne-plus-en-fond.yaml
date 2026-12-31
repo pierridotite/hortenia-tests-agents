@@ -1,0 +1,49 @@
+# 2.1.0 (154), suite de 41 : appli mise en fond pendant le bandeau ; refus attendu 7 s, puis relance.
+appId: com.hortenia.app
+name: 42 Ne plus le proposer, en fond
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- evalScript: ${output.geste = 'Planter.l.ail,.*'}
+- runFlow:
+    file: sous/refuser.yaml
+    env:
+      PUIS: ""
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 4000
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: h-1-revenue
+- assertNotVisible: ${output.geste}
+- runFlow: sous/planning.yaml
+- takeScreenshot: h-1-relance
+- assertNotVisible: ${output.geste}
+# Attendre la fin du bandeau, fermer, rouvrir
+- evalScript: ${output.geste = 'Semer.le.cresson.*,.*'}
+- runFlow:
+    file: sous/refuser.yaml
+    env:
+      PUIS: ""
+- extendedWaitUntil:
+    notVisible: "Annuler"
+    timeout: 12000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: h-2-attendu
+- runFlow: sous/planning.yaml
+- takeScreenshot: h-2-relance
+- assertNotVisible: ${output.geste}

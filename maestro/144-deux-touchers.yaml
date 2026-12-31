@@ -1,0 +1,528 @@
+# 2.2.0 (168 et 175) : deux touchers au même endroit en moins de 0,4 s : menus, question, case, choix de plante, flèche, croix, « C'est fait », leçon, onglets. Rien n'est supprimé ni publié.
+appId: com.hortenia.app
+name: 144 Toucher deux fois
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Options du jardin$&i=0&nom=d-01-menu&attendu=Supprimer le jardin"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Supprimer le jardin&i=0&nom=d-02-supprimer&attendu=vraiment"
+      EXIGE: "non"
+- tapOn:
+    text: "Annuler"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: d-03-annule
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ajouter.une.plante|.*Ajouter"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Tomate&i=0&nom=d-04-tomate&attendu=1 plante|plante.? à ajouter|choisie"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Tomate&ecart=0&i=0&puis=2&nom=d-05-decochee"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Fermer$&i=0&nom=d-06-croix"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=d-07-carnet"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ail([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Voir.la.fiche.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: d-08-fiche
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Retour$&i=0&nom=d-09-retour"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=d-10-carnet"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Voir.comment.*|.*Voir.comment"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^C.est fait$&i=0&nom=d-11-cest-fait&attendu=C.est fait !"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Voir (mon jardin|mes plantes)$&i=0&nom=d-12-voir-jardin"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=900&nom=d-13-suite"
+      EXIGE: "non"
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=d-14-jardin"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Marquer comme fait&i=0&nom=d-15-coche&attendu=Marquer comme non fait"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: d-16-planning
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Semaine suivante$&i=0&nom=d-17-semaines"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Ajouter une tâche&i=0&nom=d-18-ajouter"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=d-18-lu"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=Commencer|^Le soleil de votre coin&i=0&nom=d-19-lecon"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=d-19-lu"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^(Suivant|Continuer|Commencer|C.est parti)$&i=0&nom=d-20-suivant"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^(Suivant|Continuer|Commencer|C.est parti)$&i=0&nom=d-21-suivant"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^(Suivant|Continuer|Commencer|C.est parti)$&i=0&nom=d-22-suivant"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^(Suivant|Continuer|Commencer|C.est parti)$&i=0&nom=d-23-suivant"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^(Suivant|Continuer|Commencer|C.est parti)$&i=0&nom=d-24-suivant"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=d-25-lu"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/presser?label=^Apprendre&puis=^Profil&nom=d-30-onglets"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=d-30-profil"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^(Mon jardin|Changer de jardin)&i=0&nom=d-31-jardins"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=d-31-lu"
+      EXIGE: "non"
+- tapOn:
+    text: "Fermer"
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Voir le plan de mon jardin$&i=0&nom=d-32-plan"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: d-33-plan
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Retour$&i=0&nom=d-34-retour"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=d-35-jardin"
+      EXIGE: "non"

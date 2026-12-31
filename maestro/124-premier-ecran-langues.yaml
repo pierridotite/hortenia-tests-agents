@@ -1,0 +1,104 @@
+# 2.1.0 (165) : la photo du premier écran dit le mois en entier, même en gros texte ; iPhone seulement (langue donnée au lancement).
+appId: com.hortenia.app
+name: 124 Premier écran, quatre langues
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+    arguments:
+      "-AppleLanguages": "(fr)"
+      "-AppleLocale": "fr"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "Refuser|Ablehnen|Decline|Rechazar|No.*thanks"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-fr-1
+- tapOn:
+    text: "Je.débute.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-fr-2
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+    arguments:
+      "-AppleLanguages": "(de)"
+      "-AppleLocale": "de"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "Refuser|Ablehnen|Decline|Rechazar|No.*thanks"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-de-1
+- tapOn:
+    text: "Ich.fange.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-de-2
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+    arguments:
+      "-AppleLanguages": "(en)"
+      "-AppleLocale": "en"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "Refuser|Ablehnen|Decline|Rechazar|No.*thanks"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-en-1
+- tapOn:
+    text: "I.m.just.*|I.m.new.*|I.m.a.beginner.*|Beginner.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-en-2
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+    arguments:
+      "-AppleLanguages": "(es)"
+      "-AppleLocale": "es"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "Refuser|Ablehnen|Decline|Rechazar|No.*thanks"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p-es-1
+- tapOn:
+    text: "Estoy.*|Empiezo.*|Soy.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: p-es-2

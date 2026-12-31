@@ -1,0 +1,133 @@
+# 2.2.0 (168 et 175) : serveur d'essai et `decale=18` : un jardin sans plante, trois jours après ; un appartement ouvert le soir, puis le lendemain midi.
+appId: com.hortenia.app
+name: 153 Sans plante au troisième jour, appartement le lendemain
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: ""
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=l-0-soir-vide"
+      EXIGE: "non"
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=3&heures=12"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=66"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 20000
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=l-1-jour3-vide"
+      EXIGE: "non"
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=3&heures=18"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=6"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 20000
+    optional: true
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Intérieur"
+      P1: "Monstera"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=l-2-soir-appart"
+      EXIGE: "non"
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=4&heures=12"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=18"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 20000
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=l-3-lendemain"
+      EXIGE: "non"

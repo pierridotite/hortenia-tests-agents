@@ -1,0 +1,51 @@
+# iPhone : la ville de l'accueil, touchée puis tapée huit fois sur une appli remise à neuf. Une fois sur le 151 (22/12),
+# le champ a perdu le clavier aussitôt touché et les lettres se sont perdues : ce parcours dit combien de fois.
+appId: com.hortenia.app
+name: 33 Ville huit fois
+---
+- evalScript: ${output.n = 0}
+- evalScript: ${output.perdu = 0}
+- repeat:
+    times: 8
+    commands:
+      - evalScript: ${output.n = output.n + 1}
+      - launchApp:
+          clearState: true
+          permissions:
+            all: deny
+      - extendedWaitUntil:
+          visible: "Je débute.*|Refuser"
+          timeout: 60000
+      - runFlow:
+          when:
+            visible: "Refuser"
+          commands:
+            - tapOn: "Refuser"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn: "Je débute.*"
+      - extendedWaitUntil:
+          visible: "Jardin, potager.*|Jardin"
+          timeout: 20000
+      - tapOn: "Jardin, potager.*|Jardin"
+      - tapOn: "(.*[,.] )?(Continuer)([,.] .*)?"
+      - extendedWaitUntil:
+          visible: "Où.est.votre.jardin.\\?.*"
+          timeout: 20000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn: "Ville, code postal ou adresse"
+      - inputText: "Draveil"
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: c-${output.n}-ville
+      - runFlow:
+          when:
+            notVisible: "Draveil.*"
+          commands:
+            - evalScript: ${output.perdu = output.perdu + 1}
+            - takeScreenshot: c-${output.n}-PERDU
+            - tapOn: "Ville, code postal ou adresse"
+            - inputText: "Draveil"
+            - takeScreenshot: c-${output.n}-deuxieme-essai
+- assertTrue: ${output.perdu == 0}

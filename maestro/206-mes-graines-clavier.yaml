@@ -1,0 +1,59 @@
+# Le champ « Plante » d'un sachet, clavier ouvert : voit-on les plantes proposées ? À jouer sur deux versions.
+appId: com.hortenia.app
+name: 206 Mes graines, clavier
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: ".*Ajouter.un.sachet.*"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: ".*Ajouter.un.sachet.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-1-nouveau
+- tapOn:
+    text: "Tomate,.radis.*|Plante.du.sachet"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: a-2-clavier
+- inputText: "Tom"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: a-3-tom
+- inputText: "ate"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: a-4-tomate
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=a-4-tomate"
+      EXIGE: "non"

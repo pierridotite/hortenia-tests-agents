@@ -1,0 +1,82 @@
+# 2.1.0 (154) : « Pas pour vous ? Ne plus le proposer ». Le refus attend six secondes sur le téléphone, puis part.
+# Annuler ; Annuler en mode avion (Android) ; cocher une autre tâche pendant le bandeau ; quitter la page pendant le
+# bandeau ; appli en fond pendant le bandeau ; attendre 7 s et relancer. Trois gestes sont écartés l'un après l'autre.
+appId: com.hortenia.app
+name: 41 Ne plus le proposer
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e-0-jardin
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: e-1-planning
+- evalScript: ${output.geste = 'Planter.l.ail,.*'}
+# 1. Refuser, Annuler : le geste revient à sa place, et y reste après une relance
+- runFlow:
+    file: sous/refuser.yaml
+    env:
+      PUIS: "Annuler"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: e-2-annule
+- assertVisible: ${output.geste}
+- runFlow: sous/planning.yaml
+- takeScreenshot: e-2-relance
+- assertVisible: ${output.geste}
+# 2. La même chose sans réseau
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: enabled
+      - runFlow:
+          file: sous/refuser.yaml
+          env:
+            PUIS: "Annuler"
+      - waitForAnimationToEnd:
+          timeout: 8000
+      - takeScreenshot: e-3-avion-annule
+      - assertVisible: ${output.geste}
+      - setAirplaneMode: disabled
+      - runFlow: sous/planning.yaml
+      - takeScreenshot: e-3-reseau
+      - assertVisible: ${output.geste}
+# 3. Refuser l'ail, cocher le cassissier pendant le bandeau
+- runFlow:
+    file: sous/refuser.yaml
+    env:
+      PUIS: "Marquer.comme.fait.*[Cc]assissier.*"
+- takeScreenshot: e-4-autre-cochee
+- waitForAnimationToEnd:
+    timeout: 9000
+- takeScreenshot: e-4-apres
+- assertNotVisible: ${output.geste}
+- runFlow: sous/planning.yaml
+- takeScreenshot: e-4-relance
+- assertNotVisible: ${output.geste}
+# 4. Refuser le cresson, quitter la page pendant le bandeau
+- evalScript: ${output.geste = 'Semer.le.cresson.*,.*'}
+- runFlow:
+    file: sous/refuser.yaml
+    env:
+      PUIS: "Retour"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: e-5-quitte
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: e-5-revenu
+- assertNotVisible: ${output.geste}
+- runFlow: sous/planning.yaml
+- takeScreenshot: e-5-relance
+- assertNotVisible: ${output.geste}

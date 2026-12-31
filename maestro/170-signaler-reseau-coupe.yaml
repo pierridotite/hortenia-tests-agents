@@ -1,0 +1,94 @@
+# 2.2.0 (169 et 176) : la Communauté se lit, puis le réseau est coupé (exigé) avant de toucher « Signaler » deux fois : les motifs s'affichent. Rien ne peut partir, rien n'est publié.
+appId: com.hortenia.app
+name: 170 Signaler touché deux fois, réseau coupé
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: c-0-communaute
+- tapOn:
+    text: "Plus.d.options.*|Options.*|.*[Oo]ptions.de.la.publication.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: c-1-menu
+- tapOn:
+    text: "Fermer.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/reseau?etat=coupe&nom=reseau"
+      EXIGE: "oui"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Plus.d.options.*|Options.*|.*[Oo]ptions.de.la.publication.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: c-2-menu-coupe
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/double?label=^Signaler$&i=0&nom=c-3-signaler&ecart=150"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=c-3-lu"
+      EXIGE: "non"

@@ -1,0 +1,346 @@
+# 2.3.0 : un jardin de 10 × 8 m et une seconde partie dessinée au doigt ; la rotation ne sort pas de la terre. Serveur d'essai.
+appId: com.hortenia.app
+name: 208 Rotation en deux parties
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Carotte"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "Ajouter.une.plante"
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "Courgette([,.] .*)?"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "Courgette([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- scrollUntilVisible:
+    element:
+      text: "Laitue([,.] .*)?"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "Laitue([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- takeScreenshot: a-choisies
+- tapOn:
+    text: "(.*[,.] )?(Ajouter (ces \\d+ plantes|\\d+ plantes) ?.*|Ajouter ces.*|Ajouter)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: a-ajoutees
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    file: sous/plan-mesures.yaml
+    env:
+      LARG: "10"
+      LONG: "8"
+- tapOn:
+    text: "Autres actions"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.une.partie"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-0-partie
+- runFlow:
+    when:
+      visible: "Dessiner.*"
+    commands:
+      - tapOn:
+          text: "Dessiner.*"
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/dessin?forme=petit&nom=y-partie"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: a-1-dessinee
+- tapOn:
+    text: "C.est.bon|Enregistrer|Garder"
+- waitForAnimationToEnd:
+    timeout: 6000
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 15000
+- tapOn:
+    text: "Ajouter.:.(Tomate).*"
+    repeat: 6
+    delay: 90
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.(Carotte).*"
+    repeat: 6
+    delay: 90
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.(Ail).*"
+    repeat: 6
+    delay: 90
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.(Courgette).*"
+    repeat: 3
+    delay: 90
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ajouter.:.(Laitue).*"
+    repeat: 6
+    delay: 90
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: a-2-plan
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/base?faire=plus"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-0-plan
+- tapOn:
+    text: "20.., rotation.*"
+- extendedWaitUntil:
+    visible: "Garder.ce.plan|Mettre.ce.plan.en.place|C.est.gardé.*|C.est.le.plan.*|Oui, changer.*|Choisir.une.autre.place|Rien.à.faire.*|Pas.de.place.*"
+    timeout: 30000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: b-1-page
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=b-1-page"
+      EXIGE: "non"
+- tapOn:
+    text: "Tomates"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: b-2-tomates
+- tapOn:
+    text: "Carottes"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: b-2-carottes
+- tapOn:
+    text: "Courgettes"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: b-2-courgettes
+- tapOn:
+    text: "Laitues"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: b-2-laitues
+- tapOn:
+    text: "Tomates"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1000
+- tapOn:
+    text: "Choisir.une.autre.place"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: b-3-a-ici
+- tapOn:
+    point: "70%,45%"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- takeScreenshot: b-3-b-touche
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: b-3-c-apres
+- tapOn:
+    text: "Annuler"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Garder.ce.plan|Mettre.ce.plan.en.place"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b-4-garde
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=b-4-garde"
+      EXIGE: "non"
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/base?faire=rotation"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "20.., rotation.*"
+- extendedWaitUntil:
+    visible: "Garder.ce.plan|Mettre.ce.plan.en.place|C.est.gardé.*|C.est.le.plan.*|Oui, changer.*|Choisir.une.autre.place|Rien.à.faire.*|Pas.de.place.*"
+    timeout: 30000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: b-5-relu
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=b-5-relu"
+      EXIGE: "non"
+- tapOn:
+    text: "3D(, avec.*)?"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: b-6-3d

@@ -1,0 +1,79 @@
+# 2.2.0 : le salon choisi dans la liste après avoir glissé dans le Jardin ; neige et pluie restent derrière la vitre.
+appId: com.hortenia.app
+name: 166 Le salon après un glissement
+---
+- runFlow:
+    file: sous/arrivee-draveil.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "oui"
+      QUATRE: "oui"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: c-1-jardin
+- swipe:
+    start: "80%,45%"
+    end: "20%,45%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: c-1-jardin-droite
+- swipe:
+    start: "20%,45%"
+    end: "80%,45%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: c-1-salon
+- swipe:
+    start: "80%,45%"
+    end: "20%,45%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: c-1-salon-droite
+- swipe:
+    start: "20%,45%"
+    end: "80%,45%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000

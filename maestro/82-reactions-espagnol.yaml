@@ -1,0 +1,66 @@
+# 2.1.0 (160) : les noms des six réactions ne se touchent plus sur un petit iPhone. RÈGLE de Pierre : les tests ne publient rien,
+# pas même un « J'aime » : le serveur est coupé pour de bon AVANT le toucher (/couper). Ne jamais enlever cette ligne.
+appId: com.hortenia.app
+name: 82 Réactions en espagnol
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- stopApp
+- launchApp:
+    stopApp: true
+    arguments:
+      "-AppleLanguages": "(es)"
+      "-AppleLocale": "es_ES"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- takeScreenshot: k-1-lance
+- tapOn:
+    text: "(.*[,.] )?(Comunidad)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: k-2-fil
+- scrollUntilVisible:
+    element:
+      text: "Reaccionar.*"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-3-publication
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/couper?nom=coupe"
+- tapOn:
+    text: "Reaccionar.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-4-choix
+- assertVisible: "Bravo.*"
+- tapOn:
+    point: "50%,8%"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-5-ferme

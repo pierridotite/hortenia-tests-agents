@@ -1,0 +1,171 @@
+# 2.1.0 (147) : « Je connais ses mesures » pour 3 × 2 m (poignée sous le rectangle, photo qui
+# s'approche, « Annuler » qui la recule), puis trois arbres ajoutés d'un coup sur le plan.
+appId: com.hortenia.app
+name: 15 Petites mesures
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "oui"
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Dessinez.votre.jardin|Dessiner.mon.jardin|S.approcher"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Je.connais.ses.mesures"
+- extendedWaitUntil:
+    visible: "Ses.mesures"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+- inputText: "3"
+- tapOn:
+    text: "Longueur"
+    index: 1
+- inputText: "2"
+- takeScreenshot: m-1-mesures
+# Android, 147 : la feuille restait sous le clavier ; on le ferme pour aller plus loin
+- runFlow:
+    when:
+      notVisible: "Appliquer"
+    commands:
+      - takeScreenshot: m-1-DEFAUT-feuille-sous-clavier
+      - back
+      - waitForAnimationToEnd:
+          timeout: 3000
+- tapOn: "Appliquer"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m-2-pose
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=m-2-textes"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tirer?label=^Déplacer le contour&dx=40&dy=30&nom=m-3-deplace"
+      EXIGE: "non"
+- takeScreenshot: m-3-deplace
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/tirer?label=^Coin du jardin&i=1&dx=40&dy=-30&nom=m-4-coin"
+      EXIGE: "non"
+- runFlow:
+    when:
+      true: ${!output.doigt.ok}
+    commands:
+      - swipe:
+          from:
+            text: "Coin du jardin.*"
+            index: 1
+          direction: RIGHT
+          duration: 2500
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m-4-coin
+- tapOn:
+    text: "Annuler"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m-5-annule
+- tapOn: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: m-6-plan
+- tapOn: "Arbres"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: m-7-arbres
+# 148 : un arbre trop grand est réduit, et le dit
+- tapOn:
+    text: "Ajouter.:.*"
+    index: 0
+    waitToSettleTimeoutMs: 100
+- takeScreenshot: m-7-arbre-reduit
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          text: "Ajouter.:.*"
+          index: 0
+          waitToSettleTimeoutMs: 100
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: m-8-trois-arbres
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: m-9-rouvert
+# Une jardinière glissée du doigt, puis l'appli relancée : elle doit être où on l'a mise
+- tapOn: "Bacs et pots"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/poser?label=^Ajouter\\s:&i=1&nom=m-bac"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/glisser?dx=-60&dy=50&nom=m-bac-glisse"
+      EXIGE: "non"
+- takeScreenshot: m-10-bac-glisse
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=m-11-bac-rouvert"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: m-12-bac-relance
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/memes?a=m-11-bac-rouvert&b=m-12-relance"
+      EXIGE: "non"

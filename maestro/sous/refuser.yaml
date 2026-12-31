@@ -1,0 +1,53 @@
+# Ouvre la fiche du geste ${output.geste}, touche « Ne plus le proposer », puis PUIS (vide : rien) avant la fin du bandeau.
+# iPhone : les deux touchers par le doigt simulé, Maestro met jusqu'à 9 s entre les deux sur un Mac chargé.
+appId: com.hortenia.app
+---
+# Sur un petit iPhone, le geste peut être sous les onglets du bas
+- scrollUntilVisible:
+    element:
+      text: ${output.geste}
+    direction: DOWN
+    timeout: 15000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: ${output.geste}
+    index: 0
+- extendedWaitUntil:
+    visible: "Modifier"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element:
+      text: ".*Ne.plus.le.proposer.*"
+    direction: DOWN
+    timeout: 10000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runScript:
+          file: ../js/doigt.js
+          env:
+            GESTE: ${"/presser?label=Ne.plus.le.proposer&nom=refus-" + Date.now() + "&puis=" + PUIS}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: ".*Ne.plus.le.proposer.*"
+          waitToSettleTimeoutMs: 50
+          retryTapIfNoChange: false
+      - extendedWaitUntil:
+          visible: "Annuler"
+          timeout: 5000
+      - runFlow:
+          when:
+            true: ${PUIS != ''}
+          commands:
+            - tapOn:
+                text: ${PUIS}
+                waitToSettleTimeoutMs: 50
+                retryTapIfNoChange: false

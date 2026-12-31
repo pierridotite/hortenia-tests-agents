@@ -1,0 +1,19 @@
+# Carnet, trois points, « Modifier le jardin » (2.1.0, 153). Part du Jardin ou du carnet.
+appId: com.hortenia.app
+---
+- runFlow:
+    when:
+      notVisible: "Options.du.jardin"
+    commands:
+      - tapOn: "(.*[,.] )?((Mon.)?[Cc]arnet)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 6000
+- tapOn: "Options.du.jardin"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: ".*Modifier.le.jardin.*"
+- extendedWaitUntil:
+    visible: "Lieu,.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 3000

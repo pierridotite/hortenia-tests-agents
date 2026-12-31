@@ -1,0 +1,39 @@
+# Du Jardin au plan, le jardin réglé par ses mesures : env LARG et LONG
+appId: com.hortenia.app
+---
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Je.connais.ses.mesures"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Je.connais.ses.mesures"
+- extendedWaitUntil:
+    visible: "Ses.mesures"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+- inputText: ${LARG}
+- tapOn:
+    text: "Longueur"
+    index: 1
+    optional: true
+- inputText: ${LONG}
+- runFlow:
+    when:
+      notVisible: "Appliquer"
+    commands:
+      - hideKeyboard:
+          optional: true
+- tapOn: "Appliquer"
+- extendedWaitUntil:
+    visible: "Votre.jardin.fait.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn: "C.est.bon"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000

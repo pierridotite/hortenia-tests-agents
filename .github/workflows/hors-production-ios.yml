@@ -1,0 +1,220 @@
+# Parcours Maestro sur un iPhone simulé, sans atteindre le serveur de
+# production : les parcours et le faux serveur viennent du dépôt privé
+# (APP_REPO_TOKEN, lecture seule), rien n'en est affiché, et tout le détail
+# part chiffré. Se lance en poussant hors-production.env sur cette branche :
+#   BUILD_ID=gh:<run>   build simulateur du banc (ios-build.yml, banc=true)
+#   REF=<branche>       où lire les parcours (et le script de l'appli)
+#   SCRIPT_NEUF=1       remplace le script du build par celui de REF_APPLI (de REF
+#                       si vide), à parties natives égales : quelques minutes au
+#                       lieu de quarante
+#   REF_APPLI=<commit>  l'appli à jouer, quand ce n'est pas celle de REF
+#   PARCOURS=           vide = tous
+#   LIMITE=             secondes par parcours (600)
+#   FILMS=              1 les filme tous (défaut), 0 aucun, sinon la liste à filmer
+# Un résultat chiffré part après chacun des trois premiers parcours, puis un
+# dernier : on lit le premier sans attendre les autres.
+name: iOS - parcours hors production
+
+on:
+  push:
+    branches: [claude/project-thread-kir7h2]
+    paths: [hors-production.env, .github/workflows/hors-production-ios.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: hors-production-ios-k
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "600000"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Réglages
+        run: |
+          mkdir -p resultats
+          cat hors-production.env >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Code (dépôt privé)
+        env:
+          JETON: ${{ secrets.APP_REPO_TOKEN }}
+        run: |
+          ENTETE=$(printf 'x-access-token:%s' "$JETON" | base64 | tr -d '\n')
+          echo "::add-mask::$ENTETE"
+          lire() {
+            [[ "$1" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "ref illisible"; exit 1; }
+            mkdir -p "$2" && cd "$2"
+            {
+              git init -q . && git config http.extraheader "AUTHORIZATION: basic $ENTETE" &&
+              git fetch -q --no-tags --depth 1 https://github.com/pierridotite/Hortenia "$1" &&
+              git checkout -q --detach FETCH_HEAD
+              CODE=$?
+              git config --unset http.extraheader
+            } >> "$GITHUB_WORKSPACE/resultats/code.log" 2>&1
+            [ "${CODE:-1}" = 0 ] || { echo "lecture du dépôt privé impossible (journal chiffré)"; exit 1; }
+          }
+          lire "$REF" "$RUNNER_TEMP/code"
+          if [ -n "${REF_APPLI:-}" ]; then lire "$REF_APPLI" "$RUNNER_TEMP/appli"; fi
+          echo "code lu"
+
+      - name: Préparer en parallèle (outils, build, script)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TESTS_JETON: ${{ secrets.TESTS_JETON }}
+        run: |
+          (
+            set -e
+            curl -fsSL "https://get.maestro.mobile.dev" | bash
+          ) > resultats/maestro-installation.log 2>&1 & A=$!
+          (
+            set -e
+            python3 outils/telecharger_build.py ios-simulateur app.tar.gz
+            mkdir -p app && tar xzf app.tar.gz -C app && rm app.tar.gz
+          ) > resultats/build.log 2>&1 & B=$!
+          (
+            set -e
+            [ "$SCRIPT_NEUF" = 1 ] || exit 0
+            APPLI="$RUNNER_TEMP/code"; [ -z "${REF_APPLI:-}" ] || APPLI="$RUNNER_TEMP/appli"
+            AVANT="$RUNNER_TEMP/code/tools/banc-messagerie/avant-paquet.sh"
+            cd "$APPLI/Frontend"
+            npm ci --no-audit --no-fund
+            [ ! -f "$AVANT" ] || bash "$AVANT" "$PWD"
+            mkdir -p "$RUNNER_TEMP/script"
+            NODE_ENV=production npx expo export:embed --platform ios --dev false --minify false --reset-cache \
+              --entry-file index.js --bundle-output "$RUNNER_TEMP/script/main.js" --assets-dest "$RUNNER_TEMP/script/fichiers"
+            node_modules/react-native/sdks/hermesc/osx-bin/hermesc -emit-binary -O -w -out "$RUNNER_TEMP/script/main.jsbundle" "$RUNNER_TEMP/script/main.js"
+            ls -la "$RUNNER_TEMP/script"
+          ) > resultats/script.log 2>&1 & C=$!
+          KO=0
+          wait $A || { echo "Maestro : ÉCHEC"; KO=1; }
+          wait $B || { echo "build : ÉCHEC"; KO=1; }
+          wait $C || { echo "script : ÉCHEC"; KO=1; }
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+          exit $KO
+
+      - name: Poser le script
+        if: ${{ env.SCRIPT_NEUF == '1' }}
+        run: |
+          APPDIR=$(find app -maxdepth 3 -name "*.app" -type d | head -1)
+          { ls -la "$APPDIR/main.jsbundle"; cp "$RUNNER_TEMP/script/main.jsbundle" "$APPDIR/main.jsbundle"
+            cp -R "$RUNNER_TEMP/script/fichiers/" "$APPDIR/"; ls -la "$APPDIR/main.jsbundle"; } >> resultats/script.log 2>&1
+          codesign --force --sign - "$APPDIR" >> resultats/script.log 2>&1 || true
+
+      - name: Simulateur en français
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$XC"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          python3 outils/ios/simulateur.py "$APPAREIL_VOULU" 26 > "$RUNNER_TEMP/sim.env"
+          cat "$RUNNER_TEMP/sim.env" | tee -a "$GITHUB_ENV"
+          UDID=$(grep '^UDID=' "$RUNNER_TEMP/sim.env" | cut -d= -f2)
+          bash outils/ios/apple-muet.sh
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+          d() { xcrun simctl spawn "$UDID" defaults write "$@"; }
+          d -g AppleLanguages -array fr-FR
+          d -g AppleLocale -string fr_FR
+          d -g AppleKeyboards -array "fr_FR@sw=AZERTY-French;hw=Automatic" "en_US@sw=QWERTY;hw=US"
+          for k in KeyboardAutocapitalization KeyboardAutocorrection KeyboardPrediction KeyboardCheckSpelling; do d com.apple.Preferences $k -bool NO; done
+          for k in DidShowContinuousPathIntroduction KeyboardDidShowProductivityTutorial DidShowGestureKeyboardIntroduction; do d com.apple.Preferences $k -bool YES; done
+          xcrun simctl shutdown "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+
+      - name: Parcours 1
+        if: ${{ !cancelled() && env.UDID != '' }}
+        timeout-minutes: 34
+        run: bash outils/ios/parcours.sh 1
+
+      - name: Chiffrer 1
+        if: ${{ always() && env.UDID != '' }}
+        run: bash outils/ios/chiffrer-parcours.sh 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-chiffres-hors-production-ios-1
+          path: resultats.chiffres/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Parcours 2
+        if: ${{ !cancelled() && env.UDID != '' }}
+        timeout-minutes: 18
+        run: bash outils/ios/parcours.sh 2
+
+      - name: Chiffrer 2
+        if: ${{ always() && env.UDID != '' }}
+        run: bash outils/ios/chiffrer-parcours.sh 2
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-chiffres-hors-production-ios-2
+          path: resultats.chiffres/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Parcours 3
+        if: ${{ !cancelled() && env.UDID != '' }}
+        timeout-minutes: 18
+        run: bash outils/ios/parcours.sh 3
+
+      - name: Chiffrer 3
+        if: ${{ always() && env.UDID != '' }}
+        run: bash outils/ios/chiffrer-parcours.sh 3
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-chiffres-hors-production-ios-3
+          path: resultats.chiffres/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Parcours suivants
+        if: ${{ !cancelled() && env.UDID != '' }}
+        timeout-minutes: 40
+        run: bash outils/ios/parcours.sh 4
+
+      - name: Chiffrer 4
+        if: ${{ always() && env.UDID != '' }}
+        run: bash outils/ios/chiffrer-parcours.sh 4
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-chiffres-hors-production-ios-4
+          path: resultats.chiffres/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Journaux de la préparation
+        if: ${{ always() && env.UDID == '' }}
+        run: bash outils/chiffrer.sh
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && env.UDID == '' }}
+        with:
+          name: resultats-chiffres-hors-production-ios-journaux
+          path: resultats.chiffres/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Nettoyage
+        if: always()
+        run: rm -rf app resultats "$RUNNER_TEMP/code" "$RUNNER_TEMP/appli" "$RUNNER_TEMP/script"

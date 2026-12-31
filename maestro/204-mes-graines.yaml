@@ -1,0 +1,289 @@
+# 2.3.0 : un sachet, de l'ajout au retrait, devant et dos, bouton retour d'Android à chaque étape. Avant le serveur du 31/12, le dos et « Enregistrer » répondent un refus au-dessus du bouton.
+appId: com.hortenia.app
+name: 204 Mes graines
+---
+- addMedia:
+    - media/tomate.jpg
+    - media/pousses.jpg
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- launchApp:
+    stopApp: true
+    permissions:
+      camera: allow
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(Mon.carnet|Carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: a-0-carnet
+- scrollUntilVisible:
+    element:
+      text: ".*Ajouter.un.sachet.*"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- takeScreenshot: a-1-bas
+- tapOn:
+    text: ".*Ajouter.un.sachet.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-2-nouveau
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=a-2-nouveau"
+      EXIGE: "non"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: a-3-apres-retour
+- runFlow:
+    when:
+      notVisible: "Ranger.le.sachet"
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ".*Ajouter.un.sachet.*"
+          direction: DOWN
+          timeout: 10000
+          optional: true
+      - tapOn:
+          text: ".*Ajouter.un.sachet.*"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Photographier.le.devant.*"
+- runFlow:
+    file: sous/photo.yaml
+    env:
+      PH: "b"
+- tapOn:
+    text: "Voir.le.devant.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: b-4-en-grand
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Fermer.*"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: b-5-apres-retour
+- tapOn:
+    text: "Tomate,.radis.*|Plante.du.sachet"
+- inputText: "Tomate"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: c-1-suggestions
+- hideKeyboard:
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Tomate.cerise"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: c-2-choisie
+- tapOn:
+    text: "Ranger.le.sachet"
+- extendedWaitUntil:
+    visible: "Mes.graines"
+    timeout: 15000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: c-3-range
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=c-3-range"
+      EXIGE: "non"
+- tapOn:
+    text: ".*Sous.abri.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: d-1-sachet
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=d-1-sachet"
+      EXIGE: "non"
+- tapOn:
+    text: "Variété.du.sachet|Cœur.de.bœuf.*"
+    optional: true
+- inputText: "Noire"
+- hideKeyboard:
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Changer|Choisir.une.date|Semer.à.nouveau"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: d-2-date
+- tapOn:
+    text: "OK|Confirmer|Valider"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: d-3-date-choisie
+- tapOn:
+    text: "Photographier.le.dos.*"
+    optional: true
+- runFlow:
+    file: sous/photo.yaml
+    env:
+      PH: "d-dos"
+- tapOn:
+    text: "Enregistrer"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: d-4-enregistre
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=d-4"
+      EXIGE: "non"
+- runFlow:
+    when:
+      notVisible: "Retirer.le.sachet"
+    commands:
+      - tapOn:
+          text: ".*Sous.abri.*"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: e-0-rouvert
+- tapOn:
+    text: "Voir.le.dos.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: e-1-dos-en-grand
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Fermer.*"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: e-1-apres-retour
+- scrollUntilVisible:
+    element:
+      text: "Retirer.le.sachet"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "Retirer.le.sachet"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: e-2-question
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Annuler"
+          index: 0
+          optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: e-3-apres-retour
+- tapOn:
+    text: "Retirer.le.sachet"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Retirer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e-4-retire
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=e-4"
+      EXIGE: "non"

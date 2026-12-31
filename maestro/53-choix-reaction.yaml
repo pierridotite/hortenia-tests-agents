@@ -1,0 +1,98 @@
+# 2.1.0 (159) : un toucher sur le cœur met « J'aime » et ouvre les six réactions ; en sortir le garde. RÈGLE de Pierre : les tests
+# ne publient rien, pas même un « J'aime ». Le serveur est donc coupé pour de bon AVANT le toucher (/couper de doigt.py) ;
+# si la coupure n'est pas sûre, le parcours s'arrête là. Ne jamais enlever cette ligne.
+appId: com.hortenia.app
+name: 53 Choix des réactions
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: w-1-fil
+- scrollUntilVisible:
+    element:
+      text: "Réagir.*"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: w-2-publication
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/couper?nom=coupe"
+- tapOn:
+    text: "Réagir.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: w-3-choix
+- assertVisible: "Bravo.*"
+- assertVisible: "Courage.*"
+- tapOn:
+    point: "50%,8%"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- takeScreenshot: w-4-ferme
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1000
+    optional: true
+- takeScreenshot: w-4-ferme-apres
+- assertNotVisible: "Bravo.*"
+- runFlow:
+    when:
+      visible: "Ma.réaction.*"
+    commands:
+      - tapOn:
+          text: "Ma.réaction.*"
+          index: 0
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - takeScreenshot: w-5-mienne
+      - tapOn:
+          text: "Courage.*"
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 1000
+          optional: true
+      - takeScreenshot: w-6-courage
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- takeScreenshot: w-7-plus-tard
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 45000
+    optional: true
+- takeScreenshot: w-8-minute
+- tapOn:
+    text: "OK|Fermer|D.accord"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: w-9-fin

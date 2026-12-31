@@ -1,0 +1,57 @@
+# 2.3.0 : le décor du Jardin touché au doigt, puis activé par un clavier : l'appli reste-t-elle là ?
+appId: com.hortenia.app
+name: 197 Le décor au doigt et au clavier
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    point: "30%,40%"
+    retryTapIfNoChange: false
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-0-doigt
+- tapOn:
+    point: "60%,52%"
+    retryTapIfNoChange: false
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-1-doigt
+- tapOn:
+    point: "45%,58%"
+    retryTapIfNoChange: false
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: k-2-doigt
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 15000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/clavier?n=40&nom=k-clavier"
+      EXIGE: "non"
+- takeScreenshot: k-9-apres
+- assertVisible: "Voir le plan de mon jardin"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/touches?n=60&graine=1&nom=t-un"
+      EXIGE: "non"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/touches?n=60&graine=2&nom=t-deux"
+      EXIGE: "non"

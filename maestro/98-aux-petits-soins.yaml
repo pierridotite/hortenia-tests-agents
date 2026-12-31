@@ -1,0 +1,1213 @@
+# 2.1.0 (162) : les cinq leçons d'intérieur jouées jusqu'au bout, la tâche de chacune ajoutée au Planning.
+appId: com.hortenia.app
+name: 98 Aux petits soins
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: a-0-apprendre
+- openLink: com.hortenia.app://cours/bouts_secs
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: a-b-0
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 30
+    while:
+      notVisible:
+        id: "lecteur-fete-.*"
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-commencer"
+          commands:
+            - tapOn:
+                id: "lecteur-commencer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-suivant"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-b-${output.n}"
+            - tapOn:
+                id: "lecteur-suivant"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-ordre-0"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-b-${output.n}"
+            - tapOn:
+                id: "lecteur-ordre-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-4"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-place"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-b-${output.n}"
+            - tapOn:
+                id: "lecteur-place"
+                point: "66%,49%"
+                retryTapIfNoChange: false
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-paire-g-0"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-b-${output.n}"
+            - tapOn:
+                id: "lecteur-paire-g-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-regler"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-b-${output.n}"
+            - swipe:
+                from:
+                  id: "lecteur-regler"
+                direction: LEFT
+                duration: 700
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-b-${output.n}"
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-option-1"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-b-${output.n}"
+            - tapOn:
+                id: "lecteur-option-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-verifier"
+          commands:
+            - tapOn:
+                id: "lecteur-verifier"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-continuer"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-b-${output.n}"
+            - tapOn:
+                id: "lecteur-continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: a-b-fete
+- tapOn:
+    id: "lecteur-fete-continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: a-b-chez-vous
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-ajouter"
+    commands:
+      - tapOn:
+          id: "lecteur-ajouter"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: a-b-ajoute
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- openLink: com.hortenia.app://cours/petites_betes
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: a-p-0
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 30
+    while:
+      notVisible:
+        id: "lecteur-fete-.*"
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-commencer"
+          commands:
+            - tapOn:
+                id: "lecteur-commencer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-suivant"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-p-${output.n}"
+            - tapOn:
+                id: "lecteur-suivant"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-ordre-0"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-p-${output.n}"
+            - tapOn:
+                id: "lecteur-ordre-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-4"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-place"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-p-${output.n}"
+            - tapOn:
+                id: "lecteur-place"
+                point: "66%,49%"
+                retryTapIfNoChange: false
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-paire-g-0"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-p-${output.n}"
+            - tapOn:
+                id: "lecteur-paire-g-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-regler"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-p-${output.n}"
+            - swipe:
+                from:
+                  id: "lecteur-regler"
+                direction: LEFT
+                duration: 700
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-p-${output.n}"
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-option-1"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-p-${output.n}"
+            - tapOn:
+                id: "lecteur-option-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-verifier"
+          commands:
+            - tapOn:
+                id: "lecteur-verifier"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-continuer"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-p-${output.n}"
+            - tapOn:
+                id: "lecteur-continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: a-p-fete
+- tapOn:
+    id: "lecteur-fete-continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: a-p-chez-vous
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-ajouter"
+    commands:
+      - tapOn:
+          id: "lecteur-ajouter"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: a-p-ajoute
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- openLink: com.hortenia.app://cours/engrais_interieur
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: a-e-0
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 30
+    while:
+      notVisible:
+        id: "lecteur-fete-.*"
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-commencer"
+          commands:
+            - tapOn:
+                id: "lecteur-commencer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-suivant"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-e-${output.n}"
+            - tapOn:
+                id: "lecteur-suivant"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-ordre-0"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-e-${output.n}"
+            - tapOn:
+                id: "lecteur-ordre-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-4"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-place"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-e-${output.n}"
+            - tapOn:
+                id: "lecteur-place"
+                point: "66%,49%"
+                retryTapIfNoChange: false
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-paire-g-0"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-e-${output.n}"
+            - tapOn:
+                id: "lecteur-paire-g-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-regler"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-e-${output.n}"
+            - swipe:
+                from:
+                  id: "lecteur-regler"
+                direction: LEFT
+                duration: 700
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-e-${output.n}"
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-option-1"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-e-${output.n}"
+            - tapOn:
+                id: "lecteur-option-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-verifier"
+          commands:
+            - tapOn:
+                id: "lecteur-verifier"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-continuer"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-e-${output.n}"
+            - tapOn:
+                id: "lecteur-continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: a-e-fete
+- tapOn:
+    id: "lecteur-fete-continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: a-e-chez-vous
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-ajouter"
+    commands:
+      - tapOn:
+          id: "lecteur-ajouter"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: a-e-ajoute
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- openLink: com.hortenia.app://cours/plantes_sures
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: a-s-0
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 30
+    while:
+      notVisible:
+        id: "lecteur-fete-.*"
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-commencer"
+          commands:
+            - tapOn:
+                id: "lecteur-commencer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-suivant"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-s-${output.n}"
+            - tapOn:
+                id: "lecteur-suivant"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-ordre-0"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-s-${output.n}"
+            - tapOn:
+                id: "lecteur-ordre-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-4"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-place"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-s-${output.n}"
+            - tapOn:
+                id: "lecteur-place"
+                point: "66%,49%"
+                retryTapIfNoChange: false
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-paire-g-0"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-s-${output.n}"
+            - tapOn:
+                id: "lecteur-paire-g-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-regler"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-s-${output.n}"
+            - swipe:
+                from:
+                  id: "lecteur-regler"
+                direction: LEFT
+                duration: 700
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-s-${output.n}"
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-option-1"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-s-${output.n}"
+            - tapOn:
+                id: "lecteur-option-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-verifier"
+          commands:
+            - tapOn:
+                id: "lecteur-verifier"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-continuer"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-s-${output.n}"
+            - tapOn:
+                id: "lecteur-continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: a-s-fete
+- tapOn:
+    id: "lecteur-fete-continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: a-s-chez-vous
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-ajouter"
+    commands:
+      - tapOn:
+          id: "lecteur-ajouter"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: a-s-ajoute
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- openLink: com.hortenia.app://cours/plante_neuve
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Ouvrir|Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "lecteur-(suivant|commencer)"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: a-n-0
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 30
+    while:
+      notVisible:
+        id: "lecteur-fete-.*"
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-commencer"
+          commands:
+            - tapOn:
+                id: "lecteur-commencer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-suivant"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-n-${output.n}"
+            - tapOn:
+                id: "lecteur-suivant"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-ordre-0"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-n-${output.n}"
+            - tapOn:
+                id: "lecteur-ordre-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-ordre-4"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-place"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-n-${output.n}"
+            - tapOn:
+                id: "lecteur-place"
+                point: "66%,49%"
+                retryTapIfNoChange: false
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-paire-g-0"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-n-${output.n}"
+            - tapOn:
+                id: "lecteur-paire-g-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-0"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-2"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-g-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - tapOn:
+                id: "lecteur-paire-d-3"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-regler"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-n-${output.n}"
+            - swipe:
+                from:
+                  id: "lecteur-regler"
+                direction: LEFT
+                duration: 700
+            - waitForAnimationToEnd:
+                timeout: 1000
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-n-${output.n}"
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-option-1"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-n-${output.n}"
+            - tapOn:
+                id: "lecteur-option-1"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 1000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-verifier"
+          commands:
+            - tapOn:
+                id: "lecteur-verifier"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+      - runFlow:
+          when:
+            visible:
+              id: "lecteur-continuer"
+          commands:
+            - evalScript: ${output.n = (output.n || 0) + 1}
+            - takeScreenshot: "a-n-${output.n}"
+            - tapOn:
+                id: "lecteur-continuer"
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 2000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: a-n-fete
+- tapOn:
+    id: "lecteur-fete-continuer"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: a-n-chez-vous
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-ajouter"
+    commands:
+      - tapOn:
+          id: "lecteur-ajouter"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: a-n-ajoute
+- runFlow:
+    when:
+      visible:
+        id: "lecteur-ouvrir"
+    commands:
+      - tapOn:
+          id: "lecteur-ouvrir"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 6000
+      - takeScreenshot: a-n-ouvert
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: a-9-planning
+- swipe:
+    start: "50%,72%"
+    end: "50%,35%"
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: a-9-planning-bas

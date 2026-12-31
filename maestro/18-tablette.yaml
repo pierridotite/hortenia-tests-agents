@@ -1,0 +1,71 @@
+# 2.1.0 (148) : sur iPad, l'accueil, le Jardin, la fiche d'une plante, « Ajouter des plantes », debout puis couché.
+appId: com.hortenia.app
+name: 18 Tablette
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t-1-jardin
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t-1-jardin-couche
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: t-2-carnet
+- tapOn: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t-3-plante
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn: "(.*[,.] )?(Mon.carnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- scrollUntilVisible:
+    element:
+      text: "Ajouter.une.plante"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Ajouter.une.plante"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: t-4-ajouter
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t-4-ajouter-couche
+- setOrientation: PORTRAIT
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn: "(.*[,.] )?(Planning)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: t-5-planning
+- tapOn: "(.*[,.] )?(Apprendre)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t-6-apprendre

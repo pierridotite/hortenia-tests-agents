@@ -1,0 +1,132 @@
+# 2.3.0 (174, 181) : une serre, un soir de pluie, avec vingt gestes déjà faits (sa guirlande le long du toit) ; puis le lendemain soir, où le ver de terre sort de sa motte. Android : l'heure du téléphone avance.
+appId: com.hortenia.app
+name: 215 Guirlande de la serre et ver de terre
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=900&nom=a-premier"
+      EXIGE: "non"
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Serre.*"
+      P1: "Tomate"
+      P2: "Poivron"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "oui"
+      COIN2: "Jardin.*"
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/gestes?cles=s:s:tour,o:s:oiseaux,r:s:poireau,s:s:poussiere,s:s:tour,o:s:oiseaux,r:s:poireau,s:s:poussiere,s:s:tour,o:s:oiseaux,r:s:poireau,s:s:poussiere,s:s:tour,o:s:oiseaux,r:s:poireau,s:s:poussiere,s:s:tour,o:s:oiseaux,r:s:poireau,s:s:poussiere,s:s:tour,o:s:oiseaux,r:s:poireau,s:s:poussiere&ilya=3"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=8&pas=900&nom=b-guirlande"
+      EXIGE: "non"
+- takeScreenshot: b-guirlande
+- tapOn:
+    text: "(La.chouette|Le.ver.de.terre).*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: b-chouette
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=1"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=24"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=8&pas=900&nom=c-ver"
+      EXIGE: "non"
+- takeScreenshot: c-ver
+- tapOn:
+    text: "(La.chouette|Le.ver.de.terre).*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: c-ver-touche
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/avance?jours=2"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/heure?avance=24"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=8&pas=900&nom=d-ver"
+      EXIGE: "non"
+- takeScreenshot: d-ver

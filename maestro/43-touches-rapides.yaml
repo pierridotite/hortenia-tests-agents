@@ -1,0 +1,107 @@
+# 2.1.0 (154) : cinq fois la même plante, quatre fois une autre, au plus vite ; « En rangs » repart du rang
+# déjà posé ; un bac de 2 × 1 m et ses mesures ; la 3D de décembre derrière son voile (cassissier nu).
+appId: com.hortenia.app
+name: 43 Touches rapides et rangs
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: sous/plan-mesures.yaml
+    env:
+      LARG: "8"
+      LONG: "5"
+- tapOn:
+    text: "Ajouter.:.Ail.*"
+    repeat: 5
+    delay: 90
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-1-cinq
+- tapOn:
+    text: "Ajouter.:.Cresson.*"
+    repeat: 4
+    delay: 90
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-2-quatre
+- tapOn:
+    text: "En rangs"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-3-en-rangs
+- tapOn:
+    text: "Augmenter.:.Nombre"
+- tapOn:
+    text: "Augmenter.:.Nombre"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: r-3-deux-de-plus
+- tapOn:
+    text: "Poser.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-4-pose
+- tapOn:
+    text: "Annuler la pose"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-4-pose-annulee
+- tapOn:
+    text: "Ajouter.:.Cassis.*"
+    repeat: 2
+    delay: 90
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-5-cassissiers
+- tapOn:
+    text: "Bacs et pots"
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Ajouter.:.Bac.2.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: r-6-bac
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/etat?nom=r-7-avant"
+      EXIGE: "non"
+- tapOn: "Retour"
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "Autres actions"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: r-7-rouvert
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/memes?a=r-7-avant&b=r-7-rouvert"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(3D)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 9000
+- takeScreenshot: r-8-3d

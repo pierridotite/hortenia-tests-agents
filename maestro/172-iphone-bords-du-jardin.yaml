@@ -1,0 +1,259 @@
+# 2.2.0 (169 et 176) : iPhone : le doigt tire le jardin puis reste posé, aux deux bouts ; le décor continue. Puis le chemin des leçons, tiré vers le bas. De nuit : decale=.
+appId: com.hortenia.app
+name: 172 iPhone, le jardin tiré au-delà de ses bords
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: "Balcon.*"
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- swipe:
+    start: "15%,45%"
+    end: "95%,45%"
+    duration: 250
+- swipe:
+    start: "15%,45%"
+    end: "95%,45%"
+    duration: 250
+- swipe:
+    start: "15%,45%"
+    end: "95%,45%"
+    duration: 250
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/elastique?dx=310&nom=r-1-potager-balcon-debut"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/elastique?dx=-310&nom=r-1-potager-balcon-fin"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Intérieur"
+      P1: "Monstera"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: "Balcon.*"
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- swipe:
+    start: "15%,45%"
+    end: "95%,45%"
+    duration: 250
+- swipe:
+    start: "15%,45%"
+    end: "95%,45%"
+    duration: 250
+- swipe:
+    start: "15%,45%"
+    end: "95%,45%"
+    duration: 250
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/elastique?dx=310&nom=r-2-salon-balcon-debut"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/elastique?dx=-310&nom=r-2-salon-balcon-fin"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Arbres"
+      P1: "Pommier"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: "Serre"
+      COIN3: ""
+      COIN4: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- swipe:
+    start: "15%,45%"
+    end: "95%,45%"
+    duration: 250
+- swipe:
+    start: "15%,45%"
+    end: "95%,45%"
+    duration: 250
+- swipe:
+    start: "15%,45%"
+    end: "95%,45%"
+    duration: 250
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/elastique?dx=310&nom=r-3-arbres-serre-debut"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- swipe:
+    start: "90%,45%"
+    end: "5%,45%"
+    duration: 250
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/elastique?dx=-310&nom=r-3-arbres-serre-fin"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: "50%,35%"
+    end: "50%,90%"
+    duration: 300
+- swipe:
+    start: "50%,35%"
+    end: "50%,90%"
+    duration: 300
+- swipe:
+    start: "50%,35%"
+    end: "50%,90%"
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/elastique?dx=0&y=0.3&dy=330&nom=r-4-chemin"
+      EXIGE: "non"

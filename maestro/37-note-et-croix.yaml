@@ -1,0 +1,115 @@
+# 2.1.0 (152) : l'offre et son avis (capture de l'accueil), puis une note modifiée et fermée avec la croix :
+# « Enregistrer la note ? », les deux réponses. Une note rouverte sans rien changer se ferme sans question.
+appId: com.hortenia.app
+name: 37 Note et croix
+---
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?((Mon.)?[Cc]arnet)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    text: "(.*[,.] )?(Ail|Cresson.alénois|Cassissier|Échalote.*)([,.] .*)?"
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Ajouter.:.Note.*"
+- extendedWaitUntil:
+    visible: "Nouvelle.note"
+    timeout: 10000
+- inputText: "Note a garder"
+- takeScreenshot: n-1-ecrite
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: n-1-question
+- assertVisible: "Enregistrer.la.note.*"
+- tapOn:
+    text: "Enregistrer"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: n-1-enregistree
+- assertVisible: ".*Note.a.garder.*"
+- tapOn:
+    text: ".*Note.a.garder.*"
+- waitForAnimationToEnd:
+    timeout: 4000
+- inputText: " et plus"
+- takeScreenshot: n-2-modifiee
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: n-2-question
+- tapOn:
+    text: "Quitter.sans.enregistrer"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: n-2-quittee
+- assertNotVisible: ".*et plus.*"
+- assertVisible: ".*Note.a.garder.*"
+- tapOn:
+    text: ".*Note.a.garder.*"
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "Fermer"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: n-3-sans-changement
+- assertNotVisible: "Enregistrer.la.note.*"
+- assertVisible: ".*Note.a.garder.*"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: ".*Note.a.garder.*"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - inputText: " encore"
+      - back
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: n-4-retour-1
+      - runFlow:
+          when:
+            notVisible: "Enregistrer.la.note.*"
+          commands:
+            - back
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - takeScreenshot: n-4-retour-2
+      - tapOn: "Enregistrer"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: n-4-gardee
+      - assertVisible: ".*encore.*"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000

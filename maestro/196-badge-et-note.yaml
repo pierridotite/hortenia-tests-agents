@@ -1,0 +1,72 @@
+# 2.3.0 : « Écrire ma note » touché juste après une case cochée, pendant que le badge arrive : la page de la note est-elle vide ?
+appId: com.hortenia.app
+name: 196 Badge et note en même temps
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "Écrire.ma.note.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: n-0-planning
+- tapOn:
+    text: ".*Faire.le.tour.du.jardin.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- tapOn:
+    text: "Écrire.ma.note.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- takeScreenshot: n-1-aussitot
+- extendedWaitUntil:
+    visible: "Jamais.vu"
+    timeout: 5000
+    optional: true
+- takeScreenshot: n-2-cinq-secondes
+- inputText: "Soleil a midi pres du mur"
+- extendedWaitUntil:
+    visible: "Jamais.vu"
+    timeout: 8000
+    optional: true
+- takeScreenshot: n-3-ecrite
+- tapOn:
+    text: "Enregistrer.*"
+    optional: true
+- extendedWaitUntil:
+    visible: "Jamais.vu"
+    timeout: 5000
+    optional: true
+- takeScreenshot: n-4-enregistree
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Continuer"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: n-5-badge-ferme
+- back
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: n-6-retour
