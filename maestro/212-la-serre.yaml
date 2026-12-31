@@ -129,12 +129,12 @@ name: 212 La serre
 - takeScreenshot: d-3-en-automne
 - scrollUntilVisible:
     element:
-      text: "En.hiver"
+      text: "Sous.la.neige"
     direction: RIGHT
     timeout: 4000
     optional: true
 - tapOn:
-    text: "En.hiver"
+    text: "Sous.la.neige"
     index: 0
     optional: true
 - waitForAnimationToEnd:
