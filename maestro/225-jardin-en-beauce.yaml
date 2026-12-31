@@ -1,4 +1,4 @@
-# 2.3.0 (175, 182) : le fond du Jardin suit le lieu : un jardin et une serre dans un hameau de Beauce (campagne), puis la carte postale.
+# 2.3.0 (175, 182) : le fond du Jardin suit le lieu : un jardin et une serre dans un hameau de Lozère (campagne), puis la carte postale.
 appId: com.hortenia.app
 name: 225 Jardin en Beauce
 ---
@@ -12,8 +12,8 @@ name: 225 Jardin en Beauce
       P1: "Tomate"
       P2: "Basilic"
       DEJA: "non"
-      VILLE: "Montainville"
-      VILLE_DETAIL: ".*Vov.ens.*"
+      VILLE: "Route de Finiels"
+      VILLE_DETAIL: ".*Montvert.*"
       GARDE: "non"
       COUPE: ""
 - extendedWaitUntil:
