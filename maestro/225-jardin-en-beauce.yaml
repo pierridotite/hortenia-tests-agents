@@ -13,7 +13,7 @@ name: 225 Jardin en Beauce
       P2: "Basilic"
       DEJA: "non"
       VILLE: "Montainville"
-      VILLE_DETAIL: ".*Eure-et-Loir.*"
+      VILLE_DETAIL: ".*Vov.ens.*"
       GARDE: "non"
       COUPE: ""
 - extendedWaitUntil:
