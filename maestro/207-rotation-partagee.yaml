@@ -336,9 +336,20 @@ name: 207 Rotation d'un jardin partagé
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: v-4-notifications
-- tapOn:
-    text: "Rejoindre"
-    index: 0
+# iPhone : la ligne entière est un seul élément pour le lecteur d'écran, on touche le bouton à sa place
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "31%,35%"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Rejoindre"
+          index: 0
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: v-4-acceptee
