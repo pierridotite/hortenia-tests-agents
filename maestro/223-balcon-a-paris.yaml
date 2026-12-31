@@ -1,0 +1,112 @@
+# 2.3.0 (175, 182) : le fond du Jardin suit le lieu : un balcon et un jardin à Paris (ville), puis la carte postale.
+appId: com.hortenia.app
+name: 223 Balcon à Paris
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Balcon.*"
+      COIN2: "Jardin.*"
+      COIN3: ""
+      COIN4: ""
+      P1: "Tomate"
+      P2: "Basilic"
+      DEJA: "non"
+      VILLE: "Paris"
+      VILLE_DETAIL: "Paris, France|Île-de-France.*|.*France.*"
+      GARDE: "non"
+      COUPE: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=a-arrive"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=700&nom=b-rouvert"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=700&nom=c-autre"
+      EXIGE: "non"
+- tapOn:
+    text: "Partager.mon.jardin|Partager.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: d-0-carte
+- swipe:
+    from:
+      text: "En.été"
+    direction: LEFT
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "En.automne"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: d-1-automne
+- swipe:
+    from:
+      text: "En.automne"
+    direction: LEFT
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Sous.la.neige"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: d-2-neige
+- swipe:
+    from:
+      text: "Sous.la.neige"
+    direction: LEFT
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "La.nuit"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: d-3-nuit

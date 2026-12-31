@@ -30,6 +30,11 @@ name: 189 La lumière, dix ouvertures
     env:
       GESTE: "/film?n=6&pas=900&nom=b-jardin"
       EXIGE: "non"
+# dix secondes au moins avant d’arrêter l’appli, sinon la lumière s’éteint un jour (175, 182)
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
 - launchApp: # à la deuxième ouverture, une question sur la mesure des publicités : la fermer d'abord
     stopApp: true
 - extendedWaitUntil:
@@ -106,7 +111,7 @@ name: 189 La lumière, dix ouvertures
       - runScript:
           file: js/doigt.js
           env:
-            GESTE: "/ouvertures?n=3&nom=e-calme"
+            GESTE: "/ouvertures?n=3&reste=12&nom=e-calme"
             EXIGE: "non"
       - runScript:
           file: js/doigt.js

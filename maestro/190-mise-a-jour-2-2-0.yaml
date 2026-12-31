@@ -295,7 +295,7 @@ name: 190 De la 2.2.0 à la 2.3.0
     stopApp: true
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 12000
+    timeout: 22000
     optional: true
 - takeScreenshot: u-b0-ouverture
 - launchApp:

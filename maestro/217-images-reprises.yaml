@@ -1,0 +1,486 @@
+# 2.3.0 : les images d'une page quittée pendant qu'elles arrivent ne passent pas sur une autre. Une page pleine de photos s'ouvre,
+# se quitte aussitôt, et le Jardin est filmé : chaque nuage, chaque plante a gardé son dessin.
+appId: com.hortenia.app
+name: 217 Images reprises
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Laitue"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "oui"
+      COIN2: "Balcon.*"
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=4&pas=450&nom=a-arrive"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=4&pas=450&nom=b-ouvert"
+      EXIGE: "non"
+- tapOn:
+    text: "Fiches.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p01-fich"
+      EXIGE: "non"
+- runFlow:
+    when:
+      visible: "Retour"
+    commands:
+      - tapOn:
+          text: "Retour"
+          index: 0
+          retryTapIfNoChange: false
+          optional: true
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q01-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p02-comm"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q02-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p03-prof"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q03-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p04-appr"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q04-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "Fiches.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p05-fich"
+      EXIGE: "non"
+- runFlow:
+    when:
+      visible: "Retour"
+    commands:
+      - tapOn:
+          text: "Retour"
+          index: 0
+          retryTapIfNoChange: false
+          optional: true
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q05-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p06-comm"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q06-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p07-prof"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q07-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p08-appr"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q08-jardin"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=4&pas=450&nom=r2-rouvert"
+      EXIGE: "non"
+- tapOn:
+    text: "Fiches.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p09-fich"
+      EXIGE: "non"
+- runFlow:
+    when:
+      visible: "Retour"
+    commands:
+      - tapOn:
+          text: "Retour"
+          index: 0
+          retryTapIfNoChange: false
+          optional: true
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q09-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p10-comm"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q10-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q11-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p12-appr"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q12-jardin"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=4&pas=450&nom=r3-rouvert"
+      EXIGE: "non"
+- tapOn:
+    text: "Fiches.*"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p13-fich"
+      EXIGE: "non"
+- runFlow:
+    when:
+      visible: "Retour"
+    commands:
+      - tapOn:
+          text: "Retour"
+          index: 0
+          retryTapIfNoChange: false
+          optional: true
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q13-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p14-comm"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q14-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q15-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- swipe:
+    start: "50%,75%"
+    end: "50%,25%"
+    duration: 160
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=450&nom=p16-appr"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=450&nom=q16-jardin"
+      EXIGE: "non"
+- takeScreenshot: z-fin

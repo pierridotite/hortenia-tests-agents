@@ -604,7 +604,7 @@ def ouvertures(q):
             time.sleep(0.2)
         p1 = processus()[0]
         photo(f"{q['nom']}-{k}-a")
-        time.sleep(float(q.get("reste", 6)))
+        time.sleep(float(q.get("reste", 12)))
         photo(f"{q['nom']}-{k}-b")
         p2 = processus()[0]
         faits.append({"jardin": vu, "tourne": bool(p1) and p1 == p2})
