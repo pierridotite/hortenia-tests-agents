@@ -1,0 +1,382 @@
+# 2.3.0 : avant la toute première question envoyée à l'IA, l'appli dit où elle part et attend un accord. « Plus tard » garde la
+# question et n'envoie rien ; la page de confidentialité s'ouvre et l'on revient ; « D'accord » envoie, et la question ne se repose plus.
+# Serveur d'essai, réponses inventées. Rien n'est publié.
+appId: com.hortenia.app
+name: 219 L'accord avant la première question
+---
+- addMedia:
+    - media/pousses.jpg
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(Vera)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: a-1-vera
+- tapOn:
+    text: ".*[Pp]osez.votre.question.*"
+    index: 0
+- inputText: "Quand semer mes tomates ?"
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: a-2-ecrite
+- tapOn:
+    text: ".*Envoyer.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Vera.est.une.IA"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: a-3-boite
+- tapOn:
+    text: "Plus.tard"
+    index: 0
+- extendedWaitUntil:
+    notVisible: "Vera.est.une.IA"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: a-4-plus-tard
+- extendedWaitUntil:
+    visible: ".*Quand.semer.mes.tomates.*"
+    timeout: 5000
+- tapOn:
+    text: ".*Envoyer.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Vera.est.une.IA"
+    timeout: 20000
+- tapOn:
+    text: ".*onfidentialité.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- takeScreenshot: a-5-page
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- takeScreenshot: a-6-revenu
+- extendedWaitUntil:
+    visible: "Vera.est.une.IA"
+    timeout: 10000
+- tapOn:
+    text: "D.accord"
+    index: 0
+- extendedWaitUntil:
+    notVisible: "Vera.est.une.IA"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- takeScreenshot: a-7-envoyee
+- extendedWaitUntil:
+    notVisible: ".*réfléchit.*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: a-8-reponse
+- tapOn:
+    text: ".*[Pp]osez.votre.question.*"
+    index: 0
+- inputText: "Et mes laitues ?"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: ".*Envoyer.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- assertNotVisible: "Vera.est.une.IA"
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: a-9-deuxieme
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Vera)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- tapOn:
+    text: ".*[Pp]osez.votre.question.*"
+    index: 0
+- inputText: "Et mes radis ?"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: ".*Envoyer.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- assertNotVisible: "Vera.est.une.IA"
+- takeScreenshot: a-10-apres-relance
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    commands:
+      - tapOn:
+          text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+      - waitForAnimationToEnd:
+          timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Identifier)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Choisir.dans.la.galerie"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Photo.prise.*"
+          index: 0
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 50
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "(Photo|Image),.*"
+          index: 0
+          optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 9000
+    optional: true
+- assertNotVisible: "Vera.est.une.IA"
+- takeScreenshot: a-11-photo-sans-question
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: a-12-resultat
