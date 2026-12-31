@@ -12,8 +12,8 @@ name: 225 Jardin en Beauce
       P1: "Tomate"
       P2: "Basilic"
       DEJA: "non"
-      VILLE: "Villeneuve-Languedoc"
-      VILLE_DETAIL: "Eure-et-Loir.*|.*France.*"
+      VILLE: "Montainville"
+      VILLE_DETAIL: ".*Eure-et-Loir.*"
       GARDE: "non"
       COUPE: ""
 - extendedWaitUntil:
