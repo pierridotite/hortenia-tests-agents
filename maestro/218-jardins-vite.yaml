@@ -1,0 +1,465 @@
+# 2.3.0 : passer d'un jardin à l'autre, par la liste puis en glissant, à froid. Chaque nuage, chaque plante a gardé son dessin :
+# sur iPhone, une image demandée par la liste arrivait sur un nuage du jardin qu'on venait d'ouvrir.
+appId: com.hortenia.app
+name: 218 Jardins changés vite
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Laitue"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "oui"
+      COIN2: "Serre.*"
+      COIN3: "Balcon.*"
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=o1-ouvert"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l11-serre"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Mon.balcon)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l12-balcon"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l13-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l14-serre"
+      EXIGE: "non"
+- swipe:
+    start: "15%,40%"
+    end: "85%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g11-gauche"
+      EXIGE: "non"
+- swipe:
+    start: "85%,40%"
+    end: "15%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g12-droite"
+      EXIGE: "non"
+- swipe:
+    start: "85%,40%"
+    end: "15%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g13-droite"
+      EXIGE: "non"
+- swipe:
+    start: "15%,40%"
+    end: "85%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g14-gauche"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=o2-ouvert"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l21-serre"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Mon.balcon)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l22-balcon"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l23-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l24-serre"
+      EXIGE: "non"
+- swipe:
+    start: "15%,40%"
+    end: "85%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g21-gauche"
+      EXIGE: "non"
+- swipe:
+    start: "85%,40%"
+    end: "15%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g22-droite"
+      EXIGE: "non"
+- swipe:
+    start: "85%,40%"
+    end: "15%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g23-droite"
+      EXIGE: "non"
+- swipe:
+    start: "15%,40%"
+    end: "85%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g24-gauche"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=o3-ouvert"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l31-serre"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Mon.balcon)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l32-balcon"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l33-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l34-serre"
+      EXIGE: "non"
+- swipe:
+    start: "15%,40%"
+    end: "85%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g31-gauche"
+      EXIGE: "non"
+- swipe:
+    start: "85%,40%"
+    end: "15%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g32-droite"
+      EXIGE: "non"
+- swipe:
+    start: "85%,40%"
+    end: "15%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g33-droite"
+      EXIGE: "non"
+- swipe:
+    start: "15%,40%"
+    end: "85%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g34-gauche"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=o4-ouvert"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l41-serre"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Mon.balcon)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l42-balcon"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l43-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 1200
+- tapOn:
+    text: "(Ma.serre)(,.*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=350&nom=l44-serre"
+      EXIGE: "non"
+- swipe:
+    start: "15%,40%"
+    end: "85%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g41-gauche"
+      EXIGE: "non"
+- swipe:
+    start: "85%,40%"
+    end: "15%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g42-droite"
+      EXIGE: "non"
+- swipe:
+    start: "85%,40%"
+    end: "15%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g43-droite"
+      EXIGE: "non"
+- swipe:
+    start: "15%,40%"
+    end: "85%,40%"
+    duration: 180
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=g44-gauche"
+      EXIGE: "non"
+- takeScreenshot: z-fin
