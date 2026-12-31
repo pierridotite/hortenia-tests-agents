@@ -54,6 +54,12 @@ name: 215 Guirlande de la serre et ver de terre
       GESTE: "/film?n=8&pas=900&nom=b-guirlande"
       EXIGE: "non"
 - takeScreenshot: b-guirlande
+- tapOn:
+    text: "(La.chouette|Le.ver.de.terre).*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: b-chouette
 - runScript:
     file: js/serveur.js
     env:
@@ -86,6 +92,12 @@ name: 215 Guirlande de la serre et ver de terre
       GESTE: "/film?n=8&pas=900&nom=c-ver"
       EXIGE: "non"
 - takeScreenshot: c-ver
+- tapOn:
+    text: "(La.chouette|Le.ver.de.terre).*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: c-ver-touche
 - runScript:
     file: js/serveur.js
     env:
