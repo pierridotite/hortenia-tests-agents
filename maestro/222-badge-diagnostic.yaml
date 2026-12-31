@@ -1,0 +1,231 @@
+# 2.3.0 : « Vous avez fait votre premier diagnostic photo » ne vient plus après une simple identification ; il vient après un vrai diagnostic.
+# La plante identifiée d'abord, retour, aucune fête de diagnostic ; puis « Plante malade », retour, la fête arrive.
+# Serveur d'essai, réponses inventées. Rien n'est publié.
+appId: com.hortenia.app
+name: 222 Le badge du premier diagnostic
+---
+- addMedia:
+    - media/tomate.jpg
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    commands:
+      - tapOn:
+          text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+      - waitForAnimationToEnd:
+          timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Identifier)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Prendre.la.photo"
+          index: 0
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Choisir.dans.la.galerie"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 8000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - tapOn:
+                text: "Photo.prise.*"
+                index: 0
+                retryTapIfNoChange: false
+                waitToSettleTimeoutMs: 50
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - tapOn:
+                text: "(Photo|Image),.*"
+                index: 0
+                optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- runFlow:
+    when:
+      visible: "Vera.est.une.IA"
+    commands:
+      - tapOn:
+          text: "D.accord"
+          index: 0
+      - extendedWaitUntil:
+          notVisible: "Vera.est.une.IA"
+          timeout: 10000
+- extendedWaitUntil:
+    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.*|Ajouter.à.mon.jardin"
+    timeout: 60000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: d-1-identifiee
+- tapOn:
+    text: "Retour"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- takeScreenshot: d-2-retour
+- assertNotVisible: ".*premier.diagnostic.photo.*"
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
+- assertNotVisible: ".*premier.diagnostic.photo.*"
+- takeScreenshot: d-3-sans-fete
+- tapOn:
+    text: "(.*[,.] )?(Plante.malade|Diagnostiquer|Elle.est.malade|Malade)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Prendre.la.photo"
+          index: 0
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Choisir.dans.la.galerie"
+          index: 0
+      - waitForAnimationToEnd:
+          timeout: 8000
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 3000
+          optional: true
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - tapOn:
+                text: "Photo.prise.*"
+                index: 0
+                retryTapIfNoChange: false
+                waitToSettleTimeoutMs: 50
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - tapOn:
+                text: "(Photo|Image),.*"
+                index: 0
+                optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- tapOn:
+    text: "Lancer.le.diagnostic"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.*|Ajouter.à.mon.jardin"
+    timeout: 60000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: d-4-diagnostic
+- tapOn:
+    text: "Retour"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: ".*premier.diagnostic.photo.*"
+    timeout: 15000
+- takeScreenshot: d-5-fete

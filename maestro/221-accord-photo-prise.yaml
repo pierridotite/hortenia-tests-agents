@@ -1,0 +1,200 @@
+# 2.3.0, iPhone seulement, sur un build d'essai où le simulateur prend une photo factice : la page « La feuille est bien nette ? » s'en va,
+# puis la boîte de l'accord arrive par-dessus l'appareil. « Plus tard » rend l'appareil ; « D'accord » donne le diagnostic ; au retour, le badge.
+# Sur un build ordinaire, le simulateur n'allume jamais son déclencheur : ce parcours s'arrête à la première photo.
+appId: com.hortenia.app
+name: 221 L'accord après une photo prise sur iPhone
+---
+- addMedia:
+    - media/tomate.jpg
+- runFlow:
+    file: sous/arrivee.yaml
+    env:
+      CONTOUR: "non"
+      LIEU: "oui"
+      RECHERCHE: "non"
+      AUTRE: "non"
+      DEUX: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow: sous/compte.yaml
+- launchApp:
+    stopApp: true
+    permissions:
+      camera: allow
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 4000
+- scrollUntilVisible:
+    element:
+      text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Analyser|Diagnostic)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    commands:
+      - tapOn:
+          text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: c-0-appareil
+- tapOn:
+    text: "(.*[,.] )?(Plante.malade|Diagnostiquer|Elle.est.malade|Malade)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
+- takeScreenshot: c-1-malade
+- tapOn:
+    text: "Prendre.la.photo"
+    index: 0
+- extendedWaitUntil:
+    visible: "Lancer.le.diagnostic"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: c-2-verifier
+- tapOn:
+    text: "Lancer.le.diagnostic"
+    index: 0
+- extendedWaitUntil:
+    visible: "Vera.est.une.IA"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: c-3-boite
+- tapOn:
+    text: "Plus.tard"
+    index: 0
+- extendedWaitUntil:
+    notVisible: "Vera.est.une.IA"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2500
+- takeScreenshot: c-4-plus-tard
+- tapOn:
+    text: "Prendre.la.photo"
+    index: 0
+- extendedWaitUntil:
+    visible: "Lancer.le.diagnostic"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    text: "Lancer.le.diagnostic"
+    index: 0
+- extendedWaitUntil:
+    visible: "Vera.est.une.IA"
+    timeout: 20000
+- tapOn:
+    text: "D.accord"
+    index: 0
+- extendedWaitUntil:
+    notVisible: "Vera.est.une.IA"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- takeScreenshot: c-5-envoi
+- extendedWaitUntil:
+    visible: ".*Quelle.est.cette.plante.*|.*Plante.non.reconnue.*|Son.diagnostic|Cause.probable|Pas.de.diagnostic.sûr|.*gestes.avec.*|Voir.les.*|.*[Ee]n.bonne.santé.*|Aucun.problème.*|À.faire.*|Ajouter.à.mon.jardin"
+    timeout: 60000
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: c-6-resultat
+- tapOn:
+    text: "Retour"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: ".*premier.diagnostic.photo.*"
+    timeout: 15000
+- takeScreenshot: c-7-fete
+- tapOn:
+    text: "Continuer"
+    index: 0
+- extendedWaitUntil:
+    notVisible: ".*premier.diagnostic.photo.*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 2500
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- takeScreenshot: c-8-revenu
+- tapOn:
+    text: "(.*[,.] )?(Identifier)([,.] .*)?"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*)"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
+- tapOn:
+    text: "Prendre.la.photo"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 9000
+    optional: true
+- assertNotVisible: "Vera.est.une.IA"
+- takeScreenshot: c-9-identifier
