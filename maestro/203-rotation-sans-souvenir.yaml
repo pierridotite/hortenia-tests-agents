@@ -126,6 +126,7 @@ name: 203 Rotation, sans souvenir
       text: "Courgette([,.] .*)?"
     direction: DOWN
     timeout: 15000
+    centerElement: true
     optional: true
 - tapOn:
     text: "Courgette([,.] .*)?"
@@ -138,6 +139,7 @@ name: 203 Rotation, sans souvenir
       text: "Laitue([,.] .*)?"
     direction: DOWN
     timeout: 15000
+    centerElement: true
     optional: true
 - tapOn:
     text: "Laitue([,.] .*)?"

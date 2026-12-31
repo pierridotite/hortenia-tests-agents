@@ -261,7 +261,7 @@ name: 207 Rotation d'un jardin partagé
 - waitForAnimationToEnd:
     timeout: 6000
 - tapOn:
-    text: "Inviter.*"
+    text: "Inviter.*|Jardin personnel,.*|Jardin.partagé,.*"
     index: 0
 - waitForAnimationToEnd:
     timeout: 4000
