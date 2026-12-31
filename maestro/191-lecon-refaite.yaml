@@ -89,13 +89,13 @@ name: 191 La première leçon refaite
 - takeScreenshot: p-1-planning
 - scrollUntilVisible:
     element:
-      text: ".*Noter.où.tombe.le.soleil.*"
+      text: "Noter.où.tombe.le.soleil.*"
     direction: DOWN
     timeout: 25000
     centerElement: true
 - takeScreenshot: p-2-geste
 - tapOn:
-    text: ".*Noter.où.tombe.le.soleil.*"
+    text: "Noter.où.tombe.le.soleil.*"
     index: 0
 - waitForAnimationToEnd:
     timeout: 4000
