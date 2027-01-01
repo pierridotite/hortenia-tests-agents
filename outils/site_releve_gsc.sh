@@ -21,31 +21,12 @@ printf '%s' "$GSC_COMPTE_SERVICE_JSON" > "$RUNNER_TEMP/compte.json"
 export GSC_COMPTE_SERVICE="$RUNNER_TEMP/compte.json"
 export GSC_SORTIE="$RUNNER_TEMP/gsc"
 etape "gsc_export.py" python scripts/gsc_export.py || { rm -f "$RUNNER_TEMP/compte.json"; echec "export de la Search Console"; }
-# Score de santé d'indexation (oui de Pierre du 18/12/2026) : un échec n'arrête pas le relevé.
-if etape "score_indexation.py" python scripts/score_indexation.py; then
-  dire "Score d'indexation : calculé"
-else
-  dire "Score d'indexation : non calculé (voir le journal chiffré)"
-fi
+# Essai sur cette branche seulement : l'export part dans le journal chiffré, rien n'est poussé.
 rm -f "$RUNNER_TEMP/compte.json"
-for sous in "importer $RUNNER_TEMP/gsc" refontes orphelines doublons etat; do
-  # shellcheck disable=SC2086
-  etape "releve_gsc.py $sous" python scripts/releve_gsc.py $sous || echec "releve_gsc.py ${sous%% *}"
+mkdir -p "$ICI/resultats/gsc"
+for f in date page_16m page_3m page_28d page_prev28d date_page_16m query_page_28d country_3m; do
+  cp "$GSC_SORTIE/$f.csv" "$ICI/resultats/gsc/" || echec "copie de l'export"
 done
-
-git config user.name "github-actions[bot]"
-git config user.email "41898208+github-actions[bot]@users.noreply.github.com"
-etape "git add" git add docs/seo/gsc-releve docs/seo/refontes-file.csv docs/seo/requetes-orphelines.csv docs/seo/doublons.csv docs/seo/indexation || echec "git add"
-if git diff --cached --quiet; then
-  dire "Relevé Search Console : inchangé"
-  exit 0
-fi
-etape "git commit" git commit -m "Relevé Search Console du $(date -u +%F) [skip netlify]" || echec "commit"
-for i in 1 2 3; do
-  if etape "git pull --rebase (essai $i)" git pull -q --rebase origin main && etape "git push (essai $i)" git push -q origin HEAD:main; then
-    dire "Relevé Search Console : poussé sur main"
-    exit 0
-  fi
-  sleep 10
-done
-echec "push refusé trois fois"
+cp "$GSC_SORTIE/periods.json" "$ICI/resultats/gsc/"
+dire "Relevé Search Console : export chiffré (essai, rien n'est poussé)"
+exit 0
