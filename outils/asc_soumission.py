@@ -7,6 +7,9 @@
 - preparer  : renomme la version modifiable s'il y en a une (ex. 1.7.2 retirée
               de l'examen devient 1.8.0), sinon crée la version si elle manque, attache le build (attend qu'il soit
               traité), écrit les nouveautés fr-FR.
+- sortie   : dit quand la version partira une fois acceptée. Avec une date dans
+              « nouveautes » (heure ronde, temps universel, 2027-01-02T09:00:00+00:00) :
+              pas avant elle ; avec « accord » : dès qu'Apple l'accepte.
 - age / age-messagerie : lit / coche « Messaging and Chat » du classement par âge.
 - abonnements : lit le nom des abonnements et le délai de grâce ; ne change rien.
 - grace / grace-couper : règle le délai de grâce (16 jours, essais compris) / l'éteint.
@@ -30,7 +33,7 @@
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
 """
-import json, os, sys, time, urllib.error, urllib.request
+import datetime, json, os, sys, time, urllib.error, urllib.request
 import jwt
 
 APP = "6737479478"
@@ -869,6 +872,22 @@ if action == "etat" and v:
         loc, wn = l["attributes"]["locale"], (l["attributes"].get("whatsNew") or "").strip()
         verdict = "" if not attendu else (" : identique au texte fourni" if wn == (attendu.get(loc) or "").strip() else " : DIFFÉRENT du texte fourni")
         dire(f"nouveautés {loc} ({len(wn)} car.) « {wn[:60]}… »{verdict}")
+
+if action == "sortie":
+    if not v:
+        sys.exit(f"version {version} introuvable")
+    if notes:
+        if notes == "accord":
+            voulu = {"releaseType": "AFTER_APPROVAL", "earliestReleaseDate": None}
+        else:
+            # Apple ne prend qu'une heure ronde ; une date passée partirait aussitôt.
+            quand = datetime.datetime.strptime(notes, "%Y-%m-%dT%H:00:00+00:00")
+            if quand.replace(tzinfo=datetime.timezone.utc) <= datetime.datetime.now(datetime.timezone.utc):
+                sys.exit(f"{notes} est déjà passé")
+            voulu = {"releaseType": "SCHEDULED", "earliestReleaseDate": notes}
+        api("PATCH", f"/v1/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"], "attributes": voulu}})
+    a = api("GET", f"/v1/appStoreVersions/{v['id']}")["data"]["attributes"]
+    dire(f"sortie de la {version} : {a.get('releaseType')}, pas avant {a.get('earliestReleaseDate')}, état {a.get('appStoreState')}")
 
 if action == "retirer":
     if not v:
