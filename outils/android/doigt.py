@@ -5,7 +5,7 @@ est lu par le pilote de Maestro : `uiautomator dump` lui prendrait la main.
 
 En plus : /dessin?…&pouce=oui (posé au bord avant le tour) ou &paume=oui (posée pendant),
 /pince?ecart=2&nom=X (deux doigts au milieu du plan), /ecrire?texte=X (clavier du téléphone)."""
-import json, os, re, struct, subprocess, sys, tempfile, time
+import json, os, re, socket, struct, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as ET
 from http.server import HTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ios"))
@@ -143,6 +143,47 @@ def jouer(doigts, duree, pas=0.03):
                        capture_output=True, text=True, timeout=duree * 8 + 60)
     if r.returncode or r.stderr.strip():
         raise RuntimeError(f"écran tactile {TACTILE} : {(r.stderr or r.stdout).strip()[:200]}")
+
+
+def vif(pts, duree):
+    """Un geste rapide, par la console de l'émulateur : un événement toutes les 8 ms, à l'heure.
+    `jouer` lance un programme par événement ; quand la machine est chargée, plus de 40 ms passent avant
+    que le doigt se lève, et Android lit alors une vitesse nulle : une page ne part plus au petit élan."""
+    if not W:
+        ecran()
+    port = re.search(r"emulator-(\d+)", adb("devices"))
+    jeton = os.path.expanduser("~/.emulator_console_auth_token")
+    if not port or not os.path.exists(jeton):
+        return tracer(pts, duree)
+    with socket.create_connection(("127.0.0.1", int(port.group(1))), 5) as s:
+        s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+
+        def reponse(combien=1):
+            b = b""
+            while len(re.findall(rb"(?:^|\n)(?:OK|KO)[^\n]*(?=\r?\n)", b)) < combien:
+                m = s.recv(4096)
+                if not m:
+                    raise RuntimeError(f"console fermée : {b[-120:]}")
+                b += m
+            return b
+        reponse()
+        s.sendall(b"auth " + open(jeton, "rb").read().strip() + b"\n")
+        if b"KO" in reponse():
+            raise RuntimeError("console de l'émulateur : jeton refusé")
+        n = max(4, round(duree / 0.008))
+        t0 = time.perf_counter()
+        for k in range(n + 2):  # le dernier lève le doigt, sans attendre
+            f = min(k / n, 1) * (len(pts) - 1)
+            a, b = pts[int(f)], pts[min(int(f) + 1, len(pts) - 1)]
+            x, y = (round((a[c] + (b[c] - a[c]) * (f % 1)) * K) for c in (0, 1))
+            reste = t0 + min(k, n + .5) * duree / n - time.perf_counter()
+            if reste > 0:
+                time.sleep(reste)
+            s.sendall(f"event mouse {x} {y} 0 {int(k <= n)}\n".encode())
+        t = time.perf_counter() - t0
+        if b"KO" in reponse(n + 2):
+            raise RuntimeError("console de l'émulateur : événement refusé")
+    return f"console {round(t * 1000)} ms"
 
 
 en_plus = []
@@ -555,7 +596,7 @@ def retours(q):
 
 
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
-d.camera = camera
+d.camera, d.vif = camera, vif
 mesure_ios, d.processus, d.ouvrir = d.mesure, processus, ouvrir
 d.ROUTES.update({"/mesure": mesure, "/calme": calme, "/taille": taille, "/clavier": clavier, "/touches": touches, "/retours": retours})
 d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/fermer": fermer, "/toucher": toucher, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/aveugle": aveugle, "/images": images})

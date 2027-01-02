@@ -223,6 +223,9 @@ def camera(f):
     return arret
 
 
+vif = None  # sur Android : le même geste, à l'heure juste (android/doigt.py)
+
+
 def filmer(q):
     """/filmer?nom=X&pas=t:REGEX;g:.85,.44,.15,.44,300;a:2 : un film pendant des gestes, pour voir un mouvement.
     t touche un nom (REGEX@1 : le deuxième), g glisse (parts de l'écran, durée en ms), p touche un point (parts de l'écran), a attend (s)."""
@@ -240,7 +243,7 @@ def filmer(q):
                 elif m[0] == "g":
                     x0, y0, x1, y1, ms = map(float, v.split(","))
                     n = max(4, round(ms / 30))
-                    tracer([((x0 + (x1 - x0) * k / n) * e["l"], (y0 + (y1 - y0) * k / n) * e["h"]) for k in range(n + 1)], ms / 1000)
+                    m += " " + str((vif or tracer)([((x0 + (x1 - x0) * k / n) * e["l"], (y0 + (y1 - y0) * k / n) * e["h"]) for k in range(n + 1)], ms / 1000))
                 elif m[0] == "t":
                     motif, _, i = v.partition("@")
                     n = trouver(motif, int(i or 0), 8)

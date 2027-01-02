@@ -64,7 +64,7 @@ name: 231 La nouvelle fiche
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/filmer?nom=b1-ouvre&pas=a:.5;t:^Courgette([,.] .*)?$@1;a:4"
+      GESTE: "/filmer?nom=b1-ouvre&pas=a:.5;t:^Courgette, Cucurbita;a:4"
       EXIGE: "non"
 - runScript:
     file: js/doigt.js
