@@ -137,9 +137,7 @@ name: 237 Qui a réagi
       GESTE: "/film?n=1&pas=700&nom=b5-encore"
       EXIGE: "non"
 - tapOn:
-    text: "Fermer"
-    index: 1
-    optional: true
+    point: "50%,9%"
 - waitForAnimationToEnd:
     timeout: 2000
 - runScript:
