@@ -18,9 +18,21 @@ env:
           permissions:
             all: deny
 - extendedWaitUntil:
-    visible: "(.*[,.] )?(Je débute|Refuser)([,.] .*)?"
+    visible: "(.*[,.] )?(Je débute|Refuser|Commencer)([,.] .*)?"
     timeout: 60000
 - runFlow: fenetres.yaml
+- runFlow: # petit écran et très gros texte : la photo, puis le niveau sur sa page
+    when:
+      visible: "(.*[,.] )?(Commencer)([,.] .*)?"
+    commands:
+      - takeScreenshot: 0-photo
+      - tapOn: "(.*[,.] )?(Commencer)([,.] .*)?"
+      - extendedWaitUntil:
+          visible: "(.*[,.] )?(Je débute)([,.] .*)?"
+          timeout: 30000
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: 0-niveau
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Je débute)([,.] .*)?"
     timeout: 60000
@@ -35,6 +47,14 @@ env:
     commands:
       - tapOn:
           text: "(.*[,.] )?(Je débute)([,.] .*)?"
+          optional: true
+- runFlow:
+    when:
+      notVisible: "Intérieur"
+    commands:
+      - tapOn:
+          text: "Continuer"
+          index: 0
           optional: true
 - extendedWaitUntil:
     visible: "Intérieur"
