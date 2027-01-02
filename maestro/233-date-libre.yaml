@@ -103,15 +103,6 @@ name: 233 Un autre jour, n importe lequel
     env:
       GESTE: "/film?n=1&pas=350&nom=b4-choisi"
       EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 1500
-    optional: true
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=1&pas=350&nom=b5-apres"
-      EXIGE: "non"
 - tapOn:
     text: "Annuler"
     index: 0
