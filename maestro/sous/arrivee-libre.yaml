@@ -27,6 +27,11 @@ env:
     commands:
       - takeScreenshot: 0-photo
       - tapOn: "(.*[,.] )?(Commencer)([,.] .*)?"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - tapOn: # une touche se perd parfois sur un Mac chargé
+          text: "(.*[,.] )?(Commencer)([,.] .*)?"
+          optional: true
       - extendedWaitUntil:
           visible: "(.*[,.] )?(Je débute)([,.] .*)?"
           timeout: 30000
