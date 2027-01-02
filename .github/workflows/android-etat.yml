@@ -74,8 +74,10 @@ jobs:
           for code in re.findall(r"\d+", os.environ["CODES"]):
               r = requests.get(f"{base}/generatedApks/{code}", headers=h, timeout=60)
               r.raise_for_status()
-              # le morceau de base suffit : c'est lui qui porte le manifeste
-              morceau = next(m for g in r.json()["generatedApks"] for m in g.get("generatedSplitApks", []) if m.get("moduleName") == "base" and not m.get("splitId"))
+              # le morceau de base suffit : c'est lui qui porte le manifeste. La première variante n'est que
+              # l'appli « archivée » par le téléphone (62 Ko, sans permission) : prendre la dernière
+              bases = [m for g in r.json()["generatedApks"] for m in g.get("generatedSplitApks", []) if m.get("moduleName") == "base" and not m.get("splitId")]
+              morceau = max(bases, key=lambda m: m.get("variantId", 0))
               with requests.get(f"{base}/generatedApks/{code}/downloads/{morceau['downloadId']}:download?alt=media", headers=h, timeout=120, stream=True) as t:
                   t.raise_for_status()
                   with open(f"/tmp/base-{code}.apk", "wb") as f:
