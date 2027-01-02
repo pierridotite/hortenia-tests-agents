@@ -137,9 +137,16 @@ name: 237 Qui a réagi
       GESTE: "/film?n=1&pas=700&nom=b5-encore"
       EXIGE: "non"
 - tapOn:
-    text: "Fermer.*"
-    index: 0
+    text: "Fermer"
+    index: 1
     optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b6-ferme"
+      EXIGE: "non"
 - waitForAnimationToEnd:
     timeout: 3000
 - tapOn:
