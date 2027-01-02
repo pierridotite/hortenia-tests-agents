@@ -1,0 +1,227 @@
+# 2.3.1 : le fond gris d'une feuille se fond sur place pendant qu'elle monte, et s'en va de même ; quatre ouvertures de suite.
+# Puis « Dicter » chez Vera : sans micro ni reconnaissance vocale sur ce banc, l'appli doit le dire et rester debout.
+appId: com.hortenia.app
+name: 234 Feuilles du bas et dictée
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Laitue"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "oui"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- tapOn:
+    text: "Votre.série.*"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=80&nom=a1-serie-monte"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 900
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=a2-serie-posee"
+      EXIGE: "non"
+- tapOn:
+    text: "Fermer"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=80&nom=a3-serie-part"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 900
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=a4-partie"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Vera)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b1-vera"
+      EXIGE: "non"
+- tapOn:
+    text: "Ajouter.une.photo.*"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=80&nom=b2-photo-monte"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 900
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b3-photo-posee"
+      EXIGE: "non"
+- tapOn:
+    point: "50%,16%"
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=80&nom=b4-photo-part"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 900
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b5-partie"
+      EXIGE: "non"
+- tapOn:
+    text: "Ajouter.une.photo.*"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- tapOn:
+    point: "50%,16%"
+- tapOn:
+    text: "Ajouter.une.photo.*"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- tapOn:
+    point: "50%,16%"
+- tapOn:
+    text: "Ajouter.une.photo.*"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- tapOn:
+    point: "50%,16%"
+- tapOn:
+    text: "Ajouter.une.photo.*"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 50
+- tapOn:
+    point: "50%,16%"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1200
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b6-apres-quatre"
+      EXIGE: "non"
+- tapOn:
+    text: "Dicter"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 200
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=500&nom=c1-dicter"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=900&nom=c2-ecoute"
+      EXIGE: "non"
+- tapOn:
+    text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*|Allow)"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- tapOn:
+    text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*|Allow)"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=900&nom=c3-apres-accord"
+      EXIGE: "non"
+- tapOn:
+    text: "Arrêter"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=c4-arrete"
+      EXIGE: "non"
+- tapOn:
+    text: "(Plus.tard|OK|Fermer)"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1200
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=c5-fin"
+      EXIGE: "non"

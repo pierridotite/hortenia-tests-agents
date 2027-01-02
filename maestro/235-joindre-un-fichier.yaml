@@ -1,0 +1,103 @@
+# 2.3.1, avec le réglage vera_fichiers=true : la feuille « Joindre » ouvre les fichiers du téléphone, on annule, et rien ne reste bloqué.
+appId: com.hortenia.app
+name: 235 Joindre un fichier
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Laitue"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "oui"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(Vera)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=a1-vera"
+      EXIGE: "non"
+- tapOn:
+    text: "(Ajouter.une.photo.*|Joindre.*)"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1800
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=a2-feuille"
+      EXIGE: "non"
+- tapOn:
+    text: ".*[Ff]ichier.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=900&nom=a3-fichiers"
+      EXIGE: "non"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "(Annuler|Cancel)"
+          index: 0
+          optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=a4-retour"
+      EXIGE: "non"
+- tapOn:
+    text: "(Ajouter.une.photo.*|Joindre.*)"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1800
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=a5-encore"
+      EXIGE: "non"

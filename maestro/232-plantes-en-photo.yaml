@@ -1,0 +1,190 @@
+# 2.3.1 : à l'accueil, une pièce seule ne demande pas de ville ; puis « Prendre mes plantes en photo », cinq photos de suite.
+# Serveur d'essai, réponses inventées. Sur l'émulateur la photo est noire : on regarde la page, pas le nom trouvé.
+appId: com.hortenia.app
+name: 232 Les plantes en photo
+---
+- addMedia:
+    - media/tomate.jpg
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+      camera: allow
+      photos: allow
+      medialibrary: allow
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute|Refuser)([,.] .*)?"
+    timeout: 60000
+- runFlow: sous/fenetres.yaml
+- extendedWaitUntil:
+    visible: "(.*[,.] )?(Je débute)([,.] .*)?"
+    timeout: 60000
+- tapOn:
+    text: "(.*[,.] )?(Je débute)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "Intérieur"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 3000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "Intérieur"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1200
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=a1-interieur-coche"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Continuer)([,.] .*)?"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=a2-apres"
+      EXIGE: "non"
+# une pièce seule : aucune question de ville
+- extendedWaitUntil:
+    visible: "Prendre.mes.plantes.en.photo.*|Rechercher.une.plante.*|(.*[,.] )?(Ville, code postal ou adresse|Ville ou adresse)([,.] .*)?"
+    timeout: 20000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=a3-plantes"
+      EXIGE: "non"
+- tapOn:
+    text: "Prendre.mes.plantes.en.photo.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=600&nom=b1-appareil"
+      EXIGE: "non"
+- tapOn:
+    text: "(?i)(autoriser|lorsque vous utilisez.*|OK|while using.*|Allow)"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b2-appareil"
+      EXIGE: "non"
+- tapOn:
+    text: "Prendre.la.photo"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 200
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=250&nom=c1-premiere"
+      EXIGE: "non"
+- tapOn:
+    text: "D.accord"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=900&nom=c2-accord"
+      EXIGE: "non"
+- tapOn:
+    text: "Prendre.la.photo"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 150
+- tapOn:
+    text: "Prendre.la.photo"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 150
+- tapOn:
+    text: "Prendre.la.photo"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 150
+- tapOn:
+    text: "Prendre.la.photo"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 150
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=4&pas=500&nom=c3-cinq"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=900&nom=c4-reponses"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*Pas.reconnue.*|Son.nom.*|Réessayer)"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=d1-nommer"
+      EXIGE: "non"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=d2-apres"
+      EXIGE: "non"
+- tapOn:
+    text: "Ajouter.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=900&nom=e1-ajoutees"
+      EXIGE: "non"

@@ -1,0 +1,245 @@
+# 2.3.1 : quatre espaces. La flèche au bord mène au jardin d'à côté, le doigt qui glisse s'arrête pile sur un jardin,
+# le passage (mur, rideau, rosier) se traverse sans saut, et la place est gardée au retour du plan et du Planning.
+appId: com.hortenia.app
+name: 230 Flèches et passages
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Laitue"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "oui"
+      COIN2: "Serre.*"
+      COIN3: "Balcon.*"
+      COIN4: "Intérieur"
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=350&nom=a1-arrivee"
+      EXIGE: "non"
+- tapOn:
+    text: "Aller.à.+"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=90&nom=b1-fleche"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b1-pose"
+      EXIGE: "non"
+- tapOn:
+    text: "Aller.à.+"
+    index: 1
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=90&nom=b2-fleche"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b2-pose"
+      EXIGE: "non"
+- tapOn:
+    text: "Aller.à.+"
+    index: 1
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=6&pas=90&nom=b3-fleche"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b3-pose"
+      EXIGE: "non"
+# retour au doigt : normal, puis court et lent, puis très vif
+- swipe:
+    start: "15%,44%"
+    end: "85%,44%"
+    duration: 260
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=110&nom=c1-doigt"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=c1-pose"
+      EXIGE: "non"
+- swipe:
+    start: "45%,44%"
+    end: "62%,44%"
+    duration: 900
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=150&nom=c2-court"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=c2-pose"
+      EXIGE: "non"
+- swipe:
+    start: "20%,44%"
+    end: "90%,44%"
+    duration: 70
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=110&nom=c3-vif"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=c3-pose"
+      EXIGE: "non"
+- swipe:
+    start: "85%,44%"
+    end: "15%,44%"
+    duration: 70
+- swipe:
+    start: "85%,44%"
+    end: "15%,44%"
+    duration: 70
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=110&nom=c4-deux"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=c4-pose"
+      EXIGE: "non"
+# une autre page par-dessus, puis retour : la même place
+- tapOn:
+    text: "Voir le plan de mon jardin"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 5000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=d1-plan"
+      EXIGE: "non"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "(Retour|Fermer)([,.] .*)?"
+          index: 0
+          optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=4&pas=120&nom=d2-retour"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=d2-pose"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Planning)([,.] .*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=90&nom=e1-planning"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 100
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=90&nom=e2-jardin"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=e2-pose"
+      EXIGE: "non"

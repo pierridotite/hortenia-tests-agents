@@ -1,0 +1,115 @@
+# 2.3.1 : une tâche du Planning, remise au 15, deux mois plus loin. La feuille reste lisible et la tâche change de jour.
+appId: com.hortenia.app
+name: 233 Un autre jour, n importe lequel
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      P1: "Tomate"
+      P2: "Laitue"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "oui"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- tapOn:
+    text: "(.*[,.] )?(Planning)([,.] .*)?"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=a1-planning"
+      EXIGE: "non"
+- tapOn:
+    text: ".*(Semer|Planter|Préparer|Pailler|Tailler|Choisir|Protéger|Aérer|Couvrir|Commander|Trier|Vérifier|Nettoyer|Récolter|Repiquer|Rempoter|Ramasser|Installer|Mettre).*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b1-tache"
+      EXIGE: "non"
+- tapOn:
+    text: "Un.autre.jour"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1800
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b2-jours"
+      EXIGE: "non"
+- tapOn:
+    text: "Mois.suivant"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 300
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 900
+    optional: true
+- tapOn:
+    text: "Mois.suivant"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 300
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 900
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b3-deux-mois"
+      EXIGE: "non"
+- tapOn:
+    text: ".*\\b15\\b.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b4-choisi"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=b5-apres"
+      EXIGE: "non"
