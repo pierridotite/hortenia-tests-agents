@@ -870,6 +870,46 @@ for p in produits:
     s = abos.get(p)
     dire(f"produit {p} : " + (s["attributes"]["state"] if s else "introuvable"))
 
+# « pages-etat » (lecture seule) : ce que la page de l'App Store montre en plus des images de la version :
+# films d'aperçu, tests de page, pages personnalisées, événements, achats mis en avant. Une image retirée
+# de la version peut rester dans l'un d'eux.
+if action == "pages-etat":
+    def images(chemin):
+        vus = []
+        for j in api("GET", f"{chemin}/appScreenshotSets?limit=50")["data"]:
+            noms = [x["attributes"].get("fileName") for x in api("GET", f"/v1/appScreenshotSets/{j['id']}/appScreenshots?limit=50")["data"]]
+            vus.append(f"{j['attributes'].get('screenshotDisplayType')} {len(noms)} ({', '.join(noms[:2])}…)" if noms else f"{j['attributes'].get('screenshotDisplayType')} 0")
+        return " ; ".join(vus) or "aucune image propre"
+
+    for x in toutes[:3]:
+        films = 0
+        for l in api("GET", f"/v1/appStoreVersions/{x['id']}/appStoreVersionLocalizations?limit=50")["data"]:
+            for j in api("GET", f"/v1/appStoreVersionLocalizations/{l['id']}/appPreviewSets?limit=50")["data"]:
+                films += len(api("GET", f"/v1/appPreviewSets/{j['id']}/appPreviews?limit=50")["data"])
+        dire(f"version {x['attributes']['versionString']} ({x['attributes']['appStoreState']}) : {films} film(s) d'aperçu")
+    essais = api("GET", f"/v1/apps/{APP}/appStoreVersionExperimentsV2?limit=50")["data"]
+    dire(f"tests de page : {len(essais)}")
+    for t in essais:
+        t = t["attributes"]
+        dire(f"  « {t.get('name')} » : {t.get('state')}, du {t.get('startDate')} au {t.get('endDate')}")
+    pages = api("GET", f"/v1/apps/{APP}/appCustomProductPages?limit=50")["data"]
+    dire(f"pages personnalisées : {len(pages)}")
+    for pg in pages:
+        dire(f"  « {pg['attributes'].get('name')} » : {'visible' if pg['attributes'].get('visible') else 'cachée'}")
+        for pv in api("GET", f"/v1/appCustomProductPages/{pg['id']}/appCustomProductPageVersions?limit=10")["data"]:
+            locs = api("GET", f"/v1/appCustomProductPageVersions/{pv['id']}/appCustomProductPageLocalizations?limit=50")["data"]
+            dire(f"    version {pv['attributes'].get('version')} ({pv['attributes'].get('state')}) : {len(locs)} langues")
+            for l in locs[:6]:
+                dire(f"      {l['attributes'].get('locale')} : {images('/v1/appCustomProductPageLocalizations/' + l['id'])} ; texte : {l['attributes'].get('promotionalText') or 'aucun'}")
+    faits = api("GET", f"/v1/apps/{APP}/appEvents?limit=50")["data"]
+    dire(f"événements : {len(faits)}")
+    for f in faits:
+        dire(f"  « {f['attributes'].get('referenceName')} » : {f['attributes'].get('eventState')}")
+    mis = api("GET", f"/v1/apps/{APP}/promotedPurchases?limit=50")["data"]
+    dire(f"achats mis en avant : {len(mis)}")
+    open(os.environ.get("GITHUB_STEP_SUMMARY", os.devnull), "a").write("\n".join(resume) + "\n")
+    sys.exit(0)
+
 if action == "etat" and v:
     # Nouveautés en ligne, langue par langue ; comparées au JSON fourni s'il y en a un.
     attendu = json.loads(notes) if notes.lstrip().startswith("{") else {}

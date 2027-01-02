@@ -33,6 +33,10 @@ jobs:
               for t in requests.get(f"{base}/edits/{edit}/tracks", headers=h, timeout=30).json().get("tracks", []):
                   for r in t.get("releases", []):
                       print(t["track"], r.get("name"), r.get("versionCodes"), r.get("status"), r.get("userFraction", ""))
+              # La fiche telle qu'elle est aujourd'hui : le film de présentation et les mots « 3D »
+              for l in requests.get(f"{base}/edits/{edit}/listings", headers=h, timeout=30).json().get("listings", []):
+                  textes = " ".join(l.get(k) or "" for k in ("title", "shortDescription", "fullDescription"))
+                  print(f"fiche {l['language']} : « {l.get('title')} », film : {l.get('video') or 'aucun'}, « 3D » dit {textes.count('3D')} fois")
           finally:
               requests.delete(f"{base}/edits/{edit}", headers=h, timeout=30)
           # Le nom des abonnements, celui que Google montre au moment de payer
