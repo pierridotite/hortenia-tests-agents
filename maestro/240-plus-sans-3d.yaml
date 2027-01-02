@@ -375,6 +375,21 @@ name: 240 Plus sans la 3D
       EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
+    timeout: 2000
+    optional: true
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=d3-jardin"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
     timeout: 4000
     optional: true
 - launchApp:
