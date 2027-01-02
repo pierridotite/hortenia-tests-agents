@@ -965,6 +965,18 @@ if action in ("note", "note-etat"):
     fiche = (d or {}).get("data")
     avant = ((fiche or {}).get("attributes", {}).get("notes") or "").strip()
     dire(f"note à l'examinateur : {len(avant)} caractères" + ("" if fiche else " (pas encore de fiche)"))
+    if avant:
+        # Elle peut nommer un compte d'essai : jamais en clair dans ce journal public. Même chiffrement
+        # que outils/chiffrer.sh, lisible avec la clé privée du README.
+        import base64, secrets, subprocess
+        cle = secrets.token_hex(32)
+        print(f"::add-mask::{cle}")
+        publique = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cle_publique.pem")
+        boite = subprocess.run(["openssl", "pkeyutl", "-encrypt", "-pubin", "-inkey", publique, "-pkeyopt", "rsa_padding_mode:oaep"],
+                               input=cle.encode(), capture_output=True, check=True).stdout
+        texte = subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-salt", "-pass", f"pass:{cle}"],
+                               input=avant.encode(), capture_output=True, check=True).stdout
+        print("NOTE64 " + base64.b64encode(boite).decode() + " " + base64.b64encode(texte).decode())
     if action == "note":
         if not notes:
             sys.exit("note vide : rien n'est écrit")
