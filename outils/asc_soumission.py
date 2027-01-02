@@ -30,6 +30,9 @@
               description, mots clés, texte promotionnel, copyright de la version
               et noms des abonnements (fichier stores/fiches/<nom>.json donné
               dans « nouveautes »).
+- note-etat / note : la note à l'examinateur de la version. « note » pose le texte de
+              « nouveautes » en tête et garde ce qui y était ; rien d'autre de cette
+              fiche (contact, compte d'essai) n'est demandé à Apple ni écrit ici.
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
 """
@@ -954,6 +957,34 @@ if action == "preparer":
                 dire(f"nouveautés {loc} écrites")
             else:
                 dire(f"nouveautés {loc} : aucun texte fourni, inchangées")
+
+if action in ("note", "note-etat"):
+    if not v:
+        sys.exit("version absente : lancer preparer d'abord")
+    d = api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail?fields[appStoreReviewDetails]=notes", ok404=True)
+    fiche = (d or {}).get("data")
+    avant = ((fiche or {}).get("attributes", {}).get("notes") or "").strip()
+    dire(f"note à l'examinateur : {len(avant)} caractères" + ("" if fiche else " (pas encore de fiche)"))
+    if action == "note":
+        if not notes:
+            sys.exit("note vide : rien n'est écrit")
+        if etat_de(v) not in MODIFIABLES:
+            sys.exit(f"la version {version} ne se modifie plus : {etat_de(v)}")
+        if notes in avant:
+            dire("ce texte y est déjà, rien à écrire")
+        else:
+            voulu = notes + ("\n\n" + avant if avant else "")
+            if len(voulu) > 4000:
+                sys.exit(f"note trop longue : {len(voulu)} caractères, 4 000 au plus")
+            if fiche:
+                api("PATCH", f"/v1/appStoreReviewDetails/{fiche['id']}", {"data": {"type": "appStoreReviewDetails", "id": fiche["id"], "attributes": {"notes": voulu}}})
+            else:
+                api("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": {"notes": voulu},
+                    "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+            lu = api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail?fields[appStoreReviewDetails]=notes")["data"]["attributes"].get("notes") or ""
+            if lu.strip() != voulu.strip():
+                sys.exit("la note relue n'est pas celle qui a été envoyée")
+            dire(f"note écrite : {len(voulu)} caractères, dont {len(avant)} d'avant")
 
 if action == "soumettre":
     if not v:
