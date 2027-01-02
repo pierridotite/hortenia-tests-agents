@@ -12,11 +12,22 @@
 # n'envoie rien.
 #
 # Captures (16/12, 2.0.1) : « captures » donne un dossier de stores/captures-play/
-# (<fr|en|de|es>/play-NN.jpg pour le téléphone, tablette-NN.jpg pour les
-# tablettes 7 et 10 pouces). Elles remplacent les images de la fiche de chaque
+# (<fr|en|de|es>/play-NN.jpg pour le téléphone, tablette-NN.jpg pour la
+# tablette 10 pouces ; plus de jeu 7 pouces depuis le choix de Pierre du 17/12 :
+# il doublait le défilé de la page web). Elles remplacent les images de la fiche de chaque
 # langue dans la MÊME modification que la piste production : une modification
 # à part partirait en examen et bloquerait la suivante (ERROR_IF_IN_REVIEW).
 # « voir » compte les images en ligne par langue et n'envoie rien.
+# « sans_piste » (16/12 soir, captures v3) : seules les images (et la fiche si
+# donnée) changent ; la piste production et les nouveautés ne sont pas touchées.
+# Coordonnées (17/12, oui de Pierre par carte) : « contact » donne un JSON
+# {"contactEmail": "…", "contactWebsite": "…"} écrit dans les détails de l'appli
+# (Paramètres de la fiche > Coordonnées), dans la même modification. Le téléphone
+# n'est jamais changé ni affiché (le journal de ce dépôt est public).
+# Examen (2/01) : par défaut, rien ne part si Google examine déjà quelque chose
+# (ERROR_IF_IN_REVIEW). « reprendre » annule cet examen et renvoie TOUT ensemble,
+# ce qui attendait et ce qui arrive (CANCEL_IN_REVIEW_AND_SUBMIT) : seulement quand
+# on sait ce que Google est en train d'examiner, et jamais par-dessus une version.
 name: Android - production
 
 on:
@@ -40,6 +51,23 @@ on:
         description: "Captures à poser en même temps : dossier de stores/captures-play/ (vide : images inchangées)"
         required: false
         default: ""
+      vider:
+        description: "Types d'images à vider dans toutes les fiches, séparés par des virgules (ex. sevenInchScreenshots)"
+        required: false
+        default: ""
+      contact:
+        description: "Coordonnées de la fiche : JSON {\"contactEmail\": \"…\", \"contactWebsite\": \"…\"} (vide : inchangées ; le téléphone n'est jamais changé)"
+        required: false
+        default: ""
+      sans_piste:
+        description: "Ne pas toucher à la piste production ni aux nouveautés (seulement images, fiche et coordonnées)"
+        required: false
+        type: boolean
+        default: false
+      examen:
+        description: "Si Google examine déjà des changements : « attendre » (rien ne part) ou « reprendre » (l'examen est annulé, tout repart ensemble)"
+        required: false
+        default: "attendre"
       voir:
         description: "Lire et comparer seulement (fiches en ligne, changements prévus), rien n'est envoyé"
         required: false
@@ -68,6 +96,10 @@ jobs:
           FICHE: ${{ inputs.fiche }}
           VOIR: ${{ inputs.voir }}
           CAPTURES: ${{ inputs.captures }}
+          SANS_PISTE: ${{ inputs.sans_piste }}
+          VIDER: ${{ inputs.vider }}
+          CONTACT: ${{ inputs.contact }}
+          EXAMEN: ${{ inputs.examen }}
         shell: python
         run: |
           import base64, gzip, json, os, sys
@@ -89,11 +121,24 @@ jobs:
               sys.exit("notes : JSON illisible")
           if not vc.isdigit() or not 0 < part <= 100:
               sys.exit("versionCode ou part invalide")
+          examen = os.environ.get("EXAMEN", "attendre").strip() or "attendre"
+          EXAMENS = {"attendre": "ERROR_IF_IN_REVIEW", "reprendre": "CANCEL_IN_REVIEW_AND_SUBMIT"}
+          if examen not in EXAMENS:
+              sys.exit("examen : « attendre » ou « reprendre »")
           voulu = {}
           if fiche_nom:
               if os.path.basename(fiche_nom) != fiche_nom or not fiche_nom.endswith(".json"):
                   sys.exit("fiche : seulement le nom d'un fichier .json de stores/fiches/")
               voulu = json.load(open(os.path.join("stores", "fiches", fiche_nom), encoding="utf-8"))
+          contact_brut = os.environ.get("CONTACT", "").strip()
+          contact_voulu = {}
+          if contact_brut:
+              try:
+                  contact_voulu = json.loads(contact_brut)
+              except ValueError:
+                  sys.exit("contact : JSON illisible")
+              if not isinstance(contact_voulu, dict) or not contact_voulu or set(contact_voulu) - {"contactEmail", "contactWebsite"}:
+                  sys.exit("contact : seulement contactEmail et contactWebsite")
           edit = requests.post(f"{base}/edits", headers=h, timeout=30).json()["id"]
           try:
               en_ligne = {l["language"]: l for l in requests.get(f"{base}/edits/{edit}/listings", headers=h, timeout=30).json().get("listings", [])}
@@ -115,34 +160,63 @@ jobs:
                       a_ecrire[lang] = {**diff, "language": lang}
               if erreurs:
                   sys.exit("\n".join(erreurs))
-              # Captures : dossier par langue (en-US et en-GB lisent « en ») ; les
-              # autres langues gardent leurs images. Types : téléphone, 7 et 10 pouces.
+              # Captures : dossier par langue (« en-US » s'il existe, sinon « en ») ; les
+              # autres langues gardent leurs images. TYPES : ce qu'on lit (et peut vider) ;
+              # POSER : ce qu'on pose. Choix de Pierre (17/12) : le jeu 7 pouces reprenait
+              # les images du 10 pouces et doublait le défilé de la page web, on ne le pose plus.
               cap_nom = os.environ.get("CAPTURES", "").strip()
-              TYPES = {"phoneScreenshots": "play", "sevenInchScreenshots": "tablette", "tenInchScreenshots": "tablette"}
+              # 17/12 : image de présentation (featureGraphic, 1024x500) : presentation-01.jpg du dossier.
+              TYPES = {"phoneScreenshots": "play", "sevenInchScreenshots": "tablette", "tenInchScreenshots": "tablette", "featureGraphic": "presentation"}
+              POSER = {"phoneScreenshots": "play", "tenInchScreenshots": "tablette", "featureGraphic": "presentation"}
               a_poser = {}
               if cap_nom and (os.path.basename(cap_nom) != cap_nom or cap_nom.startswith(".")):
                   sys.exit("captures : seulement le nom d'un dossier de stores/captures-play/")
               for lang in sorted(en_ligne):
-                  compte = {t: len(requests.get(f"{base}/edits/{edit}/listings/{lang}/{t}", headers=h, timeout=30).json().get("images", [])) for t in TYPES}
+                  imgs = {t: requests.get(f"{base}/edits/{edit}/listings/{lang}/{t}", headers=h, timeout=30).json().get("images", []) for t in TYPES}
+                  compte = {t: len(v) for t, v in imgs.items()}
+                  if voir:
+                      for t, v in imgs.items():
+                          for i in v:
+                              print(f"IMG {lang} {t} {i.get('url')}")
                   dossier = os.path.join("stores", "captures-play", cap_nom, lang.split("-")[0]) if cap_nom else ""
+                  # une série propre à la région (en-US) passe avant celle de la langue
+                  if cap_nom and os.path.isdir(os.path.join("stores", "captures-play", cap_nom, lang)):
+                      dossier = os.path.join("stores", "captures-play", cap_nom, lang)
                   prevu = {}
                   if dossier and os.path.isdir(dossier):
-                      for t, prefixe in TYPES.items():
+                      for t, prefixe in POSER.items():
                           fichiers = sorted(f for f in os.listdir(dossier) if f.startswith(prefixe + "-") and f.endswith((".png", ".jpg")))
                           if fichiers:
                               prevu[t] = [os.path.join(dossier, f) for f in fichiers]
                   if prevu:
                       a_poser[lang] = prevu
                   print(f"images {lang} : " + ", ".join(f"{t} {n}" + (f" → {len(prevu[t])}" if t in prevu else "") for t, n in compte.items()))
+                  if voir:
+                      print(f"video {lang} : {en_ligne[lang].get('video') or 'aucune'}")
+              vider = [t.strip() for t in os.environ.get("VIDER", "").split(",") if t.strip()]
+              if any(t not in TYPES for t in vider):
+                  sys.exit(f"vider : types possibles {', '.join(TYPES)}")
+              if vider:
+                  print(f"à vider dans les {len(en_ligne)} fiches : {', '.join(vider)}")
               if cap_nom and not a_poser:
                   sys.exit(f"captures : aucun fichier dans stores/captures-play/{cap_nom}")
+              # Coordonnées : on affiche l'adresse et le site (publics sur la fiche), jamais le téléphone
+              details = requests.get(f"{base}/edits/{edit}/details", headers=h, timeout=30).json()
+              print(f"coordonnées en ligne : e-mail « {details.get('contactEmail') or ''} », site « {details.get('contactWebsite') or ''} », "
+                    f"téléphone {'présent' if details.get('contactPhone') else 'absent'}, langue par défaut {details.get('defaultLanguage')}")
+              contact_diff = {k: v for k, v in contact_voulu.items() if (details.get(k) or "") != (v or "")}
+              for k, v in contact_diff.items():
+                  print(f"coordonnées {k} : « {details.get(k) or ''} » → « {v} »")
               bundles = requests.get(f"{base}/edits/{edit}/bundles", headers=h, timeout=30).json().get("bundles", [])
               present = int(vc) in [b["versionCode"] for b in bundles]
               print(f"versionCode {vc} dans Google Play : {'oui' if present else 'non'} ; {len(a_ecrire)} fiches à changer")
               if voir:
                   print("voir : rien n'est envoyé")
                   sys.exit(0)
-              if not present:
+              sans_piste = os.environ.get("SANS_PISTE", "false") == "true"
+              if sans_piste and not (a_ecrire or a_poser or vider or contact_diff):
+                  sys.exit("sans_piste : rien à changer (ni fiche, ni captures, ni coordonnées)")
+              if not present and not sans_piste:
                   sys.exit(f"versionCode {vc} absent de Google Play : l'envoyer d'abord (android-build.yml, envoyer)")
               for lang, corps in a_ecrire.items():
                   # PATCH : seuls les champs qui changent (la vidéo et le reste ne bougent pas)
@@ -162,27 +236,49 @@ jobs:
                           if not r.ok:
                               sys.exit(f"image {f} refusée : HTTP {r.status_code} {r.text[:300]}")
                   print(f"images {lang} posées : " + ", ".join(f"{t} {len(v)}" for t, v in prevu.items()))
+              for lang in sorted(en_ligne):
+                  for t in vider:
+                      r = requests.delete(f"{base}/edits/{edit}/listings/{lang}/{t}", headers=h, timeout=60)
+                      if not r.ok:
+                          sys.exit(f"images {lang} {t} : effacement refusé HTTP {r.status_code} {r.text[:300]}")
+                  if vider:
+                      print(f"images {lang} vidées : {', '.join(vider)}")
+              if contact_diff:
+                  r = requests.patch(f"{base}/edits/{edit}/details", headers=h, json=contact_diff, timeout=30)
+                  if not r.ok:
+                      sys.exit(f"coordonnées refusées : HTTP {r.status_code} {r.text[:300]}")
+                  apres = requests.get(f"{base}/edits/{edit}/details", headers=h, timeout=30).json()
+                  if (any((apres.get(k) or "") != (details.get(k) or "") for k in ("contactPhone", "defaultLanguage"))
+                          or any(apres.get(k) != v for k, v in contact_diff.items())):
+                      sys.exit("coordonnées : résultat inattendu après l'écriture, rien n'est validé")
+                  print("coordonnées écrites : " + ", ".join(f"{k} « {v} »" for k, v in contact_diff.items()))
               fiches = list(en_ligne)
-              gardees = {k: v.strip()[:500] for k, v in notes.items() if k in fiches and v.strip()}
+              gardees = {} if sans_piste else {k: v.strip()[:500] for k, v in notes.items() if k in fiches and v.strip()}
               ignorees = sorted(set(notes) - set(gardees))
               if ignorees:
                   print(f"langues sans fiche Play, notes ignorées : {', '.join(ignorees)}")
-              if not gardees:
-                  sys.exit("aucune note pour une langue qui a une fiche Play")
-              print("notes écrites : " + ", ".join(sorted(gardees)))
-              release = {"versionCodes": [vc], "releaseNotes": [{"language": k, "text": v} for k, v in gardees.items()]}
-              release.update({"status": "completed"} if part == 100 else {"status": "inProgress", "userFraction": part / 100})
-              r = requests.put(f"{base}/edits/{edit}/tracks/production", headers=h, json={"track": "production", "releases": [release]}, timeout=30)
-              if not r.ok:
-                  sys.exit(f"piste production refusée : HTTP {r.status_code}")
-              # Jamais l'annulation d'un examen en cours (piège du 9/11)
-              c = requests.post(f"{base}/edits/{edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW", headers=h, timeout=60)
+              if sans_piste:
+                  print("sans_piste : piste production et nouveautés inchangées")
+              else:
+                  if not gardees:
+                      sys.exit("aucune note pour une langue qui a une fiche Play")
+                  print("notes écrites : " + ", ".join(sorted(gardees)))
+                  release = {"versionCodes": [vc], "releaseNotes": [{"language": k, "text": v} for k, v in gardees.items()]}
+                  release.update({"status": "completed"} if part == 100 else {"status": "inProgress", "userFraction": part / 100})
+                  r = requests.put(f"{base}/edits/{edit}/tracks/production", headers=h, json={"track": "production", "releases": [release]}, timeout=30)
+                  if not r.ok:
+                      sys.exit(f"piste production refusée : HTTP {r.status_code}")
+              # L'annulation d'un examen en cours ne se fait que demandée (piège du 9/11)
+              c = requests.post(f"{base}/edits/{edit}:commit?changesInReviewBehavior={EXAMENS[examen]}", headers=h, timeout=60)
               if not c.ok:
                   sys.exit(f"validation refusée : HTTP {c.status_code} {c.text[:300]}")
               edit = None
-              print(f"versionCode {vc} en production pour {part:g} % des utilisateurs")
+              coord = ", ".join(contact_diff) or "inchangées"
+              bilan = (f"{len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues, vidé : {', '.join(vider) or 'rien'}, coordonnées : {coord}, piste inchangée" if sans_piste
+                       else f"versionCode {vc} en production Google Play ({part:g} %), {len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues, coordonnées : {coord}")
+              print(bilan)
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
-                  f.write(f"versionCode {vc} en production Google Play ({part:g} %), {len(a_ecrire)} fiches écrites, captures posées pour {len(a_poser)} langues\n")
+                  f.write(bilan + "\n")
           finally:
               if edit:
                   requests.delete(f"{base}/edits/{edit}", headers=h, timeout=30)
