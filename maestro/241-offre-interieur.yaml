@@ -1,0 +1,101 @@
+# 2.3.1 : des plantes d’intérieur : l’offre ouverte depuis le Profil ne parle ni de plan ni de rotation. Rien n’est acheté.
+appId: com.hortenia.app
+name: 241 Offre, plantes d’intérieur
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Intérieur.*"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+      P1: "Monstera"
+      P2: "Ficus"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COUPE: ""
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=a-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b0-profil"
+      EXIGE: "non"
+- tapOn:
+    text: ".*Vernelia.Plus.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b1-offre"
+      EXIGE: "non"
+- swipe:
+    start: "50%,62%"
+    end: "50%,30%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b2-offre-1"
+      EXIGE: "non"
+- swipe:
+    start: "50%,62%"
+    end: "50%,30%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b2-offre-2"
+      EXIGE: "non"
+- swipe:
+    start: "50%,62%"
+    end: "50%,30%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b2-offre-3"
+      EXIGE: "non"
+- swipe:
+    start: "50%,62%"
+    end: "50%,30%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b2-offre-4"
+      EXIGE: "non"
+- tapOn:
+    text: "Fermer|Plus.tard|Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b3-ferme"
+      EXIGE: "non"

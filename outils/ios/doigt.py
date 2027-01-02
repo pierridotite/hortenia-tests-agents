@@ -12,6 +12,7 @@ AXe sur le simulateur. Petit serveur local ; un parcours Maestro l'appelle par
   /memes?a=X&b=Y                                       deux captures : part de pixels différents sur le plan
   /couper                                              le serveur de l'appli injoignable jusqu'à la fin
   /installer                                           la mise à jour par-dessus, sans désinstaller (dessus/ ou dessus.apk)
+  /deposer                                             un petit fichier « potager-2026.txt » dans les fichiers du téléphone
   /reseau?etat=coupe|rendu                             le serveur de l'appli injoignable, puis rendu (Android : mode avion)
   /rappels?nom=X                                       les notifications programmées sur ce téléphone, rangées dans X-rappels
   /trembler?label=REGEX&i=0&dx=3&dy=-2&nom=X           un doigt qui appuie et bouge de quelques points, comme un vrai
@@ -669,6 +670,27 @@ def mesure(q):
     return {"ok": bool(a[0]) and a[0] == b[0], "processeur": round(100 * (b[1] - a[1]) / (time.time() - t), 1), "memoire_mo": b[2]}
 
 
+TEXTE = "Potager 2026\n\nTomates : 12 kg, taches brunes en septembre.\nCourgettes : 9 kg.\nCarottes : semées trop serré.\n"
+
+
+def deposer(q):
+    """Un petit fichier à joindre, posé dans les fichiers du téléphone."""
+    racine = os.path.expanduser(f"~/Library/Developer/CoreSimulator/Devices/{UDID}/data/Containers/Shared/AppGroup")
+    mis = []
+    for d in glob.glob(f"{racine}/*"):
+        try:
+            genre = subprocess.run(["plutil", "-extract", "MCMMetadataIdentifier", "raw", f"{d}/.com.apple.mobile_container_manager.metadata.plist"], capture_output=True, text=True).stdout.strip()
+        except OSError:
+            continue
+        if genre == "group.com.apple.FileProvider.LocalStorage":
+            os.makedirs(f"{d}/File Provider Storage", exist_ok=True)
+            open(f"{d}/File Provider Storage/potager-2026.txt", "w").write(TEXTE)
+            mis.append(genre)
+    if not mis:
+        raise RuntimeError("dossier des fichiers introuvable")
+    return {"mis": mis}
+
+
 def calme(q):
     """« Réduire les animations » : ?oui=1, ou ?oui=0. À lire à l'ouverture suivante."""
     v = "true" if q.get("oui", "1") == "1" else "false"
@@ -678,7 +700,7 @@ def calme(q):
     return {"ok": True, "calme": v}
 
 
-ROUTES = {"/ouvertures": ouvertures, "/mesure": mesure, "/calme": calme, "/double": double, "/film": film, "/filmer": filmer, "/trembler": trembler, "/auplan": auplan, "/coin": coin, "/plus": plus, "/interrupteurs": interrupteurs, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/elastique": elastique, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
+ROUTES = {"/deposer": deposer, "/ouvertures": ouvertures, "/mesure": mesure, "/calme": calme, "/double": double, "/film": film, "/filmer": filmer, "/trembler": trembler, "/auplan": auplan, "/coin": coin, "/plus": plus, "/interrupteurs": interrupteurs, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/elastique": elastique, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
 
 
 class Doigt(BaseHTTPRequestHandler):

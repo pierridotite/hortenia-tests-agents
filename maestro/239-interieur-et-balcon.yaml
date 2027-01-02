@@ -1,0 +1,79 @@
+# 2.3.1 : l’accueil avec une pièce et un balcon, puis les deux espaces et le Planning.
+appId: com.hortenia.app
+name: 239 Intérieur et balcon
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Intérieur.*"
+      COIN2: "Balcon.*"
+      COIN3: ""
+      COIN4: ""
+      P1: "Monstera"
+      P2: "Basilic"
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COUPE: ""
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=a1-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "Aller.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=a2-autre"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b-planning"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=c-rouvert"
+      EXIGE: "non"

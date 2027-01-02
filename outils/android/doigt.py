@@ -370,6 +370,13 @@ def fichier(chemin, neuf=None):
     adb("shell", f"cat /data/local/tmp/memoire > {f}; chown $(stat -c %u:%g {dossier}) {f}; chmod 600 {f}; restorecon {f}")
 
 
+def deposer(q):
+    with tempfile.NamedTemporaryFile("w", suffix=".txt") as t:
+        t.write(d.TEXTE); t.flush()
+        adb("push", t.name, "/sdcard/Download/potager-2026.txt")
+    return {"scan": adb("shell", "content call --uri content://media --method scan_volume --arg external_primary")[:120]}
+
+
 def plus(q):
     import sqlite3
     base = "databases/RKStorage"
@@ -598,7 +605,7 @@ def retours(q):
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
 d.camera, d.vif = camera, vif
 mesure_ios, d.processus, d.ouvrir = d.mesure, processus, ouvrir
-d.ROUTES.update({"/mesure": mesure, "/calme": calme, "/taille": taille, "/clavier": clavier, "/touches": touches, "/retours": retours})
+d.ROUTES.update({"/deposer": deposer, "/mesure": mesure, "/calme": calme, "/taille": taille, "/clavier": clavier, "/touches": touches, "/retours": retours})
 d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/fermer": fermer, "/toucher": toucher, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/aveugle": aveugle, "/images": images})
 
 if __name__ == "__main__":

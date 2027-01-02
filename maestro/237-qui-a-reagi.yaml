@@ -1,0 +1,201 @@
+# 2.3.1 : un post inventé, posé dans la base d’essai seulement ; ses chiffres, les noms, un profil ; la dictée dans un nouveau post, puis « Annuler ». Rien n’est publié. Serveur d’essai exigé.
+appId: com.hortenia.app
+name: 237 Qui a réagi
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COUPE: ""
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow: sous/compte.yaml
+- runScript:
+    file: js/serveur.js
+    env:
+      REGLAGE: "/base?faire=salon"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 3000
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*|Première.rencontre.*|Gardez-moi.sur.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Plus.tard|Continuer"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=a1-fil"
+      EXIGE: "non"
+- scrollUntilVisible:
+    element:
+      text: "Statistiques.*"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "Statistiques.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=600&nom=b1-stats"
+      EXIGE: "non"
+- tapOn:
+    text: "Camille.*"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=500&nom=b2-profil"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b3-profil"
+      EXIGE: "non"
+- tapOn:
+    text: "Retour|Fermer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b4-retour"
+      EXIGE: "non"
+- tapOn:
+    text: "Statistiques.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b5-encore"
+      EXIGE: "non"
+- tapOn:
+    text: "Fermer.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Quoi.de.neuf.au.jardin.*|Nouveau.post.*|Publier.*un.post.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=c1-composer"
+      EXIGE: "non"
+- tapOn:
+    text: "Dicter"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=c2-dicte"
+      EXIGE: "non"
+- tapOn:
+    text: "Arrêter.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=c3-texte"
+      EXIGE: "non"
+- tapOn:
+    text: "Annuler"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=c4-annule"
+      EXIGE: "non"
