@@ -42,3 +42,6 @@ jobs:
               noms = ", ".join(f"{l['languageCode']} « {l['title']} »" for l in a.get("listings", []))
               formules = ", ".join(f"{b['basePlanId']} ({b['state']})" for b in a.get("basePlans", []))
               print(f"abonnement {a['productId']} : {noms} ; formules : {formules}")
+              # Ce que Google montre sous le nom : avantages et description, langue par langue
+              for l in a.get("listings", []):
+                  print(f"  {l['languageCode']} avantages : {' | '.join(l.get('benefits', [])) or 'aucun'} ; description : {(l.get('description') or 'aucune')}")
