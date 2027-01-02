@@ -11,7 +11,7 @@ name: 160 Un téléphone réglé en allemand
     index: 0
     optional: true
 - tapOn:
-    text: "Nicht.zulassen|Ask App Not to Track|App.*nicht.*Tracking.*"
+    text: "Nicht.zulassen|Refuser|Ask App Not to Track|App.*nicht.*Tracking.*"
     index: 0
     optional: true
 - extendedWaitUntil:
@@ -96,7 +96,7 @@ name: 160 Un téléphone réglé en allemand
     index: 0
     optional: true
 - tapOn:
-    text: "Nicht.zulassen|Ask App Not to Track|App.*nicht.*Tracking.*"
+    text: "Nicht.zulassen|Refuser|Ask App Not to Track|App.*nicht.*Tracking.*"
     index: 0
     optional: true
 - takeScreenshot: g-4-offre
@@ -121,7 +121,7 @@ name: 160 Un téléphone réglé en allemand
     index: 0
     optional: true
 - tapOn:
-    text: "Nicht.zulassen|Ask App Not to Track|App.*nicht.*Tracking.*"
+    text: "Nicht.zulassen|Refuser|Ask App Not to Track|App.*nicht.*Tracking.*"
     index: 0
     optional: true
 - waitForAnimationToEnd:
