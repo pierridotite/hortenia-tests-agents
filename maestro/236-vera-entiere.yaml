@@ -182,12 +182,16 @@ name: 236 Vera entière
 - runScript:
     file: js/serveur.js
     env:
-      REGLAGE: "/couper?chemin=signaler"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/reseau?etat=coupe"
-      EXIGE: "non"
+      REGLAGE: "/couper?chemin=."
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/reseau?etat=coupe"
+            EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
     timeout: 2000
@@ -222,11 +226,15 @@ name: 236 Vera entière
     env:
       GESTE: "/film?n=1&pas=700&nom=e2-apres"
       EXIGE: "non"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/reseau?etat=rendu"
-      EXIGE: "non"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runScript:
+          file: js/doigt.js
+          env:
+            GESTE: "/reseau?etat=rendu"
+            EXIGE: "non"
 - runScript:
     file: js/serveur.js
     env:
