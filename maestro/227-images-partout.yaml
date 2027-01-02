@@ -1,0 +1,543 @@
+# 2.3.0 (175) : les images de toute l’appli : fiches défilées vite, pages de plantes, Communauté et profils (lecture seule, rien n’est touché ni écrit), puis le ciel du Jardin.
+appId: com.hortenia.app
+name: 227 Images de toute l’appli
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Jardin.*"
+      COIN2: ""
+      COIN3: ""
+      COIN4: ""
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: ""
+      VILLE_DETAIL: ""
+      GARDE: "non"
+      COUPE: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=a-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=300&nom=b-apprendre"
+      EXIGE: "non"
+- tapOn:
+    text: "Fiches.*"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=4&pas=250&nom=b-fiches-arrive"
+      EXIGE: "non"
+- tapOn:
+    text: "Tout.voir.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: b-liste-0
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=200&nom=b-liste-1"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: b-liste-1-fin
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=200&nom=b-liste-2"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: b-liste-2-fin
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=200&nom=b-liste-3"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: b-liste-3-fin
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=200&nom=b-liste-4"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: b-liste-4-fin
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=200&nom=b-liste-5"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 1500
+- takeScreenshot: b-liste-5-fin
+- tapOn:
+    point: "50%,45%"
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=300&nom=c-plante-1"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: c-plante-1-fin
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- tapOn:
+    point: "50%,62%"
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=300&nom=c-plante-2"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: c-plante-2-fin
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- tapOn:
+    point: "50%,45%"
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=300&nom=c-plante-3"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: c-plante-3-fin
+- tapOn:
+    text: "Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=300&nom=c-liste-apres"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=4&pas=250&nom=d-commu-arrive"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: d-commu-0
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=200&nom=d-commu-1"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: d-commu-1-fin
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=200&nom=d-commu-2"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: d-commu-2-fin
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=200&nom=d-commu-3"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: d-commu-3-fin
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=200&nom=d-commu-4"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: d-commu-4-fin
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=200&nom=d-commu-5"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: d-commu-5-fin
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=200&nom=d-commu-6"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 2000
+- takeScreenshot: d-commu-6-fin
+- tapOn:
+    text: "Profil.de.*"
+    index: 0
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=250&nom=e-profil-1"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: e-profil-1-fin
+- tapOn:
+    text: "Retour|Fermer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- tapOn:
+    text: "Profil.de.*"
+    index: 0
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=250&nom=e-profil-2"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: e-profil-2-fin
+- tapOn:
+    text: "Retour|Fermer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- tapOn:
+    text: "Profil.de.*"
+    index: 0
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=250&nom=e-profil-3"
+      EXIGE: "non"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: e-profil-3-fin
+- tapOn:
+    text: "Retour|Fermer"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- swipe:
+    start: "50%,78%"
+    end: "50%,18%"
+    duration: 120
+- tapOn:
+    text: "Photo.1.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: e-photo
+- tapOn:
+    text: "Fermer|Retour"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 2000
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=5&pas=900&nom=f-ciel"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Apprendre)([,.] .*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=f-onglet-0"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=500&nom=f-ciel-0"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Communauté)([,.] .*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=f-onglet-1"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=500&nom=f-ciel-1"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Profil)([,.] .*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=f-onglet-2"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=500&nom=f-ciel-2"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Planning|Planifier)([,.] .*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=f-onglet-3"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Jardin)([,.] .*)?"
+    index: 0
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=500&nom=f-ciel-3"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=3&pas=900&nom=f-ciel-fin"
+      EXIGE: "non"

@@ -1,0 +1,157 @@
+# 2.3.0 (176) : du balcon au jardin, à l’intérieur et retour : l’ombre sous Vera et sous la lanterne ne devient jamais bleue (iPhone).
+appId: com.hortenia.app
+name: 228 Ombres de Vera
+---
+- runFlow:
+    file: sous/arrivee-libre.yaml
+    env:
+      COIN: "Balcon.*"
+      COIN2: "Jardin.*"
+      COIN3: "Intérieur"
+      COIN4: ""
+      P1: "Tomate"
+      P2: ""
+      DEJA: "non"
+      VILLE: "Paris"
+      VILLE_DETAIL: "Paris, France|Île-de-France.*|.*France.*"
+      GARDE: "non"
+      COUPE: ""
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=a-balcon"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur|Mon.intérieur|Chez.moi)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=b-1-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur|Mon.intérieur|Chez.moi)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.balcon)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=b-2-balcon"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur|Mon.intérieur|Chez.moi)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=b-3-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur|Mon.intérieur|Chez.moi)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mes.plantes.d.intérieur|Mon.intérieur|.*intérieur.*)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=b-4-interieur"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur|Mon.intérieur|Chez.moi)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=b-5-jardin"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur|Mon.intérieur|Chez.moi)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.balcon)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=b-6-balcon"
+      EXIGE: "non"
+- tapOn:
+    text: "(Mon.jardin|Mon.balcon|Ma.serre|Mes.plantes.d.intérieur|Mon.intérieur|Chez.moi)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "(Mon.jardin)(,.*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=b-7-jardin"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 8000
+    optional: true
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin|Refuser|Nouveau.badge.*"
+    timeout: 90000
+- runFlow: sous/fenetres.yaml
+- runFlow:
+    when:
+      visible: "Nouveau.badge.*"
+    commands:
+      - tapOn:
+          text: "Fermer|Continuer|Super.*|Merci.*"
+          optional: true
+- extendedWaitUntil:
+    visible: "Voir le plan de mon jardin"
+    timeout: 30000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=c-rouvert"
+      EXIGE: "non"

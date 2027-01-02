@@ -41,6 +41,11 @@ env:
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
+# Le premier toucher se perd si la page vient d'arriver, sur un Mac lent.
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
 - tapOn: ${COIN}
 - runFlow:
     when:
