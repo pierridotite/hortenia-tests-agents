@@ -85,6 +85,8 @@ jobs:
               listes[code] = sorted(set(re.findall(r"uses-permission(?:-sdk-23)?: name='([^']+)'", dit)))
               services = subprocess.run([outil, "dump", "xmltree", "--file", "AndroidManifest.xml", f"/tmp/base-{code}.apk"], capture_output=True, text=True, check=True).stdout
               print(f"build {code} : {len(listes[code])} permissions, {services.count('foregroundServiceType')} service(s) de premier plan")
+              if not listes[code]:
+                  print("  lu autrement que prévu :", os.path.getsize(f"/tmp/base-{code}.apk"), "octets,", morceau, "|", dit[:600], "|", services[:600])
               for p in listes[code]:
                   print("  " + p.replace("android.permission.", ""))
           codes = list(listes)
