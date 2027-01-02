@@ -30,9 +30,11 @@
               description, mots clés, texte promotionnel, copyright de la version
               et noms des abonnements (fichier stores/fiches/<nom>.json donné
               dans « nouveautes »).
-- note-etat / note : la note à l'examinateur de la version. « note » pose le texte de
-              « nouveautes » en tête et garde ce qui y était ; rien d'autre de cette
-              fiche (contact, compte d'essai) n'est demandé à Apple ni écrit ici.
+- note-etat / note / note-remplacer : la note à l'examinateur de la version, et le nombre
+              de pièces jointes. « note » pose le texte de « nouveautes » en tête et garde ce
+              qui y était ; « note-remplacer » le met à la place (l'ancien reste, chiffré, dans
+              ce journal). Rien d'autre de cette fiche (contact, compte d'essai) n'est demandé
+              à Apple ni écrit ici.
 - soumettre : ajoute les produits (abonnements) non encore approuvés et la
               version à une soumission, puis l'envoie en revue.
 """
@@ -958,7 +960,7 @@ if action == "preparer":
             else:
                 dire(f"nouveautés {loc} : aucun texte fourni, inchangées")
 
-if action in ("note", "note-etat"):
+if action in ("note", "note-etat", "note-remplacer"):
     if not v:
         sys.exit("version absente : lancer preparer d'abord")
     d = api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail?fields[appStoreReviewDetails]=notes", ok404=True)
@@ -977,15 +979,18 @@ if action in ("note", "note-etat"):
         texte = subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-salt", "-pass", f"pass:{cle}"],
                                input=avant.encode(), capture_output=True, check=True).stdout
         print("NOTE64 " + base64.b64encode(boite).decode() + " " + base64.b64encode(texte).decode())
-    if action == "note":
+    if fiche:
+        jointes = api("GET", f"/v1/appStoreReviewDetails/{fiche['id']}/appStoreReviewAttachments?limit=10", ok404=True)
+        dire(f"pièces jointes : {len((jointes or {}).get('data') or [])}")
+    if action in ("note", "note-remplacer"):
         if not notes:
             sys.exit("note vide : rien n'est écrit")
         if etat_de(v) not in MODIFIABLES:
             sys.exit(f"la version {version} ne se modifie plus : {etat_de(v)}")
-        if notes in avant:
+        if notes == avant or (action == "note" and notes in avant):
             dire("ce texte y est déjà, rien à écrire")
         else:
-            voulu = notes + ("\n\n" + avant if avant else "")
+            voulu = notes + ("\n\n" + avant if avant and action == "note" else "")
             if len(voulu) > 4000:
                 sys.exit(f"note trop longue : {len(voulu)} caractères, 4 000 au plus")
             if fiche:
@@ -996,7 +1001,7 @@ if action in ("note", "note-etat"):
             lu = api("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail?fields[appStoreReviewDetails]=notes")["data"]["attributes"].get("notes") or ""
             if lu.strip() != voulu.strip():
                 sys.exit("la note relue n'est pas celle qui a été envoyée")
-            dire(f"note écrite : {len(voulu)} caractères, dont {len(avant)} d'avant")
+            dire(f"note écrite : {len(voulu)} caractères" + (f", dont {len(avant)} d'avant" if action == "note" else f", à la place de {len(avant)}"))
 
 if action == "soumettre":
     if not v:
