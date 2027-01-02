@@ -876,7 +876,14 @@ if action == "etat" and v:
 if action == "sortie":
     if not v:
         sys.exit(f"version {version} introuvable")
-    if notes:
+    if notes == "maintenant":
+        # Acceptée, et l'heure prévue est passée sans qu'Apple la sorte : le bouton « Publier cette version ».
+        if etat_de(v) != "PENDING_DEVELOPER_RELEASE":
+            sys.exit(f"rien à sortir : {etat_de(v)}")
+        api("POST", "/v1/appStoreVersionReleaseRequests", {"data": {"type": "appStoreVersionReleaseRequests", "relationships": {
+            "appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+        dire(f"sortie de la {version} demandée")
+    elif notes:
         if notes == "accord":
             voulu = {"releaseType": "AFTER_APPROVAL", "earliestReleaseDate": None}
         else:
