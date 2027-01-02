@@ -1,0 +1,360 @@
+# 2.3.1, avec langue=de-DE : Vera (dictée, signaler), le carnet, l’aperçu, le plan rangé et l’offre. Serveur d’essai ; rien n’est acheté ni publié.
+appId: com.hortenia.app
+name: 243 Écrans neufs en allemand
+---
+- launchApp:
+    clearState: true
+    permissions:
+        all: deny
+- tapOn:
+    text: "Ablehnen"
+    index: 0
+    optional: true
+- tapOn:
+    text: "Nicht.zulassen|Ask App Not to Track|App.*nicht.*Tracking.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "Ich.fange.gerade.an.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-0-accueil
+- tapOn:
+    text: "Ich.fange.gerade.an.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Garten,.Beet.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-0-coins
+- tapOn:
+    text: "Garten,.Beet.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: "Weiter.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Stadt,.PLZ.oder.Adresse.*|Ort.oder.Adresse.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: g-1-lieu
+- tapOn:
+    text: "Stadt,.PLZ.oder.Adresse.*|Ort.oder.Adresse.*"
+    index: 0
+- inputText: "Freiburg"
+- extendedWaitUntil:
+    visible: ".*Deutschland.*"
+    timeout: 30000
+- takeScreenshot: g-1-villes
+- tapOn:
+    text: ".*Baden-Württemberg.*|.*Deutschland.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Ist.dein.Garten.hier.*"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: g-1-ici
+- tapOn:
+    text: "Später"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "Was.soll.bei.dir.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-2-plantes
+- tapOn:
+    text: "(?!Ohne).*\\p{Lu}.*.hinzufügen"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: g-2-apres
+- tapOn:
+    text: "Meine.Saison.ansehen.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "Dein.Garten.ist.bereit.*|Meinen.Garten.entdecken.*"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: g-3-pret
+- tapOn:
+    text: "Meinen.Garten.entdecken.*|Weiter.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Ablehnen"
+    index: 0
+    optional: true
+- tapOn:
+    text: "Nicht.zulassen|Ask App Not to Track|App.*nicht.*Tracking.*"
+    index: 0
+    optional: true
+- takeScreenshot: g-4-offre
+- tapOn:
+    text: "Schließen"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: g-4-b
+- tapOn:
+    text: "Mit.der.kostenlosen.Version.weiter|Nein.danke|Später|Schließen"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 4000
+- extendedWaitUntil:
+    visible: "Profil.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=a1-garten"
+      EXIGE: "non"
+- tapOn:
+    text: "(.*[,.] )?(Vera)([,.] .*)?"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b1-vera"
+      EXIGE: "non"
+- tapOn:
+    text: "Diktieren"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b2-diktat"
+      EXIGE: "non"
+- tapOn:
+    text: "Stopp.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- tapOn:
+    text: "Frage.senden"
+    index: 0
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b3-box"
+      EXIGE: "non"
+- tapOn:
+    text: "Einverstanden"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=900&nom=b4-antwort"
+      EXIGE: "non"
+- tapOn:
+    text: "Diese.Antwort.melden.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b5-melden"
+      EXIGE: "non"
+- tapOn:
+    text: "Falsch.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=b6-gemeldet"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Profil.*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=2&pas=700&nom=c0-auf"
+      EXIGE: "non"
+- scrollUntilVisible:
+    element:
+      text: "Notizbuch.*"
+    direction: DOWN
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: "Notizbuch.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=c1-notizbuch"
+      EXIGE: "non"
+- tapOn:
+    text: ".*Überblick.mit.Vera.*"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 12000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=c2-ueberblick"
+      EXIGE: "non"
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Profil.*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- tapOn:
+    text: "Plan.meines.Gartens.ansehen"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=d1-plan"
+      EXIGE: "non"
+- tapOn:
+    text: "Ich.kenne.die.Maße"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- inputText: "8"
+- tapOn:
+    text: "Übernehmen"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    text: "Passt.so"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=d2-plan"
+      EXIGE: "non"
+- tapOn:
+    text: "Meinen.Garten.anordnen|Anordnen"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 6000
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=d3-vera"
+      EXIGE: "non"
+- tapOn:
+    text: "Plan.übernehmen.*"
+    index: 0
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 6000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=d4-angebot"
+      EXIGE: "non"
+- swipe:
+    start: "50%,62%"
+    end: "50%,30%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=d5-angebot-1"
+      EXIGE: "non"
+- swipe:
+    start: "50%,62%"
+    end: "50%,30%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=d5-angebot-2"
+      EXIGE: "non"
+- swipe:
+    start: "50%,62%"
+    end: "50%,30%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=d5-angebot-3"
+      EXIGE: "non"
+- swipe:
+    start: "50%,62%"
+    end: "50%,30%"
+    duration: 500
+- waitForAnimationToEnd:
+    timeout: 2000
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=700&nom=d5-angebot-4"
+      EXIGE: "non"
