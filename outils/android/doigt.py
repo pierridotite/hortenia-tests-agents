@@ -82,6 +82,27 @@ def photo(nom):
     return f
 
 
+def camera(f):
+    """Un vrai film de l'écran (screenrecord, trois minutes au plus) ; rend de quoi l'arrêter."""
+    if not W:
+        ecran()
+    t, l = "/data/local/tmp/film.mp4", 540
+    p = subprocess.Popen(["adb", "shell", f"screenrecord --size {l}x{round(H * l / W / 16) * 16} --bit-rate 6000000 {t}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(2)
+
+    def arret():
+        time.sleep(1)
+        adb("shell", "pkill -2 screenrecord")
+        try:
+            p.wait(20)
+        except subprocess.TimeoutExpired:
+            p.kill()
+        time.sleep(1)
+        adb("pull", t, f)
+        adb("shell", "rm", "-f", t)
+    return arret
+
+
 def brut(nom):
     try:
         open(f"{d.SORTIE}/{nom}-ecran.xml", "w").write(hierarchie())
@@ -534,6 +555,7 @@ def retours(q):
 
 
 d.photo, d.noeuds, d.brut, d.tracer, d.axe = photo, noeuds, brut, tracer, axe
+d.camera = camera
 mesure_ios, d.processus, d.ouvrir = d.mesure, processus, ouvrir
 d.ROUTES.update({"/mesure": mesure, "/calme": calme, "/taille": taille, "/clavier": clavier, "/touches": touches, "/retours": retours})
 d.ROUTES.update({"/plus": plus, "/interrupteurs": interrupteurs, "/autoriser": autoriser, "/sonner": sonner, "/volet": volet, "/fermer": fermer, "/toucher": toucher, "/icone": icone, "/dessin": dessin, "/pince": pince, "/ecrire": ecrire, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/lendemain": lendemain, "/heure": heure, "/animations": animations, "/aveugle": aveugle, "/images": images})

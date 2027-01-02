@@ -20,6 +20,7 @@ AXe sur le simulateur. Petit serveur local ; un parcours Maestro l'appelle par
   /plus                                                appli fermée : ce téléphone croit avoir lu « Plus » (cache local, aucun achat ; le réseau doit rester coupé)
   /interrupteurs?ma_plante=true&…                      appli fermée : interrupteurs de l'appli posés dans la mémoire locale de PostHog (qui reste coupé)
   /etat?nom=X                                          les textes de l'écran, écrits dans X.json
+  /filmer?pas=t:REGEX;g:.85,.44,.15,.44,300;a:2&nom=X  un vrai film (X.mp4) pendant des gestes à la suite
 
 Captures : resultats/doigt/X-*.png. Réponse JSON, « ok » vrai ou faux."""
 import glob, json, math, os, re, shutil, socket, subprocess, sys, threading, time
@@ -205,6 +206,52 @@ def elastique(q):
             film.wait(20)
         except subprocess.TimeoutExpired:
             film.kill()
+
+
+def camera(f):
+    """Un vrai film de l'écran ; rend de quoi l'arrêter."""
+    p = subprocess.Popen(["xcrun", "simctl", "io", UDID, "recordVideo", "--codec=h264", "--force", f], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(4)
+
+    def arret():
+        time.sleep(1)
+        p.send_signal(2)
+        try:
+            p.wait(30)
+        except subprocess.TimeoutExpired:
+            p.kill()
+    return arret
+
+
+def filmer(q):
+    """/filmer?nom=X&pas=t:REGEX;g:.85,.44,.15,.44,300;a:2 : un film pendant des gestes, pour voir un mouvement.
+    t touche un nom (REGEX@1 : le deuxième), g glisse (parts de l'écran, durée en ms), p touche un point (parts de l'écran), a attend (s)."""
+    e = noeuds()[0]
+    fin, t0, faits = camera(f"{SORTIE}/{q['nom']}.mp4"), time.time(), []
+    try:
+        for m in q["pas"].split(";"):
+            v, quand = m[2:], round(time.time() - t0, 2)
+            try:
+                if m[0] == "a":
+                    time.sleep(float(v))
+                elif m[0] == "p":
+                    x, y = map(float, v.split(","))
+                    axe("tap", "-x", round(x * e["l"]), "-y", round(y * e["h"]))
+                elif m[0] == "g":
+                    x0, y0, x1, y1, ms = map(float, v.split(","))
+                    n = max(4, round(ms / 30))
+                    tracer([((x0 + (x1 - x0) * k / n) * e["l"], (y0 + (y1 - y0) * k / n) * e["h"]) for k in range(n + 1)], ms / 1000)
+                elif m[0] == "t":
+                    motif, _, i = v.partition("@")
+                    n = trouver(motif, int(i or 0), 8)
+                    quand = round(time.time() - t0, 2)
+                    axe("tap", "-x", n["x"] + n["l"] / 2, "-y", n["y"] + n["h"] / 2)
+                faits.append([quand, m])
+            except Exception as x:
+                faits.append([quand, m, f"{x}"[:160]])
+    finally:
+        fin()
+    return {"faits": faits, "ok": all(len(l) == 2 for l in faits)}
 
 
 def tirer(q):
@@ -628,7 +675,7 @@ def calme(q):
     return {"ok": True, "calme": v}
 
 
-ROUTES = {"/ouvertures": ouvertures, "/mesure": mesure, "/calme": calme, "/double": double, "/film": film, "/trembler": trembler, "/auplan": auplan, "/coin": coin, "/plus": plus, "/interrupteurs": interrupteurs, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/elastique": elastique, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
+ROUTES = {"/ouvertures": ouvertures, "/mesure": mesure, "/calme": calme, "/double": double, "/film": film, "/filmer": filmer, "/trembler": trembler, "/auplan": auplan, "/coin": coin, "/plus": plus, "/interrupteurs": interrupteurs, "/installer": installer, "/reseau": reseau, "/rappels": rappels, "/couper": couper, "/suite": suite, "/presser": presser, "/dessin": dessin, "/tirer": tirer, "/elastique": elastique, "/poser": poser, "/glisser": glisser, "/memes": memes, "/etat": etat}
 
 
 class Doigt(BaseHTTPRequestHandler):

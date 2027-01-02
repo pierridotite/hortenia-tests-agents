@@ -1,5 +1,5 @@
-# 2.3.1 : la fiche de la tomate, ouverte, descendue vite, remontée, tirée au-delà du haut, puis quittée par le retour.
-# À regarder : la photo derrière l'heure, le titre sur la photo, la flèche du retour, aucune page blanche.
+# 2.3.1 : la fiche de la courgette (pas encore au jardin), ouverte, descendue vite, remontée, tirée au-delà du haut, puis quittée par le retour.
+# À regarder : la photo derrière l'heure, le titre, la flèche, aucune page blanche.
 appId: com.hortenia.app
 name: 231 La nouvelle fiche
 ---
@@ -51,7 +51,7 @@ name: 231 La nouvelle fiche
 - tapOn:
     text: "(Chercher|Rechercher).*"
     index: 0
-- inputText: "Tomate"
+- inputText: "Courgette"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
     timeout: 3000
@@ -61,132 +61,51 @@ name: 231 La nouvelle fiche
     env:
       GESTE: "/film?n=1&pas=350&nom=a2-recherche"
       EXIGE: "non"
-- tapOn:
-    text: "Tomate([,.] .*)?"
-    index: 1
-    optional: true
-    retryTapIfNoChange: false
-    waitToSettleTimeoutMs: 200
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/film?n=5&pas=120&nom=b1-ouvre"
+      GESTE: "/filmer?nom=b1-ouvre&pas=a:.5;t:^Courgette([,.] .*)?$@1;a:4"
       EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 3000
-    optional: true
 - runScript:
     file: js/doigt.js
     env:
       GESTE: "/film?n=1&pas=350&nom=b2-posee"
       EXIGE: "non"
-- swipe:
-    start: "50%,82%"
-    end: "50%,28%"
-    duration: 180
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/film?n=3&pas=160&nom=c1-descend"
+      GESTE: "/filmer?nom=c1-descend&pas=a:.5;g:.5,.82,.5,.25,180;a:1.5;g:.5,.82,.5,.25,180;a:1.5;g:.5,.82,.5,.25,180;a:1.5;g:.5,.82,.5,.25,180;a:1.5"
       EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 900
-    optional: true
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/film?n=1&pas=350&nom=c1-pose"
+      GESTE: "/film?n=1&pas=350&nom=c2-bas"
       EXIGE: "non"
-- swipe:
-    start: "50%,82%"
-    end: "50%,28%"
-    duration: 180
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/film?n=3&pas=160&nom=c2-descend"
+      GESTE: "/filmer?nom=d1-remonte&pas=a:.5;g:.5,.25,.5,.85,100;a:.6;g:.5,.25,.5,.85,100;a:.6;g:.5,.25,.5,.85,100;a:.6;g:.5,.25,.5,.85,100;a:.6;g:.5,.25,.5,.85,100;a:2;g:.5,.3,.5,.88,600;a:2"
       EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 900
-    optional: true
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=1&pas=350&nom=c2-pose"
-      EXIGE: "non"
-- swipe:
-    start: "50%,82%"
-    end: "50%,28%"
-    duration: 180
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=3&pas=160&nom=c3-descend"
-      EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 900
-    optional: true
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=1&pas=350&nom=c3-pose"
-      EXIGE: "non"
-- swipe:
-    start: "50%,82%"
-    end: "50%,28%"
-    duration: 180
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=3&pas=160&nom=c4-descend"
-      EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 900
-    optional: true
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=1&pas=350&nom=c4-pose"
-      EXIGE: "non"
-- repeat:
-    times: 6
-    commands:
-      - swipe:
-          start: "50%,28%"
-          end: "50%,85%"
-          duration: 90
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=3&pas=160&nom=d1-remonte"
-      EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 900
-    optional: true
 - runScript:
     file: js/doigt.js
     env:
       GESTE: "/film?n=1&pas=350&nom=d2-haut"
       EXIGE: "non"
-- swipe:
-    start: "50%,30%"
-    end: "50%,88%"
-    duration: 500
+- tapOn:
+    text: "Ajouter.*"
+    index: 0
+    optional: true
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 200
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
+    optional: true
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/film?n=3&pas=120&nom=d3-tire"
+      GESTE: "/film?n=1&pas=350&nom=d3-ajouter"
       EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 900
-    optional: true
 - runFlow:
     when:
       platform: Android
@@ -200,17 +119,34 @@ name: 231 La nouvelle fiche
           start: "1%,50%"
           end: "92%,50%"
           duration: 350
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=4&pas=120&nom=e1-retour"
-      EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 1200
+    timeout: 1500
     optional: true
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/film?n=1&pas=350&nom=e2-pose"
+      GESTE: "/film?n=1&pas=350&nom=e1-retour"
+      EXIGE: "non"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: "1%,50%"
+          end: "92%,50%"
+          duration: 350
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=e2-retour"
       EXIGE: "non"

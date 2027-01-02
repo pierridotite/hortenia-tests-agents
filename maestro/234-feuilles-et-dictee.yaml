@@ -1,5 +1,5 @@
-# 2.3.1 : le fond gris d'une feuille se fond sur place pendant qu'elle monte, et s'en va de même ; quatre ouvertures de suite.
-# Puis « Dicter » chez Vera : sans micro ni reconnaissance vocale sur ce banc, l'appli doit le dire et rester debout.
+# 2.3.1 : le fond gris d'une feuille se fond sur place pendant qu'elle monte, et s'en va de même (filmé) ; quatre ouvertures de suite.
+# Puis « Dicter » chez Vera sans micro permis : l'appli le dit, et ne tombe pas.
 appId: com.hortenia.app
 name: 234 Feuilles du bas et dictée
 ---
@@ -29,46 +29,26 @@ name: 234 Feuilles du bas et dictée
     visible: "attente.sans.texte"
     timeout: 2000
     optional: true
-- tapOn:
-    text: "Votre.série.*"
-    index: 0
-    optional: true
-    retryTapIfNoChange: false
-    waitToSettleTimeoutMs: 100
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/film?n=6&pas=80&nom=a1-serie-monte"
+      GESTE: "/filmer?nom=a1-serie&pas=a:1;t:^Votre.série;a:2.5;t:^Fermer$@1;a:2.5"
       EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 900
-    optional: true
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/film?n=1&pas=350&nom=a2-serie-posee"
+      GESTE: "/film?n=1&pas=350&nom=a2-apres"
       EXIGE: "non"
 - tapOn:
     text: "Fermer"
-    index: 0
+    index: 1
     optional: true
     retryTapIfNoChange: false
     waitToSettleTimeoutMs: 100
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=6&pas=80&nom=a3-serie-part"
-      EXIGE: "non"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 900
+    timeout: 1500
     optional: true
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=1&pas=350&nom=a4-partie"
-      EXIGE: "non"
 - tapOn:
     text: "(.*[,.] )?(Vera)([,.] .*)?"
     index: 0
@@ -81,41 +61,15 @@ name: 234 Feuilles du bas et dictée
     env:
       GESTE: "/film?n=1&pas=350&nom=b1-vera"
       EXIGE: "non"
-- tapOn:
-    text: "Ajouter.une.photo.*"
-    index: 0
-    optional: true
-    retryTapIfNoChange: false
-    waitToSettleTimeoutMs: 100
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/film?n=6&pas=80&nom=b2-photo-monte"
+      GESTE: "/filmer?nom=b2-photo&pas=a:1;t:^Ajouter.une.photo;a:2.5;p:.5,.16;a:2.5"
       EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 900
-    optional: true
 - runScript:
     file: js/doigt.js
     env:
-      GESTE: "/film?n=1&pas=350&nom=b3-photo-posee"
-      EXIGE: "non"
-- tapOn:
-    point: "50%,16%"
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=6&pas=80&nom=b4-photo-part"
-      EXIGE: "non"
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 900
-    optional: true
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=1&pas=350&nom=b5-partie"
+      GESTE: "/film?n=1&pas=350&nom=b3-apres"
       EXIGE: "non"
 - tapOn:
     text: "Ajouter.une.photo.*"
@@ -200,7 +154,7 @@ name: 234 Feuilles du bas et dictée
       GESTE: "/film?n=2&pas=900&nom=c3-apres-accord"
       EXIGE: "non"
 - tapOn:
-    text: "Arrêter"
+    text: "Arrêter.*"
     index: 0
     optional: true
 - extendedWaitUntil:

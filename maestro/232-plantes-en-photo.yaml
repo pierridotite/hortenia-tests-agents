@@ -1,5 +1,6 @@
-# 2.3.1 : à l'accueil, une pièce seule ne demande pas de ville ; puis « Prendre mes plantes en photo », cinq photos de suite.
-# Serveur d'essai, réponses inventées. Sur l'émulateur la photo est noire : on regarde la page, pas le nom trouvé.
+# 2.3.1 : à l'accueil, une pièce seule ne demande pas de ville (donner fuseau=Europe/Paris : au fuseau UTC, l'appli la demande exprès) ;
+# puis « Prendre mes plantes en photo », cinq photos de suite (iPhone : une, de la galerie).
+# Serveur d'essai, réponses inventées.
 appId: com.hortenia.app
 name: 232 Les plantes en photo
 ---
@@ -19,11 +20,26 @@ name: 232 Les plantes en photo
 - extendedWaitUntil:
     visible: "(.*[,.] )?(Je débute)([,.] .*)?"
     timeout: 60000
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 4000
+    optional: true
 - tapOn:
     text: "(.*[,.] )?(Je débute)([,.] .*)?"
 - extendedWaitUntil:
     visible: "Intérieur"
-    timeout: 20000
+    timeout: 9000
+    optional: true
+- runFlow: # une touche se perd parfois sur un Mac chargé
+    when:
+      notVisible: "Intérieur"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Je débute)([,.] .*)?"
+          optional: true
+- extendedWaitUntil:
+    visible: "Intérieur"
+    timeout: 25000
 - waitForAnimationToEnd:
     timeout: 3000
 - extendedWaitUntil:
@@ -45,7 +61,18 @@ name: 232 Les plantes en photo
     text: "(.*[,.] )?(Continuer)([,.] .*)?"
 - extendedWaitUntil:
     visible: "attente.sans.texte"
-    timeout: 5000
+    timeout: 6000
+    optional: true
+- runFlow:
+    when:
+      visible: "Où.poussent.*"
+    commands:
+      - tapOn:
+          text: "(.*[,.] )?(Continuer)([,.] .*)?"
+          optional: true
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 2500
     optional: true
 - runScript:
     file: js/doigt.js
@@ -86,16 +113,49 @@ name: 232 Les plantes en photo
     env:
       GESTE: "/film?n=1&pas=350&nom=b2-appareil"
       EXIGE: "non"
-- tapOn:
-    text: "Prendre.la.photo"
-    index: 0
-    optional: true
-    retryTapIfNoChange: false
-    waitToSettleTimeoutMs: 200
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Prendre.la.photo"
+          index: 0
+- runFlow: # le simulateur d'iPhone ne dit jamais son appareil prêt : la galerie
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Choisir.dans.la.galerie"
+          index: 0
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 9000
+          optional: true
+      - tapOn:
+          text: "(Photo|Image),.*"
+          index: 0
+          optional: true
+      - extendedWaitUntil:
+          visible: "attente.sans.texte"
+          timeout: 1500
+          optional: true
+      - tapOn:
+          text: "(Ajouter|Add|Terminé|Done)"
+          index: 0
+          optional: true
 - runScript:
     file: js/doigt.js
     env:
       GESTE: "/film?n=5&pas=250&nom=c1-premiere"
+      EXIGE: "non"
+- extendedWaitUntil:
+    visible: "attente.sans.texte"
+    timeout: 1500
+    optional: true
+- runScript:
+    file: js/doigt.js
+    env:
+      GESTE: "/film?n=1&pas=350&nom=c1-boite"
       EXIGE: "non"
 - tapOn:
     text: "D.accord"
@@ -110,30 +170,34 @@ name: 232 Les plantes en photo
     env:
       GESTE: "/film?n=2&pas=900&nom=c2-accord"
       EXIGE: "non"
-- tapOn:
-    text: "Prendre.la.photo"
-    index: 0
-    optional: true
-    retryTapIfNoChange: false
-    waitToSettleTimeoutMs: 150
-- tapOn:
-    text: "Prendre.la.photo"
-    index: 0
-    optional: true
-    retryTapIfNoChange: false
-    waitToSettleTimeoutMs: 150
-- tapOn:
-    text: "Prendre.la.photo"
-    index: 0
-    optional: true
-    retryTapIfNoChange: false
-    waitToSettleTimeoutMs: 150
-- tapOn:
-    text: "Prendre.la.photo"
-    index: 0
-    optional: true
-    retryTapIfNoChange: false
-    waitToSettleTimeoutMs: 150
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Prendre.la.photo"
+          index: 0
+          optional: true
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 150
+      - tapOn:
+          text: "Prendre.la.photo"
+          index: 0
+          optional: true
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 150
+      - tapOn:
+          text: "Prendre.la.photo"
+          index: 0
+          optional: true
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 150
+      - tapOn:
+          text: "Prendre.la.photo"
+          index: 0
+          optional: true
+          retryTapIfNoChange: false
+          waitToSettleTimeoutMs: 150
 - runScript:
     file: js/doigt.js
     env:
@@ -160,20 +224,6 @@ name: 232 Les plantes en photo
     file: js/doigt.js
     env:
       GESTE: "/film?n=1&pas=350&nom=d1-nommer"
-      EXIGE: "non"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
-- extendedWaitUntil:
-    visible: "attente.sans.texte"
-    timeout: 1500
-    optional: true
-- runScript:
-    file: js/doigt.js
-    env:
-      GESTE: "/film?n=1&pas=350&nom=d2-apres"
       EXIGE: "non"
 - tapOn:
     text: "Ajouter.*"
