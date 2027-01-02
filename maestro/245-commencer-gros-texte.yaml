@@ -1,0 +1,66 @@
+# 2.3.1 : sur un petit iPhone en très gros texte, le premier écran (photo) ; « Commencer » répond-il, à chaque lancement ? Rien n'est créé.
+appId: com.hortenia.app
+name: 245 Commencer, très gros texte
+---
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 3
+    commands:
+      - evalScript: ${output.n = output.n + 1}
+      - launchApp:
+          clearState: true
+          permissions:
+            all: deny
+      - extendedWaitUntil:
+          visible: "Commencer"
+          timeout: 90000
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: "a-${output.n}-photo"
+      - tapOn:
+          text: "Commencer"
+          index: 0
+      - extendedWaitUntil:
+          visible: ".*Je débute.*"
+          timeout: 12000
+          optional: true
+      - takeScreenshot: "b-${output.n}-premier-toucher"
+      - runFlow:
+          when:
+            visible: "Commencer"
+          commands:
+            - tapOn:
+                text: "Commencer"
+                index: 0
+            - extendedWaitUntil:
+                visible: ".*Je débute.*"
+                timeout: 12000
+                optional: true
+            - takeScreenshot: "c-${output.n}-deuxieme-toucher"
+      - runFlow:
+          when:
+            visible: "Commencer"
+          commands:
+            - tapOn:
+                text: "J.ai.déjà.un.compte"
+                index: 0
+            - waitForAnimationToEnd:
+                timeout: 6000
+            - takeScreenshot: "d-${output.n}-compte"
+      - runFlow:
+          when:
+            visible: ".*Je débute.*"
+          commands:
+            - tapOn:
+                text: ".*Je débute.*"
+                index: 0
+            - waitForAnimationToEnd:
+                timeout: 5000
+            - takeScreenshot: "e-${output.n}-niveau"
+            - tapOn:
+                text: "Continuer"
+                index: 0
+                optional: true
+            - waitForAnimationToEnd:
+                timeout: 5000
+            - takeScreenshot: "f-${output.n}-coins"
