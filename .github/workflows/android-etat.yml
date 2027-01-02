@@ -4,6 +4,11 @@ name: Android - état Play
 
 on:
   workflow_dispatch:
+    inputs:
+      permissions:
+        description: "versionCodes dont relire les permissions, telles que Google les sert (ex. 182,185) ; vide : non"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -49,3 +54,39 @@ jobs:
               # Ce que Google montre sous le nom : avantages et description, langue par langue
               for l in a.get("listings", []):
                   print(f"  {l['languageCode']} avantages : {' | '.join(l.get('benefits', [])) or 'aucun'} ; description : {(l.get('description') or 'aucune')}")
+      # Les permissions de l'appli telle que Google la sert à un téléphone : le manifeste fusionné, paquets compris
+      - name: Permissions
+        if: inputs.permissions != ''
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          CODES: ${{ inputs.permissions }}
+        shell: python
+        run: |
+          import glob, json, os, re, requests, subprocess
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          cred = service_account.Credentials.from_service_account_info(json.loads(os.environ["PLAY_SERVICE_ACCOUNT_JSON"]), scopes=["https://www.googleapis.com/auth/androidpublisher"])
+          cred.refresh(Request())
+          h = {"Authorization": f"Bearer {cred.token}"}
+          base = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.hortenia.app"
+          outil = sorted(glob.glob(os.environ["ANDROID_HOME"] + "/build-tools/*/aapt2"))[-1]
+          listes = {}
+          for code in re.findall(r"\d+", os.environ["CODES"]):
+              r = requests.get(f"{base}/generatedApks/{code}", headers=h, timeout=60)
+              r.raise_for_status()
+              # le morceau de base suffit : c'est lui qui porte le manifeste
+              morceau = next(m for g in r.json()["generatedApks"] for m in g.get("generatedSplitApks", []) if m.get("moduleName") == "base" and not m.get("splitId"))
+              with requests.get(f"{base}/generatedApks/{code}/downloads/{morceau['downloadId']}:download?alt=media", headers=h, timeout=120, stream=True) as t:
+                  t.raise_for_status()
+                  with open(f"/tmp/base-{code}.apk", "wb") as f:
+                      for bout in t.iter_content(1 << 20):
+                          f.write(bout)
+              dit = subprocess.run([outil, "dump", "permissions", f"/tmp/base-{code}.apk"], capture_output=True, text=True, check=True).stdout
+              listes[code] = sorted(set(re.findall(r"uses-permission(?:-sdk-23)?: name='([^']+)'", dit)))
+              services = subprocess.run([outil, "dump", "xmltree", "--file", "AndroidManifest.xml", f"/tmp/base-{code}.apk"], capture_output=True, text=True, check=True).stdout
+              print(f"build {code} : {len(listes[code])} permissions, {services.count('foregroundServiceType')} service(s) de premier plan")
+              for p in listes[code]:
+                  print("  " + p.replace("android.permission.", ""))
+          codes = list(listes)
+          for avant, apres in zip(codes, codes[1:]):
+              print(f"{avant} vers {apres} : en plus {sorted(set(listes[apres]) - set(listes[avant])) or 'rien'} ; en moins {sorted(set(listes[avant]) - set(listes[apres])) or 'rien'}")
